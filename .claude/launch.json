@@ -22,6 +22,12 @@
       ],
       "port": 3200,
       "autoPort": false
+    },
+    {
+      "name": "admin-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "pnpm@12.16.1", "--filter", "@truckbuck/admin", "dev"],
+      "port": 5173
     }
   ]
 }

@@ -22,7 +22,11 @@ env:
   # Public build-time config. Override per environment via repository variables.
   NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' }}
   NEXT_PUBLIC_PLAY_STORE_URL: ${{ vars.NEXT_PUBLIC_PLAY_STORE_URL || 'https://play.google.com/store/apps/details?id=in.truckbuck.driver' }}
-  VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'http://localhost:4000/v1' }}
+  # Ops Console: publishable key only (public). E2E main flows skip without E2E_STAFF_PASSWORD.
+  VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://example.supabase.co' }}
+  VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_ci' }}
+  VITE_AUTH_PASSWORD: ${{ vars.VITE_AUTH_PASSWORD || 'true' }}
+  E2E_STAFF_PASSWORD: ${{ secrets.E2E_STAFF_PASSWORD }}
   VITE_APP_ENV: ${{ vars.VITE_APP_ENV || 'test' }}
   # Fake container: builds show the consent banner; e2e blocks GTM requests.
   NEXT_PUBLIC_GTM_ID: GTM-E2ETEST
@@ -151,7 +155,7 @@ jobs:
   #             NEXT_PUBLIC_PLAY_STORE_URL=${{ vars.PROD_PLAY_STORE_URL }}
   #         - app: admin
   #           build-args: |
-  #             VITE_API_BASE_URL=${{ vars.PROD_API_BASE_URL }}
+  #             VITE_SUPABASE_URL=${{ vars.PROD_SUPABASE_URL }}
   #             VITE_APP_ENV=production
   #   steps:
   #     - uses: actions/checkout@v7.0.1

@@ -14,8 +14,10 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     env: {
-      VITE_API_BASE_URL: "http://localhost:4000/v1",
       VITE_APP_ENV: "test",
+      VITE_SUPABASE_URL: "https://example.supabase.co",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      VITE_AUTH_PASSWORD: "true",
     },
     coverage: {
       provider: "v8",

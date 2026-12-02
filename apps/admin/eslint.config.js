@@ -14,7 +14,16 @@ export default defineConfig(
       // Context modules export their Provider and hook together by convention.
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true, allowExportNames: ["useAuth", "useTenant", "useApiClient"] },
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            "useAuth",
+            "useAccount",
+            "useActiveMembership",
+            "useConsoleApi",
+            "useHotkeys",
+          ],
+        },
       ],
     },
   },

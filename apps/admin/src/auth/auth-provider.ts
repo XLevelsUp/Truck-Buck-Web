@@ -1,36 +1,48 @@
-import type { ClientId } from "@truckbuck/types";
+import type { StaffRole } from "@truckbuck/types/ops";
 
-export type AdminRole = "platform_admin" | "tenant_admin";
-
-export interface Session {
-  user: { id: string; name: string; email: string; role: AdminRole };
-  accessToken: string;
-  /** ISO timestamp. */
-  expiresAt: string;
-  /** Tenants this admin may act on. */
-  tenants: readonly { clientId: ClientId; name: string }[];
-}
-
-export interface Credentials {
+/** One staff membership: the signed-in user's role in one client account (from ops_me). */
+export interface Membership {
+  staffId: string;
+  clientAccountId: string;
+  accountSlug: string;
+  accountName: string;
+  isSandbox: boolean;
+  role: StaffRole;
+  fullName: string;
   email: string;
-  password: string;
+  teamId: string | null;
 }
+
+export type AuthState =
+  | { status: "loading" }
+  | { status: "signed_out"; error?: string }
+  /** Signed in. `memberships` is empty when the user is not (or no longer) active staff. */
+  | {
+      status: "signed_in";
+      user: { id: string; email: string };
+      memberships: readonly Membership[];
+    };
 
 /**
- * Auth backend abstraction. The app only talks to this interface, so swapping
- * the mock for the real NestJS-backed implementation (or an IdP) touches one
- * file: src/app/providers.tsx.
+ * Auth backend abstraction. The app only talks to this interface; the
+ * Supabase implementation is the real one, the mock serves unit tests.
  *
  * Members are function-typed properties (not methods) because they are passed
- * around unbound — to useSyncExternalStore, the api-client, event handlers.
- * Implement them as arrow functions.
+ * around unbound — to useSyncExternalStore, event handlers. Implement them as
+ * arrow functions.
  */
 export interface AuthProvider {
   /** Synchronous snapshot, for useSyncExternalStore. Must return a stable reference. */
-  getSession: () => Session | null;
-  signIn: (credentials: Credentials) => Promise<Session>;
-  signOut: () => Promise<void>;
-  /** Current access token; real implementations refresh here when near expiry. */
-  getAccessToken: () => Promise<string | null>;
+  getState: () => AuthState;
   subscribe: (listener: () => void) => () => void;
+  /** Redirects to Google; returns when the redirect starts. */
+  signInWithGoogle: () => Promise<void>;
+  /** Sends a 6-digit code to the email. */
+  sendEmailCode: (email: string) => Promise<void>;
+  verifyEmailCode: (email: string, code: string) => Promise<void>;
+  /** Development and E2E only (VITE_AUTH_PASSWORD). */
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Re-reads memberships (after a role change, or to retry). */
+  refresh: () => Promise<void>;
 }

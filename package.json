@@ -24,7 +24,8 @@
     "format:check": "prettier --check .",
     "clean": "node scripts/clean.mjs",
     "setup:env": "node scripts/setup-env.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:rls": "node scripts/test-rls.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
@@ -35,6 +36,7 @@
     "globals": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
+    "postgres": "catalog:",
     "prettier": "catalog:",
     "prettier-plugin-tailwindcss": "catalog:",
     "turbo": "catalog:",

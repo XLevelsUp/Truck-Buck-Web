@@ -1,0 +1,70 @@
+/**
+ * Keyboard shortcuts. One table drives both the handlers and the `?` help
+ * dialog, so the help can never drift from what the keys do.
+ *
+ * Bindings: "mod+k" (Ctrl on Windows/Linux, Cmd on macOS), single keys ("?",
+ * "/"), and two-key sequences ("g l": press g, then l within 1 s).
+ * Plain keys are ignored while typing in an input, textarea, select or
+ * contenteditable element; "mod+" combinations always fire.
+ */
+
+export interface Shortcut {
+  keys: string;
+  label: string;
+  group: "Global" | "Go to" | "Lists" | "Lead";
+}
+
+export const SHORTCUTS = [
+  { keys: "mod+k", label: "Search (phone, LD-number, name)", group: "Global" },
+  { keys: "/", label: "Search", group: "Global" },
+  { keys: "?", label: "Show keyboard shortcuts", group: "Global" },
+  { keys: "g d", label: "Dashboard", group: "Go to" },
+  { keys: "g l", label: "Leads", group: "Go to" },
+  { keys: "g s", label: "Staff", group: "Go to" },
+  { keys: "g a", label: "Audit log", group: "Go to" },
+  { keys: "j", label: "Next row", group: "Lists" },
+  { keys: "k", label: "Previous row", group: "Lists" },
+  { keys: "Enter", label: "Open the selected row", group: "Lists" },
+  { keys: "m", label: "Assign to me", group: "Lead" },
+  { keys: "s", label: "Change status", group: "Lead" },
+  { keys: "r", label: "Reveal contact details", group: "Lead" },
+  { keys: "Escape", label: "Back to the list", group: "Lead" },
+] as const satisfies readonly Shortcut[];
+
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
+/** Does a keydown event match a single (non-sequence) binding such as "mod+k" or "?"? */
+export function matchesKey(event: KeyboardEvent, binding: string): boolean {
+  const parts = binding.split("+");
+  const key = parts.pop() ?? "";
+  const wantsMod = parts.includes("mod");
+  const hasMod = event.ctrlKey || event.metaKey;
+  if (wantsMod !== hasMod) return false;
+  if (!wantsMod && event.altKey) return false;
+  return event.key.toLowerCase() === key.toLowerCase() || event.key === key;
+}
+
+const SEQUENCE_TIMEOUT_MS = 1000;
+
+/**
+ * Tracks a pending sequence prefix ("g"). Returns the completed binding
+ * ("g l") when the second key arrives in time, otherwise null.
+ */
+export function createSequenceTracker(now: () => number = () => Date.now()) {
+  let pending: { key: string; at: number } | null = null;
+  return (key: string, sequences: readonly string[]): string | null => {
+    const lower = key.toLowerCase();
+    if (pending && now() - pending.at <= SEQUENCE_TIMEOUT_MS) {
+      const candidate = `${pending.key} ${lower}`;
+      pending = null;
+      if (sequences.includes(candidate)) return candidate;
+    }
+    pending = sequences.some((s) => s.startsWith(`${lower} `)) ? { key: lower, at: now() } : null;
+    return null;
+  };
+}

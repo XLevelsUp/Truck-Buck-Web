@@ -24,8 +24,10 @@ pnpm setup:env
 pnpm dev
 ```
 
-Marketing runs on <http://localhost:3000>, admin on <http://localhost:5173> (sign in with
-any email and an 8+ character password — auth is mocked).
+Marketing runs on <http://localhost:3000>, the Ops Console (admin) on <http://localhost:5173>.
+The console uses Supabase Auth. For local work, sign in with a sandbox login
+(`e2e.<role>@truckbuck.test`, password in `apps/admin/.env.e2e.local`); see
+`docs/ops-console/phase-1.md`.
 
 `pnpm setup:env` copies each app's `.env.example` to `.env.local` (never overwrites).
 
@@ -86,12 +88,16 @@ See [ADR 0001](docs/adr/0001-monorepo-tooling.md) for the trade-offs.
 Each app validates its env with Zod in `src/env.ts` and refuses to start or build with a
 readable error if something is missing or malformed.
 
-| App       | Variable                     | Required | Example                                                             | Purpose                                         |
-| --------- | ---------------------------- | -------- | ------------------------------------------------------------------- | ----------------------------------------------- |
-| marketing | `NEXT_PUBLIC_SITE_URL`       | yes      | `https://truckbuck.in`                                              | Canonical origin: metadata, sitemap, robots, OG |
-| marketing | `NEXT_PUBLIC_PLAY_STORE_URL` | yes      | `https://play.google.com/store/apps/details?id=in.truckbuck.driver` | Driver app link (must be a Play Store URL)      |
-| admin     | `VITE_API_BASE_URL`          | yes      | `https://api.truckbuck.in/v1`                                       | Base URL for `@truckbuck/api-client`            |
-| admin     | `VITE_APP_ENV`               | yes      | `development` \| `test` \| `staging` \| `production`                | Environment label (badge in the top bar)        |
+| App       | Variable                        | Required | Example                                                             | Purpose                                                    |
+| --------- | ------------------------------- | -------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| marketing | `NEXT_PUBLIC_SITE_URL`          | yes      | `https://truckbuck.in`                                              | Canonical origin: metadata, sitemap, robots, OG            |
+| marketing | `NEXT_PUBLIC_PLAY_STORE_URL`    | yes      | `https://play.google.com/store/apps/details?id=in.truckbuck.driver` | Driver app link (must be a Play Store URL)                 |
+| admin     | `VITE_SUPABASE_URL`             | yes      | `https://piomhjqpszgovxsqpuyo.supabase.co`                          | Supabase project                                           |
+| admin     | `VITE_SUPABASE_PUBLISHABLE_KEY` | yes      | `sb_publishable_...`                                                | Publishable key only (a secret key is refused)             |
+| admin     | `VITE_STAFF_GOOGLE_DOMAIN`      | no       | `truckbuck.in`                                                      | Google Workspace domain for staff sign-in                  |
+| admin     | `VITE_AUTH_EMAIL_OTP`           | no       | `false`                                                             | Email-code sign-in                                         |
+| admin     | `VITE_AUTH_PASSWORD`            | no       | `false`                                                             | Password sign-in, dev and E2E only (refused in production) |
+| admin     | `VITE_APP_ENV`                  | yes      | `development` \| `test` \| `staging` \| `production`                | Environment label (badge in the top bar)                   |
 
 On Vercel, `NEXT_PUBLIC_SITE_URL` can be left unset: production builds fall back to the
 project's production domain and previews to their own URL. Set it (Production scope only)
@@ -119,7 +125,9 @@ docker build -f apps/marketing/Dockerfile \
 docker run --rm -p 3000:3000 truckbuck/marketing
 
 docker build -f apps/admin/Dockerfile \
-  --build-arg VITE_API_BASE_URL=https://api.truckbuck.in/v1 \
+  --build-arg VITE_SUPABASE_URL=https://piomhjqpszgovxsqpuyo.supabase.co \
+  --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_... \
+  --build-arg VITE_STAFF_GOOGLE_DOMAIN=truckbuck.in \
   --build-arg VITE_APP_ENV=production \
   -t truckbuck/admin .
 docker run --rm -p 8080:8080 truckbuck/admin
@@ -197,10 +205,9 @@ The marketing site is structured so adding `next-intl` needs no route rewrite:
 
 ## Known gaps
 
-- Auth is mocked (`MockAuthProvider`); no API calls are made anywhere.
+- `@truckbuck/api-client` is unused: the Ops Console talks to Supabase directly (RLS-enforced).
 - Legal page copy is placeholder and must be replaced with counsel-approved text.
 - Marketing CSP allows `'unsafe-inline'` scripts (needed for static App Router pages); see
   `src/lib/security-headers.ts` for the path to nonces or SRI hashes.
 - Admin `VITE_*` config is baked in at build time (one image per environment).
-- Admin is pinned to the light theme (`data-theme="light"` in `index.html`) until its screens are reviewed in dark.
 - No coverage thresholds yet (reports are generated and uploaded by CI).

@@ -42,6 +42,11 @@ catalog:
   "@tanstack/react-query-devtools": ^5.105.0
   react-hook-form: ^7.91.0
   "@hookform/resolvers": ^6.0.2
+  # Ops Console (apps/admin)
+  "@supabase/supabase-js": ^2.120.0
+  cmdk: ^1.1.1
+  # v9 is out; stay on 8 until the admin tables are migrated deliberately.
+  "@tanstack/react-table": ^8.21.3
 
   # Build
   # TypeScript 7 (native compiler) is out, but typescript-eslint's typed
@@ -90,3 +95,5 @@ catalog:
   "@testing-library/user-event": ^14.6.8
   "@playwright/test": ^1.64.1
   "@axe-core/playwright": ^4.14.0
+  # RLS test runner (scripts/test-rls.mjs)
+  postgres: ^3.4.10

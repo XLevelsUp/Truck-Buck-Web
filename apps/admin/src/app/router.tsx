@@ -6,65 +6,62 @@ import { NotFoundPage } from "@/routes/not-found";
 import { RouteErrorBoundary } from "@/routes/route-error-boundary";
 
 /**
- * Route table. Every page is lazy-loaded into its own chunk; the shell, guard
+ * Route table. Pages are lazy-loaded into their own chunks; the shell, guard
  * and error/404 views are eager so they render instantly.
+ *
+ * A factory, not a constant: a data router resolves `lazy` routes in place, so
+ * each router (and each test) gets its own route objects.
  */
-export const routes: RouteObject[] = [
-  {
-    path: "/",
-    ErrorBoundary: RouteErrorBoundary,
-    children: [
-      {
-        path: "login",
-        lazy: { Component: async () => (await import("@/routes/login")).LoginPage },
-      },
-      {
-        Component: RequireAuth,
-        children: [
-          {
-            Component: AppShell,
-            children: [
-              {
-                index: true,
-                lazy: { Component: async () => (await import("@/routes/dashboard")).DashboardPage },
-              },
-              {
-                path: "bookings",
-                lazy: { Component: async () => (await import("@/routes/bookings")).BookingsPage },
-              },
-              {
-                path: "users",
-                lazy: { Component: async () => (await import("@/routes/users")).UsersPage },
-              },
-              {
-                path: "transporters",
-                lazy: {
-                  Component: async () => (await import("@/routes/transporters")).TransportersPage,
+export function createRoutes(): RouteObject[] {
+  return [
+    {
+      path: "/",
+      ErrorBoundary: RouteErrorBoundary,
+      children: [
+        {
+          path: "login",
+          lazy: { Component: async () => (await import("@/routes/login")).LoginPage },
+        },
+        {
+          Component: RequireAuth,
+          children: [
+            {
+              Component: AppShell,
+              children: [
+                {
+                  index: true,
+                  lazy: {
+                    Component: async () => (await import("@/routes/dashboard")).DashboardPage,
+                  },
                 },
-              },
-              {
-                path: "rates-and-fees",
-                lazy: {
-                  Component: async () => (await import("@/routes/rates-and-fees")).RatesAndFeesPage,
+                {
+                  path: "leads",
+                  lazy: { Component: async () => (await import("@/routes/leads")).LeadsRoute },
                 },
-              },
-              {
-                path: "disputes",
-                lazy: { Component: async () => (await import("@/routes/disputes")).DisputesPage },
-              },
-              {
-                path: "settings",
-                lazy: { Component: async () => (await import("@/routes/settings")).SettingsPage },
-              },
-              { path: "*", Component: NotFoundPage },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-];
+                {
+                  path: "leads/:id",
+                  lazy: {
+                    Component: async () => (await import("@/routes/lead-detail")).LeadDetailRoute,
+                  },
+                },
+                {
+                  path: "staff",
+                  lazy: { Component: async () => (await import("@/routes/staff")).StaffPage },
+                },
+                {
+                  path: "audit",
+                  lazy: { Component: async () => (await import("@/routes/audit")).AuditRoute },
+                },
+                { path: "*", Component: NotFoundPage },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
 
 export function createAppRouter() {
-  return createBrowserRouter(routes);
+  return createBrowserRouter(createRoutes());
 }
