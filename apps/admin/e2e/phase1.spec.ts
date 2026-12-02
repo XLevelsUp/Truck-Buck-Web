@@ -34,18 +34,22 @@ test("shipper agent finds a lead by phone, works it by keyboard and reveals the 
 
   // Global search by phone, keyboard only.
   await page.keyboard.press("Control+k");
-  const search = page.getByPlaceholder("Phone, LD-number or name…");
+  const search = page.getByPlaceholder("Phone, name, GSTIN, booking, vehicle…");
   await expect(search).toBeFocused();
   const searched = page.waitForResponse((r) => r.url().includes("/rpc/ops_global_search"));
   const started = Date.now();
   await search.fill(LEAD_PHONE);
   await searched;
-  const result = page.getByRole("option").filter({ hasText: "•••••• 0012" });
+  const result = page
+    .getByRole("group", { name: "Website leads" })
+    .getByRole("option")
+    .filter({ hasText: "•••••• 0012" });
   await expect(result).toBeVisible();
   test.info().annotations.push({ type: "search-ms", description: String(Date.now() - started) });
   // The palette never shows a raw number.
   await expect(page.getByRole("dialog")).not.toContainText("20012");
-  await page.keyboard.press("Enter");
+  // The same number can also match an enquiry; open the lead itself.
+  await result.click();
 
   await expect(page).toHaveURL(/\/leads\/[0-9a-f-]{36}$/);
   const header = page.getByRole("heading", { level: 1 });

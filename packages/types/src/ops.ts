@@ -1,13 +1,72 @@
 /**
  * Ops Console domain rules shared by the admin app (and later apps/api).
  *
- * The database is the enforcer: RLS policies and triggers in
- * supabase/migrations/20261202090*_ops_*.sql apply these same rules. This
- * module mirrors them so the UI can hide what a role cannot do and ask for a
- * reason before the database refuses. Keep the two in sync; the RLS tests in
- * supabase/tests/rls and the unit tests in ops.test.ts pin both sides.
+ * The database is the enforcer: RLS policies, triggers and the ops_* functions
+ * in supabase/migrations apply these rules. This module mirrors them so the UI
+ * can hide what a role cannot do and ask for a reason before the database
+ * refuses. Keep the two in sync; the SQL tests in supabase/tests and the unit
+ * tests next to this file pin both sides.
+ *
+ * Access is permission-based: a role grants a set of `module.action` keys
+ * (supabase/migrations/20261203090000_ops_permissions.sql). The nine desks
+ * below are installed as fixed system roles; super admins can add custom ones.
  */
 import { z } from "zod";
+
+// ---------------------------------------------------------------------------
+// Permissions
+// ---------------------------------------------------------------------------
+
+export const PERMISSION_ACTIONS = [
+  "view",
+  "create",
+  "edit",
+  "approve",
+  "export",
+  "see_phone",
+  "manage",
+] as const;
+export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
+
+/** Module -> actions it supports. Mirrors the `permissions` catalogue. */
+export const PERMISSION_MODULES = {
+  leads: ["view", "edit", "see_phone"],
+  transporter_leads: ["view", "edit", "see_phone"],
+  privacy_requests: ["view", "edit", "see_phone"],
+  enquiries: ["view", "create", "edit", "export"],
+  quotes: ["view", "create", "edit", "approve"],
+  bookings: ["view", "create", "edit", "approve", "export"],
+  dispatch: ["view", "create", "edit", "approve"],
+  trips: ["view", "create", "edit", "approve"],
+  shippers: ["view", "create", "edit", "export", "see_phone"],
+  transporters: ["view", "create", "edit", "approve", "export", "see_phone"],
+  verification: ["view", "create", "edit", "approve"],
+  pricing: ["view", "create", "edit", "approve"],
+  tickets: ["view", "create", "edit", "approve", "export"],
+  interactions: ["view", "create", "export"],
+  tasks: ["view", "create", "edit"],
+  finance: ["view", "create", "edit", "approve", "export"],
+  templates: ["view", "create", "edit"],
+  reports: ["view", "export"],
+  staff: ["view", "create", "edit", "export"],
+  roles: ["view", "manage"],
+  audit: ["view", "export"],
+  settings: ["view", "edit"],
+} as const satisfies Record<string, readonly PermissionAction[]>;
+export type PermissionModule = keyof typeof PERMISSION_MODULES;
+
+/** Every permission key, e.g. `bookings.approve`. */
+export const PERMISSION_KEYS: readonly string[] = Object.entries(PERMISSION_MODULES).flatMap(
+  ([module, actions]) => actions.map((action) => `${module}.${action}`),
+);
+
+export function hasPermission(permissions: readonly string[], key: string): boolean {
+  return permissions.includes(key);
+}
+
+// ---------------------------------------------------------------------------
+// System roles (the nine desks)
+// ---------------------------------------------------------------------------
 
 export const STAFF_ROLES = [
   "super_admin",
@@ -34,6 +93,214 @@ export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   finance: "Finance",
   qa_auditor: "QA / auditor",
 };
+
+/** Label for any role key, system or custom. */
+export function roleLabel(key: string, name?: string | null): string {
+  if (name) return name;
+  return (STAFF_ROLE_LABELS as Record<string, string>)[key] ?? key.replaceAll("_", " ");
+}
+
+/**
+ * Mirrors app.system_role_matrix(): SQL LIKE patterns over permission keys
+ * (`%` = any text). Change both together.
+ */
+export const SYSTEM_ROLE_MATRIX: Record<StaffRole, { include: string[]; exclude: string[] }> = {
+  super_admin: { include: ["%"], exclude: [] },
+  ops_manager: { include: ["%"], exclude: ["roles.manage", "settings.edit", "finance.approve"] },
+  team_lead: {
+    include: [
+      "leads.%",
+      "transporter_leads.%",
+      "enquiries.%",
+      "quotes.%",
+      "bookings.%",
+      "dispatch.%",
+      "trips.%",
+      "shippers.view",
+      "shippers.create",
+      "shippers.edit",
+      "shippers.see_phone",
+      "transporters.view",
+      "transporters.see_phone",
+      "verification.view",
+      "pricing.view",
+      "tickets.%",
+      "interactions.view",
+      "interactions.create",
+      "tasks.%",
+      "templates.view",
+      "reports.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: ["%.export"],
+  },
+  shipper_agent: {
+    include: [
+      "leads.view",
+      "leads.edit",
+      "leads.see_phone",
+      "enquiries.view",
+      "enquiries.create",
+      "enquiries.edit",
+      "quotes.view",
+      "quotes.create",
+      "quotes.edit",
+      "bookings.view",
+      "bookings.create",
+      "bookings.edit",
+      "shippers.view",
+      "shippers.create",
+      "shippers.edit",
+      "shippers.see_phone",
+      "pricing.view",
+      "dispatch.view",
+      "trips.view",
+      "tickets.view",
+      "tickets.create",
+      "tickets.edit",
+      "interactions.view",
+      "interactions.create",
+      "tasks.view",
+      "tasks.edit",
+      "templates.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: [],
+  },
+  dispatch_agent: {
+    include: [
+      "bookings.view",
+      "dispatch.view",
+      "dispatch.create",
+      "dispatch.edit",
+      "transporters.view",
+      "transporters.see_phone",
+      "shippers.view",
+      "pricing.view",
+      "trips.view",
+      "tickets.view",
+      "tickets.create",
+      "interactions.view",
+      "interactions.create",
+      "tasks.view",
+      "tasks.edit",
+      "templates.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: [],
+  },
+  trip_agent: {
+    include: [
+      "bookings.view",
+      "trips.view",
+      "trips.create",
+      "trips.edit",
+      "dispatch.view",
+      "transporters.view",
+      "transporters.see_phone",
+      "shippers.view",
+      "tickets.view",
+      "tickets.create",
+      "tickets.edit",
+      "interactions.view",
+      "interactions.create",
+      "tasks.view",
+      "tasks.edit",
+      "templates.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: [],
+  },
+  verification_agent: {
+    include: [
+      "transporter_leads.view",
+      "transporter_leads.edit",
+      "transporter_leads.see_phone",
+      "transporters.view",
+      "transporters.create",
+      "transporters.edit",
+      "transporters.see_phone",
+      "verification.view",
+      "verification.create",
+      "verification.edit",
+      "verification.approve",
+      "tickets.view",
+      "tickets.create",
+      "interactions.view",
+      "interactions.create",
+      "tasks.view",
+      "tasks.edit",
+      "templates.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: [],
+  },
+  finance: {
+    include: [
+      "bookings.view",
+      "trips.view",
+      "shippers.view",
+      "transporters.view",
+      "pricing.view",
+      "finance.%",
+      "tickets.view",
+      "tickets.create",
+      "tickets.edit",
+      "interactions.view",
+      "interactions.create",
+      "tasks.view",
+      "tasks.edit",
+      "reports.%",
+      "templates.view",
+      "staff.view",
+      "roles.view",
+    ],
+    exclude: [],
+  },
+  qa_auditor: { include: ["%.view"], exclude: [] },
+};
+
+/** SQL LIKE semantics: `%` is any run of characters, `_` is any one character. */
+function like(value: string, pattern: string): boolean {
+  const regex = new RegExp(
+    `^${pattern
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replaceAll("%", ".*")
+      .replaceAll("_", ".")}$`,
+  );
+  return regex.test(value);
+}
+
+/** The permissions a system role grants (same expansion as app.install_system_roles). */
+export function systemRolePermissions(role: StaffRole): string[] {
+  const { include, exclude } = SYSTEM_ROLE_MATRIX[role];
+  return PERMISSION_KEYS.filter(
+    (key) => include.some((p) => like(key, p)) && !exclude.some((p) => like(key, p)),
+  );
+}
+
+/**
+ * Mirrors app.can_assign_role(): super admins (roles.manage) assign anything;
+ * anyone else only roles strictly weaker than their own.
+ */
+export function canAssignRole(
+  myPermissions: readonly string[],
+  rolePermissions: readonly string[],
+): boolean {
+  if (myPermissions.includes("roles.manage")) return true;
+  const subset = rolePermissions.every((key) => myPermissions.includes(key));
+  const strict = myPermissions.some((key) => !rolePermissions.includes(key));
+  return subset && strict;
+}
+
+// ---------------------------------------------------------------------------
+// Leads
+// ---------------------------------------------------------------------------
 
 export const LEAD_STATUSES = ["new", "contacted", "converted", "lost", "spam"] as const;
 export const LeadStatusSchema = z.enum(LEAD_STATUSES);
@@ -73,22 +340,25 @@ const TRANSPORTER_LEAD_TYPES: readonly string[] = [
   "driver_waitlist",
 ];
 
-/** Mirrors app.lead_reader_roles(): who may read a lead of this type (DPDP purpose limitation). */
-export function leadReaderRoles(type: string): readonly StaffRole[] {
-  if (type === "account_deletion") return ["super_admin", "ops_manager", "qa_auditor"];
-  if (TRANSPORTER_LEAD_TYPES.includes(type)) {
-    return ["super_admin", "ops_manager", "team_lead", "verification_agent", "qa_auditor"];
-  }
-  return ["super_admin", "ops_manager", "team_lead", "shipper_agent", "qa_auditor"];
+/** Mirrors app.lead_module(): the permission module a lead type belongs to (DPDP purpose limitation). */
+export function leadModule(type: string): "leads" | "transporter_leads" | "privacy_requests" {
+  if (type === "account_deletion") return "privacy_requests";
+  if (TRANSPORTER_LEAD_TYPES.includes(type)) return "transporter_leads";
+  return "leads";
 }
 
-export function canReadLead(role: StaffRole, type: string): boolean {
-  return leadReaderRoles(type).includes(role);
+export function canReadLead(permissions: readonly string[], type: string): boolean {
+  return hasPermission(permissions, `${leadModule(type)}.view`);
 }
 
-/** Mirrors app.can_work_lead(): change status/assignee and reveal contact details. QA is read-only. */
-export function canWorkLead(role: StaffRole, type: string): boolean {
-  return role !== "qa_auditor" && canReadLead(role, type);
+/** Change status or owner. */
+export function canWorkLead(permissions: readonly string[], type: string): boolean {
+  return hasPermission(permissions, `${leadModule(type)}.edit`);
+}
+
+/** Reveal the raw phone number (audited). */
+export function canRevealLead(permissions: readonly string[], type: string): boolean {
+  return hasPermission(permissions, `${leadModule(type)}.see_phone`);
 }
 
 /** Mirrors app.lead_status_needs_reason(): overrides (lost/spam, or leaving a closed state) need a reason. */
@@ -108,37 +378,25 @@ export const ReasonSchema = z
   .min(REASON_MIN_LENGTH, `Give a reason of at least ${REASON_MIN_LENGTH} characters`)
   .max(500, "Keep the reason under 500 characters");
 
-/** Capabilities that gate screens and actions. Mirrors the RLS policies and RPC checks. */
-export type Capability =
-  "leads.view" | "staff.view" | "staff.manage" | "staff.manage_managers" | "audit.view_all";
+// ---------------------------------------------------------------------------
+// Screen-level capabilities (any of the listed permissions)
+// ---------------------------------------------------------------------------
 
-const CAPABILITIES: Record<Capability, readonly StaffRole[]> = {
-  // Anyone who can read at least one lead type.
-  "leads.view": [
-    "super_admin",
-    "ops_manager",
-    "team_lead",
-    "shipper_agent",
-    "verification_agent",
-    "qa_auditor",
-  ],
-  "staff.view": STAFF_ROLES,
-  "staff.manage": ["super_admin", "ops_manager"],
-  "staff.manage_managers": ["super_admin"],
-  "audit.view_all": ["super_admin", "ops_manager", "qa_auditor"],
-};
+const CAPABILITIES = {
+  "leads.view": ["leads.view", "transporter_leads.view", "privacy_requests.view"],
+  "staff.view": ["staff.view"],
+  "staff.manage": ["staff.create", "staff.edit"],
+  "roles.manage": ["roles.manage"],
+  "audit.view_all": ["audit.view"],
+} as const satisfies Record<string, readonly string[]>;
+export type Capability = keyof typeof CAPABILITIES;
 
-export function can(role: StaffRole | null | undefined, capability: Capability): boolean {
-  return role != null && CAPABILITIES[capability].includes(role);
-}
-
-/** Roles a manager may assign (ops_save_staff refuses the rest). */
-export function assignableRoles(role: StaffRole): readonly StaffRole[] {
-  if (can(role, "staff.manage_managers")) return STAFF_ROLES;
-  if (can(role, "staff.manage")) {
-    return STAFF_ROLES.filter((r) => r !== "super_admin" && r !== "ops_manager");
-  }
-  return [];
+export function can(
+  permissions: readonly string[] | null | undefined,
+  capability: Capability,
+): boolean {
+  if (!permissions) return false;
+  return CAPABILITIES[capability].some((key) => permissions.includes(key));
 }
 
 /** Human lead reference: `LD-1042`. */

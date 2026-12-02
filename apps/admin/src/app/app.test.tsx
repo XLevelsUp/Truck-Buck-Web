@@ -90,7 +90,7 @@ describe("ops console", () => {
     await screen.findByRole("heading", { name: /Hello/ });
 
     await user.keyboard("{Control>}k{/Control}");
-    const input = await screen.findByPlaceholderText("Phone, LD-number or name…");
+    const input = await screen.findByPlaceholderText("Phone, name, GSTIN, booking, vehicle…");
     await user.type(input, "3210");
     const option = await screen.findByRole("option", { name: /Ramesh Sharma/ });
     expect(option).toHaveTextContent("LD-1042");
@@ -148,5 +148,72 @@ describe("ops console", () => {
     await screen.findByRole("heading", { name: /Ramesh Sharma/ });
     expect(screen.getByText("Read-only for your role.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Reveal/ })).not.toBeInTheDocument();
+  });
+
+  it("groups search results by type", async () => {
+    const user = userEvent.setup();
+    renderApp("/", { role: "ops_manager" });
+    await signIn(user);
+    await screen.findByRole("heading", { name: /Hello/ });
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(await screen.findByPlaceholderText(/Phone, name/), "ramesh");
+    expect(await screen.findByRole("group", { name: "Bookings" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Website leads" })).toBeInTheDocument();
+  });
+
+  it("offers only the booking moves the role may make, and asks for a reason", async () => {
+    const user = userEvent.setup();
+    const fake = createFakeApi();
+    renderApp("/bookings/booking-1", { role: "trip_agent", api: fake.api });
+    await signIn(user);
+    const toolbar = await screen.findByRole("toolbar", { name: "Booking actions" });
+    expect(within(toolbar).getByRole("button", { name: "Move to at drop" })).toBeInTheDocument();
+    expect(
+      within(toolbar).queryByRole("button", { name: "Cancel booking" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(toolbar).getByRole("button", { name: "Move to exception" }));
+    await user.type(await screen.findByLabelText(/Reason/), "Breakdown near Hosur");
+    await user.click(screen.getByRole("button", { name: "Move booking" }));
+    await screen.findByText("Moved to exception");
+    expect(fake.transitions).toEqual([
+      { id: "booking-1", to: "exception", reason: "Breakdown near Hosur" },
+    ]);
+  });
+
+  it("shows Export only to roles that may export, and logs it through the API", async () => {
+    const user = userEvent.setup();
+    const fake = createFakeApi();
+    const created: string[] = [];
+    URL.createObjectURL = () => {
+      created.push("csv");
+      return "blob:test";
+    };
+    URL.revokeObjectURL = () => undefined;
+    renderApp("/bookings", { role: "ops_manager", api: fake.api });
+    await signIn(user);
+    await screen.findByText("TB-BK-000001");
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+    await screen.findByText("Exported 1 rows");
+    expect(fake.exports).toEqual(["bookings"]);
+    expect(created).toHaveLength(1);
+  });
+
+  it("hides Export from the shipper desk", async () => {
+    const user = userEvent.setup();
+    renderApp("/bookings", { role: "shipper_agent" });
+    await signIn(user);
+    await screen.findByText("TB-BK-000001");
+    expect(screen.queryByRole("button", { name: "Export CSV" })).not.toBeInTheDocument();
+  });
+
+  it("shows modules a role has, with the phase that builds them", async () => {
+    const user = userEvent.setup();
+    renderApp("/dispatch", { role: "dispatch_agent" });
+    await signIn(user);
+    expect(await screen.findByRole("heading", { name: "Dispatch" })).toBeInTheDocument();
+    expect(screen.getByText("Arrives in phase 5.")).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).queryByRole("link", { name: /Finance/ })).not.toBeInTheDocument();
   });
 });

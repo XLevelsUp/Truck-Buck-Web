@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 
 import {
+  canRevealLead,
   canWorkLead,
   formatLeadRef,
   LEAD_STATUSES,
@@ -24,7 +25,7 @@ import { StatusBadge } from "@/components/status-badge";
 import type { LeadDetail } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
-import { useStaffDirectory } from "@/data/use-staff";
+import { useRoles, useStaffDirectory } from "@/data/use-staff";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatAgo, formatFareRange, formatFullIST, humanize } from "@/lib/format";
 import { RequireCapability } from "@/routes/require-capability";
@@ -80,7 +81,9 @@ function LeadView({ lead, backTo }: { lead: LeadDetail; backTo: string }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { byId, data: staff } = useStaffDirectory();
-  const canWork = canWorkLead(membership.role, lead.type);
+  const { byId: rolesById } = useRoles();
+  const canWork = canWorkLead(membership.permissions, lead.type);
+  const canReveal = canRevealLead(membership.permissions, lead.type);
 
   const [statusOpen, setStatusOpen] = useState(false);
   const [reasonFor, setReasonFor] = useState<LeadStatus | null>(null);
@@ -146,7 +149,7 @@ function LeadView({ lead, backTo }: { lead: LeadDetail; backTo: string }) {
       ? {
           s: () => setStatusOpen(true),
           m: () => void assignToMe(),
-          r: () => setRevealOpen(true),
+          ...(canReveal ? { r: () => setRevealOpen(true) } : {}),
         }
       : {},
     !anyDialog,
@@ -155,7 +158,8 @@ function LeadView({ lead, backTo }: { lead: LeadDetail; backTo: string }) {
   const fare = formatFareRange(lead.fareMinPaise, lead.fareMaxPaise);
   const owner = lead.assignedTo ? byId.get(lead.assignedTo) : undefined;
   const assignable = (staff ?? []).filter(
-    (member) => member.active && canWorkLead(member.role, lead.type),
+    (member) =>
+      member.active && canWorkLead(rolesById.get(member.roleId)?.permissions ?? [], lead.type),
   );
 
   return (
@@ -247,7 +251,7 @@ function LeadView({ lead, backTo }: { lead: LeadDetail; backTo: string }) {
                 ) : (
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-mono">{lead.phoneMasked}</span>
-                    {canWork ? (
+                    {canReveal ? (
                       <Button
                         size="sm"
                         variant="link"

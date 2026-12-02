@@ -1,0 +1,249 @@
+import { type ReactNode, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "react-router";
+
+import {
+  allowedTransitions,
+  type BookingState,
+  bookingStateLabel,
+} from "@truckbuck/types/booking-states";
+import { Button } from "@truckbuck/ui/button";
+import { useToast } from "@truckbuck/ui/toaster";
+
+import { AuditTimeline } from "@/components/audit-timeline";
+import { Kbd } from "@/components/kbd";
+import { PageHeader } from "@/components/page-header";
+import { ReasonDialog } from "@/components/reason-dialog";
+import { StatusBadge } from "@/components/status-badge";
+import type { RecordRow, RecordScreen } from "@/data/console-api";
+import { useConsoleApi } from "@/data/console-api-context";
+import { queryKeys } from "@/data/query-keys";
+import { useHotkeys } from "@/hotkeys/use-hotkeys";
+import { SCREEN_VIEWS } from "@/records/screens";
+import { useActiveMembership } from "@/tenant/tenant-context";
+
+/**
+ * The standard record layout: header with key facts, status and actions;
+ * details on the left; History (audit timeline) on the right. Used for every
+ * entity; bookings also get their allowed state moves.
+ */
+export function RecordPage({ screen }: { screen: RecordScreen }) {
+  const { id = "" } = useParams();
+  const view = SCREEN_VIEWS[screen];
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const navigate = useNavigate();
+
+  const record = useQuery({
+    queryKey: queryKeys.record(membership.clientAccountId, screen, id),
+    queryFn: () => api.getRecord(membership.clientAccountId, screen, id),
+  });
+  useHotkeys({ Escape: () => void navigate(view.path) });
+
+  if (record.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (record.isError) {
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {record.error.message}
+      </p>
+    );
+  }
+  if (!record.data) {
+    return (
+      <>
+        <PageHeader title="Not found" />
+        <p className="text-sm text-muted-foreground">
+          It doesn&apos;t exist in this account, or your role can&apos;t see it.
+        </p>
+        <Link to={view.path} className="text-sm text-link underline">
+          Back to {view.title.toLowerCase()}
+        </Link>
+      </>
+    );
+  }
+  return <RecordView screen={screen} row={record.data} />;
+}
+
+function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
+  const view = SCREEN_VIEWS[screen];
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const status = typeof row.status === "string" ? row.status : null;
+
+  const history = useQuery({
+    queryKey: [...queryKeys.auditAll(membership.clientAccountId), view.table, row.id],
+    queryFn: () =>
+      api.auditFeed({ accountId: membership.clientAccountId, table: view.table, rowId: row.id }),
+  });
+
+  return (
+    <>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-base text-muted-foreground">
+              {typeof row.ref === "string" ? row.ref : ""}
+            </span>
+            {view.recordTitle(row)}
+            {status ? (
+              <StatusBadge
+                status={status}
+                label={screen === "bookings" ? bookingStateLabel(status) : undefined}
+              />
+            ) : null}
+          </span>
+        }
+        actions={
+          <Link to={view.path} className="text-sm text-link underline">
+            Back to {view.title.toLowerCase()} <Kbd keys="Escape" className="ml-1" />
+          </Link>
+        }
+      />
+
+      {screen === "bookings" && status ? (
+        <BookingActions row={row} state={status as BookingState} />
+      ) : null}
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_22rem]">
+        <div className="grid content-start gap-3">
+          <Panel title="Details" id="record-details">
+            <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
+              {view.facts.map((fact) => (
+                <Fact key={fact.label} label={fact.label}>
+                  {fact.value(row)}
+                </Fact>
+              ))}
+            </dl>
+          </Panel>
+          {(view.sections ?? []).map((section) => (
+            <Panel
+              key={section.title}
+              title={section.title}
+              id={`record-${section.title.toLowerCase()}`}
+            >
+              {section.render(row)}
+            </Panel>
+          ))}
+        </div>
+        <Panel title="History" id="record-history">
+          {history.isError ? (
+            <p className="text-sm text-danger">{history.error.message}</p>
+          ) : (
+            <AuditTimeline entries={history.data ?? []} />
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
+/** Buttons for the state moves this role may make (mirror of booking_transitions). */
+function BookingActions({ row, state }: { row: RecordRow; state: BookingState }) {
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [reasonFor, setReasonFor] = useState<string | null>(null);
+  const exceptionFrom =
+    typeof row.exception_from_state === "string"
+      ? (row.exception_from_state as BookingState)
+      : null;
+  const moves = allowedTransitions(state, membership.permissions, exceptionFrom);
+
+  const move = useMutation({
+    mutationFn: ({ to, reason }: { to: string; reason?: string }) =>
+      api.transitionBooking(row.id, to, reason),
+    onSuccess: async (_data, { to }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.record(membership.clientAccountId, "bookings", row.id),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.recordsAll(membership.clientAccountId, "bookings"),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.auditAll(membership.clientAccountId) }),
+      ]);
+      toast({ title: `Moved to ${bookingStateLabel(to).toLowerCase()}`, variant: "success" });
+    },
+  });
+
+  if (moves.length === 0) {
+    return (
+      <p className="mb-3 rounded-md bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
+        No state moves for your role at this stage.
+      </p>
+    );
+  }
+  return (
+    <div
+      className="mb-3 flex flex-wrap items-center gap-2"
+      role="toolbar"
+      aria-label="Booking actions"
+    >
+      {moves.map((t) => {
+        const needsFields = t.requiredFields.length > 0;
+        return (
+          <Button
+            key={t.to}
+            size="sm"
+            variant={t.to === "cancelled" || t.to === "exception" ? "secondary" : "primary"}
+            className="min-h-8"
+            disabled={needsFields || move.isPending}
+            title={
+              needsFields
+                ? `Needs ${t.requiredFields.join(", ")}: done from the dispatch desk (phase 5)`
+                : undefined
+            }
+            onClick={() => {
+              if (t.requiresReason) setReasonFor(t.to);
+              else
+                move.mutate(
+                  { to: t.to },
+                  {
+                    onError: (error) =>
+                      toast({ title: "Not moved", description: error.message, variant: "danger" }),
+                  },
+                );
+            }}
+          >
+            {t.to === "cancelled"
+              ? "Cancel booking"
+              : `Move to ${bookingStateLabel(t.to).toLowerCase()}`}
+          </Button>
+        );
+      })}
+      <ReasonDialog
+        open={reasonFor !== null}
+        onOpenChange={(open) => {
+          if (!open) setReasonFor(null);
+        }}
+        title={reasonFor ? `Move to ${bookingStateLabel(reasonFor).toLowerCase()}` : "Move booking"}
+        description="This move needs a reason. It is stored in the audit log with your name."
+        confirmLabel="Move booking"
+        onConfirm={async (reason) => {
+          if (reasonFor) await move.mutateAsync({ to: reasonFor, reason });
+        }}
+      />
+    </div>
+  );
+}
+
+function Panel({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="rounded-lg border bg-surface p-3">
+      <h2 id={id} className="mb-2 text-sm font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
+    </>
+  );
+}

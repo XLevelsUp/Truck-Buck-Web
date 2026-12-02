@@ -48,7 +48,7 @@ export function LeadsPage() {
   const mine = params.get("mine") === "1";
   const page = Math.max(0, Number(params.get("page") ?? 0) || 0);
 
-  const readableTypes = LEAD_TYPES.filter((t) => canReadLead(membership.role, t));
+  const readableTypes = LEAD_TYPES.filter((t) => canReadLead(membership.permissions, t));
 
   const listParams = {
     accountId: membership.clientAccountId,

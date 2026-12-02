@@ -49,7 +49,7 @@ module.exports = {
   options: {
     doNotFollow: { path: "node_modules" },
     exclude: {
-      path: "(^|/)(\\.next|dist|coverage|\\.turbo|playwright-report|test-results)/",
+      path: "(^|/)(\\.next|\\.vercel|dist|coverage|\\.turbo|playwright-report|test-results)/",
     },
     tsPreCompilationDeps: true,
     combinedDependencies: false,

@@ -1,4 +1,9 @@
-# Ops Console: Phase 1 report
+# Ops Console: Phase 1 report (foundation)
+
+> **Numbering changed.** The client's _Phase-by-Phase Build Prompts_ now define the phases. This
+> report covers foundation work that maps to their **Phase 2** (login, audit log, shell, search),
+> built before their **Phase 1 blueprint** ([docs/ops-blueprint.md](../ops-blueprint.md)). Roles
+> later moved from a fixed list to permissions stored as data (see the blueprint).
 
 **Phase goal.** Staff sign in and get one of 9 roles in a client account. Every write is checked
 by the database (RLS) and recorded in an append-only audit log; status overrides and role changes

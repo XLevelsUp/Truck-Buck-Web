@@ -75,62 +75,94 @@ Sign-in methods:
 - Email code, optional (`VITE_AUTH_EMAIL_OTP`; `shouldCreateUser: false`).
 - Password, for development and E2E only (`VITE_AUTH_PASSWORD`). The env check refuses it in production builds and the Docker image forces it off.
 
-**Multi-tenant.** Every console table has `client_account_id`. Staff see only rows in accounts where they hold an active role (`app.my_role(account)`). The `truckbuck-sandbox` account holds fake data and the E2E logins; RLS keeps its staff out of the real account.
+**Multi-tenant.** Every console table has `client_account_id`; child tables use composite foreign keys `(parent_id, client_account_id)`, so a row can never point into another tenant. Staff see only rows in accounts where they hold an active role. The `truckbuck-sandbox` account holds fake data and the E2E logins; RLS keeps its staff out of the real account.
 
-### Roles (phase 1)
+### Roles and permissions (data, not code)
 
-| Capability                                                   | super_admin |             ops_manager              | team_lead | shipper_agent | verification_agent | dispatch / trip / finance | qa_auditor |
-| ------------------------------------------------------------ | :---------: | :----------------------------------: | :-------: | :-----------: | :----------------: | :-----------------------: | :--------: |
-| Read quote, callback, business, contact and grievance leads  |      ✓      |                  ✓                   |     ✓     |       ✓       |                    |                           |     ✓      |
-| Read transporter and driver leads                            |      ✓      |                  ✓                   |     ✓     |               |         ✓          |                           |     ✓      |
-| Read account-deletion requests                               |      ✓      |                  ✓                   |           |               |                    |                           |     ✓      |
-| Change status or owner, reveal contact (leads they can read) |      ✓      |                  ✓                   |     ✓     |       ✓       |         ✓          |                           |            |
-| See the staff directory (same account)                       |      ✓      |                  ✓                   |     ✓     |       ✓       |         ✓          |             ✓             |     ✓      |
-| Add staff, change roles, deactivate                          |      ✓      | ✓ (not super admins or ops managers) |           |               |                    |                           |            |
-| Read the whole audit log                                     |      ✓      |                  ✓                   |           |               |                    |                           |     ✓      |
+A permission is `module.action` (80 of them, `public.permissions`); a role is a set of permissions (`roles`, `role_permissions`, per account). Every check is `app.has_permission(account, 'module.action')`.
 
-Anyone who can read a record can read that record's history. Lead purpose rules live in `app.lead_reader_roles(type)` and are mirrored in `packages/types/src/ops.ts` for the UI. The database enforces; the UI only hides what would be refused.
+- The 9 desks are **system roles**: installed in every account by trigger, not editable.
+- **Custom roles**: only holders of `roles.manage` (super admin) create or change them, through `ops_save_role`, with a reason for changes.
+- **No privilege escalation**: a staff manager can only assign, or edit staff holding, roles strictly weaker than their own (`app.can_assign_role`), unless they hold `roles.manage`. Nobody changes their own role.
+
+The full role × module × action matrix is in [docs/ops-blueprint.md §4](docs/ops-blueprint.md#4-roles-and-permissions). Key points:
+
+- **Purpose limitation (DPDP)**: shipper leads, transporter leads and privacy requests are separate modules. The shipper desk never sees transporter applications; only managers and QA see deletion requests.
+- **Phones**: only `.see_phone` permissions reveal raw numbers. QA never has one.
+- **Payout approval** (`finance.approve`): finance and super admin only, and never the person who prepared the payout.
 
 ### Tables and functions
 
-| Object            | Exposure           | Staff access                                                                                                                                            |
-| ----------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `client_accounts` | RLS on             | SELECT accounts where the user is active staff. No direct writes.                                                                                       |
-| `teams`           | RLS on             | SELECT in own accounts. No direct writes.                                                                                                               |
-| `staff`           | RLS on             | SELECT colleagues in own accounts. Writes only through `ops_save_staff`.                                                                                |
-| `leads`           | RLS on             | SELECT and UPDATE by role and lead type. No `phone_e164` or `email` (staff get `phone_masked` and `email_masked`). UPDATE only `status`, `assigned_to`. |
-| `audit.log`       | schema not exposed | Read through `ops_audit_feed` only. Append-only: a trigger refuses UPDATE, DELETE and TRUNCATE, even for the owner.                                     |
-| schema `app`      | not exposed        | Role helpers used by the policies (`my_role`, `has_role`, `can_read_lead`, ...).                                                                        |
+| Object                                                                                                            | Exposure                                | Staff access                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client_accounts`, `teams`, `roles`, `role_permissions`                                                           | RLS on                                  | SELECT in own accounts. No direct writes.                                                                                                            |
+| `permissions`, `booking_states`, `booking_transitions`                                                            | RLS on                                  | SELECT (catalogues). No writes.                                                                                                                      |
+| `staff`                                                                                                           | RLS on                                  | SELECT colleagues in own accounts. Writes only through `ops_save_staff`.                                                                             |
+| `leads`                                                                                                           | RLS on                                  | SELECT and UPDATE by lead module. No `phone_e164` or `email` (staff get the masked columns). UPDATE only `status`, `assigned_to`.                    |
+| All other ops tables (directory, KYC, pricing, enquiries, quotes, bookings, trips, engagement, finance, settings) | RLS on, set up by `app.setup_ops_table` | SELECT / INSERT / UPDATE need `<module>.view / .create / .edit`. **No DELETE** for staff. Raw phone columns are not granted.                         |
+| `bookings.status` (and its timer columns)                                                                         | column not granted                      | Changes only through `ops_transition_booking`; a trigger refuses any other status change.                                                            |
+| `staff_sessions`, `agent_presence`                                                                                | RLS on                                  | SELECT with `staff.view` (own rows always). Writes only through `ops_record_session`, `ops_set_status`, `ops_force_logout`.                          |
+| `notifications`, `saved_views`                                                                                    | RLS on, owner-only                      | Each person reads and updates only their own rows. Notifications are created by triggers on assignment. Realtime delivers only the recipient's rows. |
+| `search_index`                                                                                                    | RLS on, no policies                     | Read only through `ops_global_search`. Kept current by triggers; holds masked phones only.                                                           |
+| `settings`, `holidays`                                                                                            | RLS on, `app.setup_ops_table`           | `settings.view` / `settings.edit`. Every change needs a reason (`ops_save_setting`).                                                                 |
+| `interactions`                                                                                                    | RLS on                                  | Insert-only: a call or message record is never edited.                                                                                               |
+| `ref_counters`                                                                                                    | RLS on, no policies                     | None (internal).                                                                                                                                     |
+| `audit.log`                                                                                                       | schema not exposed                      | Read through `ops_audit_feed` only. Append-only: a trigger refuses UPDATE, DELETE and TRUNCATE, even for the owner.                                  |
+| schema `app`                                                                                                      | not exposed                             | Helpers used by the policies (`has_permission`, `can_read_lead`, `setup_ops_table`, ...).                                                            |
 
-`SECURITY DEFINER` functions that `authenticated` can call. Each checks the caller's role itself and has a fixed `search_path`:
+`SECURITY DEFINER` functions that `authenticated` can call. Each checks permissions itself and has a fixed `search_path`:
 
-| Function                              | Check                                                                                                                                  |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `ops_me()`                            | Signed in. Binds pre-provisioned staff rows by **verified** email; returns memberships.                                                |
-| `ops_save_staff(...)`                 | super_admin, or ops_manager for non-manager roles. Nobody changes their own role. A reason is required to change a role or deactivate. |
-| `ops_reveal_lead_contact(id, reason)` | Can work that lead type. Reason of 5+ characters. Writes a `REVEAL` audit row.                                                         |
-| `ops_audit_feed(...)`                 | Whole feed: super_admin, ops_manager, qa_auditor. One record: anyone who can read it.                                                  |
-| `ops_global_search(...)`              | Active staff in the account. Same purpose rules as `leads`. Never returns a raw phone number.                                          |
+| Function                                                | Check                                                                                                                                                                         |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ops_me()`                                              | Signed in. Binds pre-provisioned staff rows by **verified** email; returns memberships with role and permissions.                                                             |
+| `ops_save_staff(...)`                                   | `staff.create` / `staff.edit`; role strictly weaker than the caller's (or `roles.manage`); not your own role. Reason for role change or deactivation.                         |
+| `ops_save_role(...)`                                    | `roles.manage`. System roles refused. Reason for changes.                                                                                                                     |
+| `ops_reveal_lead_contact(id, reason)`                   | `<lead module>.see_phone`. Reason of 5+ characters. Writes a `REVEAL` audit row.                                                                                              |
+| `ops_reveal_phone(table, id, reason)`                   | `shippers.see_phone` or `transporters.see_phone` for contacts and drivers. Reason; `REVEAL` audit row.                                                                        |
+| `ops_transition_booking(id, to, reason, fields)`        | Pair exists in `booking_transitions`; caller has its permission; reason and required fields present; truck dispatchable.                                                      |
+| `ops_audit_feed(...)`                                   | Whole feed: `audit.view`. One record: anyone who can read it.                                                                                                                 |
+| `ops_record_session(event)`                             | Signed-in staff; records sign-in / sign-out / idle timeout with IP and user agent.                                                                                            |
+| `ops_force_logout(account, staff, reason)`              | `staff.edit`; target's role strictly weaker (a manager cannot sign out a super admin); reason. Deletes `auth.sessions`, sets `sessions_revoked_at`; older tokens get nothing. |
+| `ops_set_status(status)`                                | Signed-in staff; own presence only.                                                                                                                                           |
+| `ops_log_export(account, module, screen, params, rows)` | `<module>.export`; max 5000 rows; writes an `EXPORT` audit row.                                                                                                               |
+| `ops_save_setting(...)`, `ops_save_holiday(...)`        | `SECURITY INVOKER`: RLS applies; reason required.                                                                                                                             |
+| `ops_has_permission(account, key)`                      | Signed in; answers only for the caller. Used by the `staff-invite` Edge Function.                                                                                             |
+| `ops_global_search(...)`                                | Active staff in the account. Same purpose rules as `leads`. Never returns a raw phone number.                                                                                 |
 
 `ops_update_lead` is `SECURITY INVOKER`: RLS and column grants apply exactly as for a direct update.
 
 ### Audit and reasons
 
-Every INSERT, UPDATE and DELETE on `client_accounts`, `teams`, `staff` and `leads` writes one `audit.log` row: auth user, staff row and role, database role, table, row id, changed columns with before and after, the reason, and the browser's `x-request-id`. Phone and email values are stored as `[redacted]`. Contact reveals are logged as `REVEAL`.
+Every INSERT, UPDATE and DELETE on every ops table writes one `audit.log` row: auth user, staff row and role, database role, table, row id, changed columns with before and after, the reason, and the browser's `x-request-id`. Raw phone and email values are stored as `[redacted]`. Reveals are logged as `REVEAL`.
 
-Triggers require a reason of 5+ characters (set with `set_config('app.reason', ...)` in the same transaction) for:
+A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same transaction) is required for:
 
-- lead status overrides: to `lost` or `spam`, or out of `converted`, `lost` or `spam`;
-- moving a lead to another account;
-- changing a staff member's role, active flag or account, and deleting staff.
+- lead status overrides (to `lost` or `spam`, or out of `converted`, `lost` or `spam`) and moving a lead between accounts;
+- booking cancellations, exceptions and backward moves (per `booking_transitions.requires_reason`);
+- money changes: booking fare and cost, contract rates, invoices and lines, payables, commissions;
+- staff role, active flag or account changes; role changes; settings changes; deletes on guarded tables.
+
+### Sign-in rules (Phase 2)
+
+- **Email domains.** `app.email_allowed` refuses staff whose email is not in the account's `allowed_email_domains` (truckbuck: `truckbuck.in`; sandbox: `truckbuck.test`) or its named `allowed_emails` exceptions. Enforced in `ops_save_staff` and when binding a login in `ops_me`.
+- **IP allowlist.** `ip_allowlist` (empty = any IP). `app.my_role_id` checks the request IP, so RLS refuses data from other addresses.
+- **Idle timeout.** `idle_timeout_minutes` (default 30). The console warns 1 minute before and signs out, logging `idle_timeout`.
+- **Forced logout.** `ops_force_logout` deletes the person's Supabase sessions and rejects any JWT issued before `sessions_revoked_at`.
+- **Invites.** Edge Function `staff-invite` (JWT verified). It checks `staff.create` with the caller's own token, then the service role (server-side only) sends the Supabase invite. `redirect_to` must be one of `OPS_CONSOLE_ORIGINS`.
+- The audit log now also stores the caller's IP and user agent.
 
 ### Tests and advisors
 
-- `supabase/tests/rls/ops_phase1.sql`, run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). It covers per-role visibility for all 9 roles, non-staff and deactivated staff, tenant isolation, masked columns, reason enforcement, reveal auditing, staff-admin rules and the append-only log. It runs in one transaction and rolls back.
-- `apps/admin/e2e/phase1.spec.ts` checks the same rules through the real UI, in the sandbox account.
-- Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the five `ops_*` functions above. This is intentional: each one checks the caller's role first.
+Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
 
-Migrations: `supabase/migrations/20261202090000_ops_tenancy_and_staff.sql` to `20261202090500_ops_search_role_once.sql`; rollbacks in `supabase/rollbacks/`.
+- `supabase/tests/rls/ops_phase1.sql`: lead visibility for all 9 roles plus non-staff and deactivated staff, tenant isolation, masked columns, reasons, reveal auditing, staff and custom-role rules, the append-only log.
+- `supabase/tests/rls/ops_blueprint.sql`: all 43 booking transitions (owner succeeds, non-owner refused, reason and required fields enforced), invalid moves, direct status writes, expired trucks, one accepted offer per booking, RLS on the new tables, phone reveals, maker-checker payouts, leads becoming enquiries.
+- `supabase/tests/rls/ops_foundation.sql`: search by role (GSTIN, vehicle, short refs, no raw phones, account isolation), email-domain refusal, forced logout (reason, rank, revoked token), IP allowlist, notifications, presence, exports, saved views.
+- `apps/admin/e2e/phase1.spec.ts` and `phase2.spec.ts` check the rules through the real UI, in the sandbox account.
+
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 13 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+
+Migrations: `supabase/migrations/20261202090000_*` to `20261204090300_ops_history_and_settings.sql`; rollbacks in `supabase/rollbacks/`.
 
 ---
 
@@ -226,4 +258,5 @@ Check the grade after deploy at https://securityheaders.com. All the headers it 
 - [ ] GitHub secret scanning and push protection on.
 - [ ] Run securityheaders.com and the Supabase security advisor; record the results here.
 - [ ] Lead retention period from counsel (NFC-19), then schedule `prune_leads`.
+- [ ] Supabase Auth: turn on leaked password protection (Authentication → Policies).
 - [ ] Ops Console: Google sign-in set up in Supabase Auth for the staff domain; only real staff in the `truckbuck` account; the sandbox E2E password rotated, or the sandbox removed with `supabase/seed/ops_sandbox_remove.sql`.

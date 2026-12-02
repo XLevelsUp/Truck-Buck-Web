@@ -14,6 +14,8 @@ interface DataTableProps<T> {
   onOpen?: (row: T) => void;
   emptyMessage?: string;
   loading?: boolean;
+  /** compact: 32px rows (default); comfortable: 40px. */
+  density?: "compact" | "comfortable";
 }
 
 /**
@@ -29,6 +31,7 @@ export function DataTable<T>({
   onOpen,
   emptyMessage = "Nothing here.",
   loading = false,
+  density = "compact",
 }: DataTableProps<T>) {
   // TanStack Table v8 returns functions the React Compiler cannot memoize; it skips this component.
   // eslint-disable-next-line react-hooks/incompatible-library -- known v8 limitation, see above
@@ -102,7 +105,8 @@ export function DataTable<T>({
                 aria-selected={index === active || undefined}
                 data-row-id={row.id}
                 className={cn(
-                  "h-8 border-b last:border-0 hover:bg-surface-muted/60 focus:bg-primary-soft focus:outline-none",
+                  "border-b last:border-0 hover:bg-surface-muted/60 focus:bg-primary-soft focus:outline-none",
+                  density === "compact" ? "h-8" : "h-10",
                   onOpen && "cursor-pointer",
                   index === active && "bg-primary-soft",
                 )}

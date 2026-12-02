@@ -52,6 +52,90 @@ export function createRoutes(): RouteObject[] {
                   path: "audit",
                   lazy: { Component: async () => (await import("@/routes/audit")).AuditRoute },
                 },
+                {
+                  path: "enquiries",
+                  lazy: {
+                    Component: async () => (await import("@/routes/records")).EnquiriesRoute,
+                  },
+                },
+                {
+                  path: "enquiries/:id",
+                  lazy: { Component: async () => (await import("@/routes/records")).EnquiryRoute },
+                },
+                {
+                  path: "bookings/new",
+                  lazy: {
+                    Component: async () => (await import("@/routes/records")).NewBookingRoute,
+                  },
+                },
+                {
+                  path: "bookings",
+                  lazy: { Component: async () => (await import("@/routes/records")).BookingsRoute },
+                },
+                {
+                  path: "bookings/:id",
+                  lazy: { Component: async () => (await import("@/routes/records")).BookingRoute },
+                },
+                {
+                  path: "shippers",
+                  lazy: { Component: async () => (await import("@/routes/records")).ShippersRoute },
+                },
+                {
+                  path: "shippers/:id",
+                  lazy: { Component: async () => (await import("@/routes/records")).ShipperRoute },
+                },
+                {
+                  path: "transporters",
+                  lazy: {
+                    Component: async () => (await import("@/routes/records")).TransportersRoute,
+                  },
+                },
+                {
+                  path: "transporters/:id",
+                  lazy: {
+                    Component: async () => (await import("@/routes/records")).TransporterRoute,
+                  },
+                },
+                {
+                  path: "tickets",
+                  lazy: { Component: async () => (await import("@/routes/records")).TicketsRoute },
+                },
+                {
+                  path: "tickets/:id",
+                  lazy: { Component: async () => (await import("@/routes/records")).TicketRoute },
+                },
+                {
+                  path: "dispatch",
+                  lazy: { Component: async () => (await import("@/routes/records")).DispatchRoute },
+                },
+                {
+                  path: "trips",
+                  lazy: { Component: async () => (await import("@/routes/records")).TripsRoute },
+                },
+                {
+                  path: "verification",
+                  lazy: {
+                    Component: async () => (await import("@/routes/records")).VerificationRoute,
+                  },
+                },
+                {
+                  path: "finance",
+                  lazy: { Component: async () => (await import("@/routes/records")).FinanceRoute },
+                },
+                {
+                  path: "reports",
+                  lazy: { Component: async () => (await import("@/routes/records")).ReportsRoute },
+                },
+                {
+                  path: "roles",
+                  lazy: { Component: async () => (await import("@/routes/roles")).RolesRoute },
+                },
+                {
+                  path: "settings",
+                  lazy: {
+                    Component: async () => (await import("@/routes/settings")).SettingsRoute,
+                  },
+                },
                 { path: "*", Component: NotFoundPage },
               ],
             },

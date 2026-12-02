@@ -1,4 +1,8 @@
-import type { LeadStatus, StaffRole } from "@truckbuck/types/ops";
+import type { LeadStatus } from "@truckbuck/types/ops";
+
+import type { FoundationApi } from "./foundation-api";
+
+export type * from "./foundation-api";
 
 /**
  * Everything the console reads and writes, behind one interface. The Supabase
@@ -56,14 +60,18 @@ export interface LeadUpdate {
   reason?: string;
 }
 
+export type SearchKind =
+  "lead" | "enquiry" | "shipper" | "transporter" | "vehicle" | "driver" | "booking" | "ticket";
+
 export interface SearchResult {
-  kind: "lead";
-  id: string;
-  ref: string;
+  kind: SearchKind;
+  /** Console path of the record to open, e.g. /bookings/<id>. */
+  targetPath: string;
+  ref: string | null;
   title: string;
-  subtitle: string;
-  status: string;
-  createdAt: string;
+  subtitle: string | null;
+  status: string | null;
+  updatedAt: string;
 }
 
 export interface AuditEntry {
@@ -94,10 +102,13 @@ export interface StaffMember {
   userId: string | null;
   email: string;
   fullName: string;
-  role: StaffRole;
+  roleId: string;
   teamId: string | null;
   active: boolean;
   updatedAt: string;
+  languages: string[];
+  skills: string[];
+  shift: { start?: string; end?: string };
 }
 
 export interface Team {
@@ -110,13 +121,24 @@ export interface StaffInput {
   id: string | null;
   email: string;
   fullName: string;
-  role: StaffRole;
+  roleId: string;
   teamId: string | null;
   active: boolean;
   reason?: string;
+  languages?: string[];
+  skills?: string[];
+  shift?: { start?: string; end?: string };
 }
 
-export interface ConsoleApi {
+export interface Role {
+  id: string;
+  key: string;
+  name: string;
+  isSystem: boolean;
+  permissions: readonly string[];
+}
+
+export interface ConsoleApi extends FoundationApi {
   listLeads: (params: LeadListParams) => Promise<{ rows: LeadRow[]; total: number }>;
   getLead: (accountId: string, id: string) => Promise<LeadDetail | null>;
   leadStatusCounts: (accountId: string) => Promise<Record<LeadStatus, number>>;
@@ -129,5 +151,6 @@ export interface ConsoleApi {
   auditFeed: (params: AuditParams) => Promise<AuditEntry[]>;
   listStaff: (accountId: string) => Promise<StaffMember[]>;
   listTeams: (accountId: string) => Promise<Team[]>;
+  listRoles: (accountId: string) => Promise<Role[]>;
   saveStaff: (input: StaffInput) => Promise<string>;
 }

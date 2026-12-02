@@ -82,10 +82,10 @@ begin
       where id = v_user;
     end if;
 
-    insert into public.staff (client_account_id, user_id, email, full_name, role, team_id)
+    insert into public.staff (client_account_id, user_id, email, full_name, role_id, team_id)
     values (
       v_account, v_user, 'e2e.' || replace(r.role, '_', '-') || '@truckbuck.test', r.full_name,
-      r.role::public.staff_role,
+      (select ro.id from public.roles ro where ro.client_account_id = v_account and ro.key = r.role),
       case r.team when 'desk' then v_team_desk when 'ops' then v_team_ops end
     )
     on conflict (client_account_id, email) do update

@@ -5,14 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import {
-  assignableRoles,
-  can,
-  REASON_MIN_LENGTH,
-  STAFF_ROLE_LABELS,
-  type StaffRole,
-  StaffRoleSchema,
-} from "@truckbuck/types/ops";
+import { can, canAssignRole, REASON_MIN_LENGTH } from "@truckbuck/types/ops";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import {
@@ -27,12 +20,13 @@ import { useToast } from "@truckbuck/ui/toaster";
 
 import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
+import { ReasonDialog } from "@/components/reason-dialog";
 import { SelectField } from "@/components/select-field";
-import type { StaffMember } from "@/data/console-api";
+import type { Role, StaffMember } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
-import { useStaffDirectory } from "@/data/use-staff";
-import { formatAgo } from "@/lib/format";
+import { useRoles, useStaffDirectory } from "@/data/use-staff";
+import { formatAgo, humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
 /** Staff directory; super admins and ops managers add people and change roles. */
@@ -45,7 +39,8 @@ export function StaffPage() {
     queryFn: () => api.listTeams(membership.clientAccountId),
     staleTime: 5 * 60_000,
   });
-  const manage = can(membership.role, "staff.manage");
+  const roles = useRoles();
+  const manage = can(membership.permissions, "staff.manage");
   const [editing, setEditing] = useState<StaffMember | "new" | null>(null);
   const teamName = useMemo(
     () => new Map((teams.data ?? []).map((team) => [team.id, team.name])),
@@ -59,7 +54,10 @@ export function StaffPage() {
         cell: ({ row }) => <span className="font-medium">{row.original.fullName}</span>,
       },
       { header: "Email", cell: ({ row }) => row.original.email },
-      { header: "Role", cell: ({ row }) => STAFF_ROLE_LABELS[row.original.role] },
+      {
+        header: "Role",
+        cell: ({ row }) => roles.byId.get(row.original.roleId)?.name ?? "—",
+      },
       {
         header: "Team",
         cell: ({ row }) => (row.original.teamId ? (teamName.get(row.original.teamId) ?? "—") : "—"),
@@ -77,7 +75,7 @@ export function StaffPage() {
       },
       { header: "Updated", cell: ({ row }) => formatAgo(row.original.updatedAt) },
     ],
-    [teamName],
+    [teamName, roles.byId],
   );
 
   return (
@@ -110,7 +108,7 @@ export function StaffPage() {
         <StaffDialog
           member={editing === "new" ? null : editing}
           teams={teams.data ?? []}
-          myRole={membership.role}
+          roles={roles.data ?? []}
           onClose={() => setEditing(null)}
         />
       ) : null}
@@ -121,47 +119,66 @@ export function StaffPage() {
 const StaffFormSchema = z.object({
   email: z.email("Enter a work email").transform((value) => value.trim().toLowerCase()),
   fullName: z.string().trim().min(1, "Enter a name").max(120),
-  role: StaffRoleSchema,
+  roleId: z.string().min(1, "Choose a role"),
   teamId: z.string(),
   active: z.boolean(),
   reason: z.string().trim(),
+  languages: z.string(),
+  skills: z.string(),
+  shiftStart: z.string(),
+  shiftEnd: z.string(),
+  invite: z.boolean(),
 });
+
+const splitList = (value: string) =>
+  value
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
 type StaffFormInput = z.input<typeof StaffFormSchema>;
 type StaffFormOutput = z.output<typeof StaffFormSchema>;
 
 function StaffDialog({
   member,
   teams,
-  myRole,
+  roles: allRoles,
   onClose,
 }: {
   member: StaffMember | null;
   teams: readonly { id: string; name: string }[];
-  myRole: StaffRole;
+  roles: readonly Role[];
   onClose: () => void;
 }) {
   const api = useConsoleApi();
   const membership = useActiveMembership();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const roles = assignableRoles(myRole);
-  const lockedRole = member !== null && !roles.includes(member.role);
+  // Mirrors app.can_assign_role: only roles weaker than yours, unless you manage roles.
+  const assignable = allRoles.filter((role) =>
+    canAssignRole(membership.permissions, role.permissions),
+  );
+  const lockedRole = member !== null && !assignable.some((role) => role.id === member.roleId);
 
   const form = useForm<StaffFormInput, unknown, StaffFormOutput>({
     resolver: zodResolver(StaffFormSchema),
     defaultValues: {
       email: member?.email ?? "",
       fullName: member?.fullName ?? "",
-      role: member?.role ?? "shipper_agent",
+      roleId: member?.roleId ?? assignable.find((role) => role.key === "shipper_agent")?.id ?? "",
       teamId: member?.teamId ?? "",
       active: member?.active ?? true,
       reason: "",
+      languages: member?.languages.join(", ") ?? "",
+      skills: member?.skills.join(", ") ?? "",
+      shiftStart: member?.shift.start ?? "",
+      shiftEnd: member?.shift.end ?? "",
+      invite: member === null,
     },
   });
   const { errors, isSubmitting } = form.formState;
-  const role = useWatch({ control: form.control, name: "role" });
+  const roleId = useWatch({ control: form.control, name: "roleId" });
   const active = useWatch({ control: form.control, name: "active" });
-  const needsReason = member !== null && (role !== member.role || active !== member.active);
+  const needsReason = member !== null && (roleId !== member.roleId || active !== member.active);
 
   const save = useMutation({
     mutationFn: api.saveStaff,
@@ -180,17 +197,36 @@ function StaffDialog({
       return;
     }
     try {
-      await save.mutateAsync({
+      const staffId = await save.mutateAsync({
         accountId: membership.clientAccountId,
         id: member?.id ?? null,
         email: values.email,
         fullName: values.fullName,
-        role: values.role,
+        roleId: values.roleId,
         teamId: values.teamId || null,
         active: values.active,
         ...(values.reason ? { reason: values.reason } : {}),
+        languages: splitList(values.languages),
+        skills: splitList(values.skills),
+        shift: {
+          ...(values.shiftStart ? { start: values.shiftStart } : {}),
+          ...(values.shiftEnd ? { end: values.shiftEnd } : {}),
+        },
       });
-      toast({ title: member ? "Staff updated" : "Staff added", variant: "success" });
+      let invited = "";
+      if (values.invite && !member) {
+        try {
+          const status = await api.inviteStaff(membership.clientAccountId, staffId);
+          invited = status === "invited" ? " Invite email sent." : " They already have a login.";
+        } catch (error) {
+          invited = ` Invite not sent: ${(error as Error).message}`;
+        }
+      }
+      toast({
+        title: member ? "Staff updated" : "Staff added",
+        ...(invited ? { description: invited.trim() } : {}),
+        variant: "success",
+      });
       onClose();
     } catch (error) {
       form.setError("root", { message: (error as Error).message });
@@ -231,16 +267,20 @@ function StaffDialog({
               {...form.register("email")}
             />
           </FormRow>
-          <FormRow id="staff-role" label="Role" error={errors.role?.message}>
+          <FormRow id="staff-role" label="Role" error={errors.roleId?.message}>
             <SelectField
               id="staff-role"
               className="h-9 w-full"
               disabled={lockedRole}
-              {...form.register("role")}
+              {...form.register("roleId")}
             >
-              {(lockedRole && member ? [member.role] : roles).map((r) => (
-                <option key={r} value={r}>
-                  {STAFF_ROLE_LABELS[r]}
+              {(lockedRole && member
+                ? allRoles.filter((role) => role.id === member.roleId)
+                : assignable
+              ).map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                  {role.isSystem ? "" : " (custom)"}
                 </option>
               ))}
             </SelectField>
@@ -255,10 +295,54 @@ function StaffDialog({
               ))}
             </SelectField>
           </FormRow>
+          <div className="grid grid-cols-2 gap-2">
+            <FormRow id="staff-languages" label="Languages (en, hi, ta)">
+              <input
+                id="staff-languages"
+                className={INPUT}
+                placeholder="ta, en"
+                {...form.register("languages")}
+              />
+            </FormRow>
+            <FormRow id="staff-skills" label="Desk skills">
+              <input
+                id="staff-skills"
+                className={INPUT}
+                placeholder="shipper_desk, dispatch"
+                {...form.register("skills")}
+              />
+            </FormRow>
+            <FormRow id="staff-shift-start" label="Shift starts (IST)">
+              <input
+                id="staff-shift-start"
+                type="time"
+                className={INPUT}
+                {...form.register("shiftStart")}
+              />
+            </FormRow>
+            <FormRow id="staff-shift-end" label="Shift ends (IST)">
+              <input
+                id="staff-shift-end"
+                type="time"
+                className={INPUT}
+                {...form.register("shiftEnd")}
+              />
+            </FormRow>
+          </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-primary" {...form.register("active")} />
             Active (can sign in)
           </label>
+          {member ? null : (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                {...form.register("invite")}
+              />
+              Email them an invite to sign in
+            </label>
+          )}
           {needsReason ? (
             <FormRow
               id="staff-reason"
@@ -268,6 +352,7 @@ function StaffDialog({
               <input id="staff-reason" className={INPUT} {...form.register("reason")} />
             </FormRow>
           ) : null}
+          {member ? <StaffAccess member={member} onDone={onClose} /> : null}
           <DialogFooter>
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
               Cancel
@@ -279,6 +364,96 @@ function StaffDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Sessions and devices, resend invite, force logout. */
+function StaffAccess({ member, onDone }: { member: StaffMember; onDone: () => void }) {
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const { toast } = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const sessions = useQuery({
+    queryKey: queryKeys.sessions(membership.clientAccountId, member.id),
+    queryFn: () => api.listSessions(membership.clientAccountId, member.id),
+  });
+  const isMe = member.id === membership.staffId;
+
+  return (
+    <section aria-labelledby="staff-access" className="grid gap-1 rounded-md border p-2">
+      <h3 id="staff-access" className="text-sm font-semibold">
+        Sign-ins and devices
+      </h3>
+      <ul className="grid max-h-28 gap-0.5 overflow-y-auto text-xs">
+        {(sessions.data ?? []).map((s) => (
+          <li key={s.id} className="flex flex-wrap gap-x-2">
+            <span className="font-medium">{humanize(s.event)}</span>
+            <span className="text-muted-foreground">{formatAgo(s.at)}</span>
+            <span className="font-mono text-muted-foreground">{s.ip ?? "—"}</span>
+            <span className="max-w-48 truncate text-muted-foreground" title={s.userAgent ?? ""}>
+              {s.userAgent ?? ""}
+            </span>
+            {s.reason ? <span>Reason: {s.reason}</span> : null}
+          </li>
+        ))}
+        {sessions.data?.length === 0 ? (
+          <li className="text-muted-foreground">No sign-ins yet.</li>
+        ) : null}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        {member.userId ? null : (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="min-h-8"
+            onClick={() =>
+              void api
+                .inviteStaff(membership.clientAccountId, member.id)
+                .then((status) =>
+                  toast({
+                    title: status === "invited" ? "Invite email sent" : "They already have a login",
+                    variant: "success",
+                  }),
+                )
+                .catch((error: unknown) =>
+                  toast({
+                    title: "Invite not sent",
+                    description: (error as Error).message,
+                    variant: "danger",
+                  }),
+                )
+            }
+          >
+            Send invite email
+          </Button>
+        )}
+        {member.userId && !isMe ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="danger"
+            className="min-h-8"
+            onClick={() => setConfirming(true)}
+          >
+            Sign out everywhere
+          </Button>
+        ) : null}
+      </div>
+      <ReasonDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Sign out ${member.fullName}`}
+        description="Ends every session on every device now. The reason is stored in the audit log."
+        confirmLabel="Sign out everywhere"
+        suggestions={["Lost or shared device", "Left the company", "Suspicious activity"]}
+        onConfirm={async (reason) => {
+          await api.forceLogout(membership.clientAccountId, member.id, reason);
+          toast({ title: `${member.fullName} was signed out`, variant: "success" });
+          onDone();
+        }}
+      />
+    </section>
   );
 }
 

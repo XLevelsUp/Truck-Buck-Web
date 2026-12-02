@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { createSequenceTracker, matchesKey } from "@/hotkeys/hotkeys";
 
+import { toCsv } from "./csv";
 import { OpsError, toOpsError } from "./errors";
 import { formatAgo, formatFareRange, formatShortIST } from "./format";
 import { classifySearchQuery, isSearchable, isValidVehicleNumber } from "./search-query";
 
 describe("classifySearchQuery", () => {
   it.each([
-    ["LD-1042", "lead_ref"],
-    ["ld 7", "lead_ref"],
+    ["LD-1042", "ref"],
+    ["ld 7", "ref"],
+    ["TB-BK-000123", "ref"],
+    ["bk123", "ref"],
     ["+91 98765 43210", "phone"],
     ["098765-43210", "phone"],
-    ["3210", "number"],
+    ["3210", "phone"],
+    ["321", "number"],
     ["MH12AB1234", "vehicle"],
     ["mh 12 ab 1234", "vehicle"],
     ["22BH1234AA", "vehicle"],
@@ -24,8 +28,10 @@ describe("classifySearchQuery", () => {
 
   it("only sends useful queries to the server", () => {
     expect(isSearchable("r")).toBe(false);
-    expect(isSearchable("7")).toBe(true);
-    expect(isSearchable("MH12AB1234")).toBe(false);
+    expect(isSearchable("321")).toBe(false);
+    expect(isSearchable("3210")).toBe(true);
+    expect(isSearchable("MH12AB1234")).toBe(true);
+    expect(isSearchable("27AAPFU0939F1ZV")).toBe(true);
     expect(isValidVehicleNumber("DL1CAB1234")).toBe(true);
     expect(isValidVehicleNumber("HELLO")).toBe(false);
   });
@@ -87,5 +93,21 @@ describe("hotkeys", () => {
     expect(track("g", ["g l"])).toBeNull();
     t = 2000;
     expect(track("l", ["g l"])).toBeNull();
+  });
+});
+
+describe("toCsv", () => {
+  it("escapes quotes and commas and neutralises formula injection", () => {
+    const csv = toCsv(
+      ["Name", "Note"],
+      [
+        ["Om, Steel", 'Said "yes"'],
+        ["=HYPERLINK(1)", "+91 •••••• 0001"],
+      ],
+    );
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(csv.slice(1)).toBe(
+      'Name,Note\r\n"Om, Steel","Said ""yes"""\r\n\'=HYPERLINK(1),\'+91 •••••• 0001\r\n',
+    );
   });
 });

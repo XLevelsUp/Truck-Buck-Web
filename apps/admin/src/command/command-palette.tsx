@@ -3,17 +3,17 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import { useNavigate } from "react-router";
 
-import { can } from "@truckbuck/types/ops";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@truckbuck/ui/dialog";
 import { Spinner } from "@truckbuck/ui/spinner";
 
 import { useAuth } from "@/auth/auth-context";
 import { Kbd } from "@/components/kbd";
 import { StatusBadge } from "@/components/status-badge";
+import type { SearchKind, SearchResult } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
 import { formatAgo } from "@/lib/format";
-import { navItems } from "@/lib/nav";
+import { visibleNavItems } from "@/lib/nav";
 import { classifySearchQuery, isSearchable, SEARCH_HINTS } from "@/lib/search-query";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
@@ -25,7 +25,7 @@ interface CommandPaletteProps {
 }
 
 /**
- * Ctrl+K: global search (phone, LD-number, name) plus every navigation and
+ * Ctrl+K: global search (phone, name, GSTIN, references, vehicle numbers) plus every navigation and
  * shell action. Results come from ops_global_search, which applies the same
  * purpose rules as the tables and never returns a raw phone number.
  */
@@ -64,9 +64,7 @@ export function CommandPalette({
     void navigate(path);
   }
 
-  const pages = navItems.filter(
-    (item) => !item.capability || can(membership.role, item.capability),
-  );
+  const pages = visibleNavItems(membership.permissions);
   const items = searchable ? (results.data ?? []) : [];
 
   return (
@@ -84,7 +82,7 @@ export function CommandPalette({
             <Command.Input
               value={query}
               onValueChange={setQuery}
-              placeholder="Phone, LD-number or name…"
+              placeholder="Phone, name, GSTIN, booking, vehicle…"
               className="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
             {results.isFetching ? (
@@ -102,17 +100,17 @@ export function CommandPalette({
               </Command.Empty>
             ) : null}
 
-            {items.length > 0 ? (
-              <Command.Group heading="Leads" className={GROUP_CLASS}>
-                {items.map((item) => (
+            {groupResults(items).map(([kind, results]) => (
+              <Command.Group key={kind} heading={KIND_LABELS[kind]} className={GROUP_CLASS}>
+                {results.map((item) => (
                   <Command.Item
-                    key={item.id}
-                    value={`lead-${item.id}`}
-                    onSelect={() => go(`/leads/${item.id}`)}
+                    key={item.targetPath + (item.ref ?? "") + item.title}
+                    value={`${kind}-${item.targetPath}-${item.title}`}
+                    onSelect={() => go(item.targetPath)}
                     className={ITEM_CLASS}
                   >
-                    <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
-                      {item.ref}
+                    <span className="w-24 shrink-0 truncate font-mono text-xs text-muted-foreground">
+                      {item.ref ?? ""}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{item.title}</span>
@@ -120,14 +118,14 @@ export function CommandPalette({
                         {item.subtitle}
                       </span>
                     </span>
-                    <StatusBadge status={item.status} />
+                    {item.status ? <StatusBadge status={item.status} /> : null}
                     <span className="hidden w-16 text-right text-xs text-muted-foreground md:block">
-                      {formatAgo(item.createdAt)}
+                      {formatAgo(item.updatedAt)}
                     </span>
                   </Command.Item>
                 ))}
               </Command.Group>
-            ) : null}
+            ))}
 
             {query.trim() === "" ? (
               <>
@@ -189,3 +187,25 @@ const GROUP_CLASS =
   "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground";
 const ITEM_CLASS =
   "flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-sm data-[selected=true]:bg-primary-soft data-[selected=true]:text-primary-soft-foreground";
+
+const KIND_LABELS: Record<SearchKind, string> = {
+  booking: "Bookings",
+  enquiry: "Enquiries",
+  lead: "Website leads",
+  shipper: "Shippers",
+  transporter: "Transporters",
+  vehicle: "Vehicles",
+  driver: "Drivers",
+  ticket: "Tickets",
+};
+const KIND_ORDER = Object.keys(KIND_LABELS) as SearchKind[];
+
+/** Results grouped by type, in a fixed order agents learn. */
+function groupResults(items: readonly SearchResult[]): [SearchKind, SearchResult[]][] {
+  const groups = new Map<SearchKind, SearchResult[]>();
+  for (const item of items) groups.set(item.kind, [...(groups.get(item.kind) ?? []), item]);
+  return KIND_ORDER.filter((kind) => groups.has(kind)).map((kind) => [
+    kind,
+    groups.get(kind) ?? [],
+  ]);
+}

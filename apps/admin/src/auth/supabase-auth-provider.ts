@@ -1,7 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
 
-import { StaffRoleSchema } from "@truckbuck/types/ops";
-
 import { env } from "@/env";
 import { toOpsError } from "@/lib/errors";
 import type { OpsSupabase } from "@/lib/supabase";
@@ -68,7 +66,12 @@ export class SupabaseAuthProvider implements AuthProvider {
     if (error) throw toOpsError(error);
   };
 
-  signOut = async (): Promise<void> => {
+  signOut = async (event: "sign_out" | "idle_timeout" = "sign_out"): Promise<void> => {
+    // Best effort: the session log must never block signing out.
+    await this.supabase.rpc("ops_record_session", { p_event: event }).then(
+      () => undefined,
+      () => undefined,
+    );
     await this.supabase.auth.signOut();
   };
 
@@ -89,6 +92,13 @@ export class SupabaseAuthProvider implements AuthProvider {
     this.loadedFor = session.user.id;
     try {
       const memberships = await this.loadMemberships();
+      if (event === "SIGNED_IN" && memberships.length > 0) {
+        // Session and device log (IP and browser are read from the request).
+        void this.supabase.rpc("ops_record_session", { p_event: "sign_in" }).then(
+          () => undefined,
+          () => undefined,
+        );
+      }
       this.set({
         status: "signed_in",
         user: { id: session.user.id, email: session.user.email ?? "" },
@@ -109,10 +119,14 @@ export class SupabaseAuthProvider implements AuthProvider {
       accountSlug: row.account_slug,
       accountName: row.account_name,
       isSandbox: row.is_sandbox,
-      role: StaffRoleSchema.parse(row.role),
+      roleId: row.role_id,
+      roleKey: row.role_key,
+      roleName: row.role_name,
+      permissions: row.permissions,
       fullName: row.full_name,
       email: row.email,
       teamId: row.team_id,
+      idleTimeoutMinutes: row.idle_timeout_minutes,
     }));
   }
 

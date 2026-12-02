@@ -3,18 +3,46 @@ import { Badge, type BadgeProps } from "@truckbuck/ui/badge";
 import { humanize } from "@/lib/format";
 
 const VARIANTS: Record<string, BadgeProps["variant"]> = {
+  // Leads and enquiries
   new: "info",
   contacted: "warning",
+  quoted: "warning",
   converted: "success",
   lost: "neutral",
   spam: "danger",
+  // Bookings
+  confirmed: "info",
+  offered: "warning",
+  accepted: "warning",
+  in_transit: "info",
+  pod_verified: "success",
+  paid: "success",
+  settled: "success",
+  closed: "neutral",
+  cancelled: "neutral",
+  exception: "danger",
+  // Directory and tickets
+  active: "success",
+  credit_hold: "danger",
+  inactive: "neutral",
+  documents_pending: "warning",
+  under_review: "warning",
+  suspended: "danger",
+  blacklisted: "danger",
+  open: "info",
+  waiting_customer: "warning",
+  waiting_internal: "warning",
+  resolved: "success",
 };
 
-/** Lead status. The text carries the meaning; colour only reinforces it. */
-export function StatusBadge({ status }: { status: string }) {
+/** Status label. The text carries the meaning; colour only reinforces it. */
+export function StatusBadge({ status, label }: { status: string; label?: string | undefined }) {
   return (
-    <Badge variant={VARIANTS[status] ?? "neutral"} className="px-2 py-0 leading-5">
-      {humanize(status)}
+    <Badge
+      variant={VARIANTS[status] ?? "neutral"}
+      className="px-2 py-0 leading-5 whitespace-nowrap"
+    >
+      {label ?? humanize(status)}
     </Badge>
   );
 }

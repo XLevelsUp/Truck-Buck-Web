@@ -19,6 +19,588 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_presence: {
+        Row: {
+          client_account_id: string
+          since: string
+          staff_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          since?: string
+          staff_id: string
+          status?: string
+        }
+        Update: {
+          client_account_id?: string
+          since?: string
+          staff_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_presence_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_presence_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attachments: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          mime_type: string | null
+          owner_id: string
+          owner_type: string
+          size_bytes: number | null
+          source: string
+          storage_path: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          mime_type?: string | null
+          owner_id: string
+          owner_type: string
+          size_bytes?: number | null
+          source?: string
+          storage_path: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          owner_id?: string
+          owner_type?: string
+          size_bytes?: number | null
+          source?: string
+          storage_path?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_offers: {
+        Row: {
+          booking_id: string
+          channel: string
+          client_account_id: string
+          counter_rate_paise: number | null
+          created_at: string
+          created_by: string | null
+          decline_reason: string | null
+          expires_at: string | null
+          id: string
+          offered_rate_paise: number
+          responded_at: string | null
+          status: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          channel?: string
+          client_account_id: string
+          counter_rate_paise?: number | null
+          created_at?: string
+          created_by?: string | null
+          decline_reason?: string | null
+          expires_at?: string | null
+          id?: string
+          offered_rate_paise: number
+          responded_at?: string | null
+          status?: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string
+          channel?: string
+          client_account_id?: string
+          counter_rate_paise?: number | null
+          created_at?: string
+          created_by?: string | null
+          decline_reason?: string | null
+          expires_at?: string | null
+          id?: string
+          offered_rate_paise?: number
+          responded_at?: string | null
+          status?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_offers_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "booking_offers_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      booking_states: {
+        Row: {
+          desk: string
+          is_terminal: boolean
+          key: string
+          label: string
+          seq: number
+          sla_minutes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          desk: string
+          is_terminal?: boolean
+          key: string
+          label: string
+          seq: number
+          sla_minutes?: number | null
+        }
+        Update: {
+          desk?: string
+          is_terminal?: boolean
+          key?: string
+          label?: string
+          seq?: number
+          sla_minutes?: number | null
+        }
+        Relationships: []
+      }
+      booking_stops: {
+        Row: {
+          address: string
+          address_id: string | null
+          booking_id: string
+          city: string
+          client_account_id: string
+          contact_name: string | null
+          contact_phone_e164: string | null
+          contact_phone_masked: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          seq: number
+          updated_at: string
+          updated_by: string | null
+          window_end: string | null
+          window_start: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          address_id?: string | null
+          booking_id: string
+          city: string
+          client_account_id: string
+          contact_name?: string | null
+          contact_phone_e164?: string | null
+          contact_phone_masked?: never
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          seq: number
+          updated_at?: string
+          updated_by?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Update: {
+          address?: string
+          address_id?: string | null
+          booking_id?: string
+          city?: string
+          client_account_id?: string
+          contact_name?: string | null
+          contact_phone_e164?: string | null
+          contact_phone_masked?: never
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          seq?: number
+          updated_at?: string
+          updated_by?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_stops_address_id_client_account_id_fkey"
+            columns: ["address_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shipper_addresses"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "booking_stops_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      booking_transitions: {
+        Row: {
+          from_state: string
+          permission_key: string
+          required_fields: string[]
+          requires_reason: boolean
+          to_state: string
+        }
+        ComputedFields: never
+        Insert: {
+          from_state: string
+          permission_key: string
+          required_fields?: string[]
+          requires_reason?: boolean
+          to_state: string
+        }
+        Update: {
+          from_state?: string
+          permission_key?: string
+          required_fields?: string[]
+          requires_reason?: boolean
+          to_state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_transitions_from_state_fkey"
+            columns: ["from_state"]
+            isOneToOne: false
+            referencedRelation: "booking_states"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "booking_transitions_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "booking_transitions_to_state_fkey"
+            columns: ["to_state"]
+            isOneToOne: false
+            referencedRelation: "booking_states"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          billing_entity: NonNullable<Json>
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          driver_id: string | null
+          enquiry_id: string | null
+          exception_from_state: string | null
+          id: string
+          instructions: string | null
+          loading_by: string | null
+          margin_paise: number | null
+          material: string | null
+          packages: number | null
+          parent_booking_id: string | null
+          payment_terms_days: number
+          pickup_window_end: string | null
+          pickup_window_start: string
+          quote_id: string | null
+          ref: string
+          shipper_contact_id: string | null
+          shipper_fare_paise: number
+          shipper_id: string
+          sla_due_at: string | null
+          status: string
+          status_changed_at: string
+          status_reason: string | null
+          transporter_cost_paise: number | null
+          transporter_id: string | null
+          truck_id: string | null
+          truck_type_slug: string
+          unloading_by: string | null
+          updated_at: string
+          updated_by: string | null
+          weight_tonnes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          billing_entity?: NonNullable<Json>
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          driver_id?: string | null
+          enquiry_id?: string | null
+          exception_from_state?: string | null
+          id?: string
+          instructions?: string | null
+          loading_by?: string | null
+          margin_paise?: never
+          material?: string | null
+          packages?: number | null
+          parent_booking_id?: string | null
+          payment_terms_days?: number
+          pickup_window_end?: string | null
+          pickup_window_start: string
+          quote_id?: string | null
+          ref: string
+          shipper_contact_id?: string | null
+          shipper_fare_paise: number
+          shipper_id: string
+          sla_due_at?: string | null
+          status?: string
+          status_changed_at?: string
+          status_reason?: string | null
+          transporter_cost_paise?: number | null
+          transporter_id?: string | null
+          truck_id?: string | null
+          truck_type_slug: string
+          unloading_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weight_tonnes?: number | null
+        }
+        Update: {
+          billing_entity?: NonNullable<Json>
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          driver_id?: string | null
+          enquiry_id?: string | null
+          exception_from_state?: string | null
+          id?: string
+          instructions?: string | null
+          loading_by?: string | null
+          margin_paise?: never
+          material?: string | null
+          packages?: number | null
+          parent_booking_id?: string | null
+          payment_terms_days?: number
+          pickup_window_end?: string | null
+          pickup_window_start?: string
+          quote_id?: string | null
+          ref?: string
+          shipper_contact_id?: string | null
+          shipper_fare_paise?: number
+          shipper_id?: string
+          sla_due_at?: string | null
+          status?: string
+          status_changed_at?: string
+          status_reason?: string | null
+          transporter_cost_paise?: number | null
+          transporter_id?: string | null
+          truck_id?: string | null
+          truck_type_slug?: string
+          unloading_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weight_tonnes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_driver_id_client_account_id_fkey"
+            columns: ["driver_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_enquiry_id_client_account_id_fkey"
+            columns: ["enquiry_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "enquiries"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_exception_from_state_fkey"
+            columns: ["exception_from_state"]
+            isOneToOne: false
+            referencedRelation: "booking_states"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "bookings_parent_booking_id_client_account_id_fkey"
+            columns: ["parent_booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_quote_id_client_account_id_fkey"
+            columns: ["quote_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_shipper_contact_id_fkey"
+            columns: ["shipper_contact_id"]
+            isOneToOne: false
+            referencedRelation: "shipper_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_status_fkey"
+            columns: ["status"]
+            isOneToOne: false
+            referencedRelation: "booking_states"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "bookings_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_truck_id_client_account_id_fkey"
+            columns: ["truck_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trucks"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "bookings_truck_type_slug_fkey"
+            columns: ["truck_type_slug"]
+            isOneToOne: false
+            referencedRelation: "truck_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      check_calls: {
+        Row: {
+          assigned_to: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          due_at: string
+          id: string
+          notes: string | null
+          outcome: string | null
+          rule: string
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at: string
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          rule?: string
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at?: string
+          id?: string
+          notes?: string | null
+          outcome?: string | null
+          rule?: string
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_calls_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "check_calls_trip_id_client_account_id_fkey"
+            columns: ["trip_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       client_accounts: {
         Row: {
           active: boolean
@@ -90,6 +672,127 @@ export type Database = {
         }
         Relationships: []
       }
+      commissions: {
+        Row: {
+          amount_paise: number
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          plan: NonNullable<Json>
+          transporter_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          plan?: NonNullable<Json>
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          plan?: NonNullable<Json>
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissions_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      contract_rates: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          from_city: string
+          id: string
+          notes: string | null
+          rate_basis: string
+          shipper_id: string
+          shipper_rate_paise: number
+          target_cost_paise: number | null
+          to_city: string
+          truck_type_slug: string
+          updated_at: string
+          updated_by: string | null
+          valid_from: string
+          valid_to: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          from_city: string
+          id?: string
+          notes?: string | null
+          rate_basis?: string
+          shipper_id: string
+          shipper_rate_paise: number
+          target_cost_paise?: number | null
+          to_city: string
+          truck_type_slug: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          from_city?: string
+          id?: string
+          notes?: string | null
+          rate_basis?: string
+          shipper_id?: string
+          shipper_rate_paise?: number
+          target_cost_paise?: number | null
+          to_city?: string
+          truck_type_slug?: string
+          updated_at?: string
+          updated_by?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_rates_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "contract_rates_truck_type_slug_fkey"
+            columns: ["truck_type_slug"]
+            isOneToOne: false
+            referencedRelation: "truck_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       distance_cache: {
         Row: {
           destination_id: string
@@ -117,6 +820,247 @@ export type Database = {
           provider?: string
         }
         Relationships: []
+      }
+      documents: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          doc_type: string
+          expires_on: string | null
+          id: string
+          number: string | null
+          owner_id: string
+          owner_type: string
+          status: string
+          storage_path: string | null
+          updated_at: string
+          updated_by: string | null
+          uploaded_via: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_type: string
+          expires_on?: string | null
+          id?: string
+          number?: string | null
+          owner_id: string
+          owner_type: string
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_via?: string
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_type?: string
+          expires_on?: string | null
+          id?: string
+          number?: string | null
+          owner_id?: string
+          owner_type?: string
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          uploaded_via?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          app_installed: boolean
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          has_smartphone: boolean
+          id: string
+          languages: string[]
+          licence_expiry: string | null
+          licence_number: string | null
+          name: string
+          phone_e164: string
+          phone_masked: string | null
+          status: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app_installed?: boolean
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          has_smartphone?: boolean
+          id?: string
+          languages?: string[]
+          licence_expiry?: string | null
+          licence_number?: string | null
+          name: string
+          phone_e164: string
+          phone_masked?: never
+          status?: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          app_installed?: boolean
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          has_smartphone?: boolean
+          id?: string
+          languages?: string[]
+          licence_expiry?: string | null
+          licence_number?: string | null
+          name?: string
+          phone_e164?: string
+          phone_masked?: never
+          status?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drivers_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      enquiries: {
+        Row: {
+          assigned_to: string | null
+          client_account_id: string
+          contact_name: string | null
+          created_at: string
+          created_by: string | null
+          drop_text: string | null
+          first_contact_due_at: string | null
+          id: string
+          lead_id: string | null
+          lost_reason: string | null
+          material: string | null
+          phone_e164: string | null
+          phone_masked: string | null
+          pickup_date: string | null
+          pickup_text: string | null
+          ref: string
+          shipper_id: string | null
+          source: string
+          status: string
+          truck_type_slug: string | null
+          updated_at: string
+          updated_by: string | null
+          weight_tonnes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          client_account_id: string
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          drop_text?: string | null
+          first_contact_due_at?: string | null
+          id?: string
+          lead_id?: string | null
+          lost_reason?: string | null
+          material?: string | null
+          phone_e164?: string | null
+          phone_masked?: never
+          pickup_date?: string | null
+          pickup_text?: string | null
+          ref: string
+          shipper_id?: string | null
+          source: string
+          status?: string
+          truck_type_slug?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weight_tonnes?: number | null
+        }
+        Update: {
+          assigned_to?: string | null
+          client_account_id?: string
+          contact_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          drop_text?: string | null
+          first_contact_due_at?: string | null
+          id?: string
+          lead_id?: string | null
+          lost_reason?: string | null
+          material?: string | null
+          phone_e164?: string | null
+          phone_masked?: never
+          pickup_date?: string | null
+          pickup_text?: string | null
+          ref?: string
+          shipper_id?: string | null
+          source?: string
+          status?: string
+          truck_type_slug?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          weight_tonnes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enquiries_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiries_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiries_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: true
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enquiries_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "enquiries_truck_type_slug_fkey"
+            columns: ["truck_type_slug"]
+            isOneToOne: false
+            referencedRelation: "truck_types"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       estimate_log: {
         Row: {
@@ -221,6 +1165,319 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      holidays: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          holiday_on: string
+          id: string
+          name: string
+          region: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          holiday_on: string
+          id?: string
+          name: string
+          region?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          holiday_on?: string
+          id?: string
+          name?: string
+          region?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "holidays_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interactions: {
+        Row: {
+          booking_id: string | null
+          channel: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          delivery_status: string | null
+          direction: string
+          disposition: string | null
+          duration_seconds: number | null
+          enquiry_id: string | null
+          id: string
+          occurred_at: string
+          party_id: string | null
+          party_type: string | null
+          provider: string | null
+          provider_ref: string | null
+          recording_path: string | null
+          staff_id: string | null
+          summary: string | null
+          ticket_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          channel: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          delivery_status?: string | null
+          direction: string
+          disposition?: string | null
+          duration_seconds?: number | null
+          enquiry_id?: string | null
+          id?: string
+          occurred_at?: string
+          party_id?: string | null
+          party_type?: string | null
+          provider?: string | null
+          provider_ref?: string | null
+          recording_path?: string | null
+          staff_id?: string | null
+          summary?: string | null
+          ticket_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          channel?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          delivery_status?: string | null
+          direction?: string
+          disposition?: string | null
+          duration_seconds?: number | null
+          enquiry_id?: string | null
+          id?: string
+          occurred_at?: string
+          party_id?: string | null
+          party_type?: string | null
+          provider?: string | null
+          provider_ref?: string | null
+          recording_path?: string | null
+          staff_id?: string | null
+          summary?: string | null
+          ticket_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interactions_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "interactions_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interactions_enquiry_id_client_account_id_fkey"
+            columns: ["enquiry_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "enquiries"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "interactions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interactions_ticket_fk"
+            columns: ["ticket_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      invoice_lines: {
+        Row: {
+          amount_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          invoice_id: string
+          quantity: number
+          rate_paise: number
+          sac_code: string | null
+          source: string
+          tax_rate_pct: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          invoice_id: string
+          quantity?: number
+          rate_paise: number
+          sac_code?: string | null
+          source?: string
+          tax_rate_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          invoice_id?: string
+          quantity?: number
+          rate_paise?: number
+          sac_code?: string | null
+          source?: string
+          tax_rate_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_lines_invoice_id_client_account_id_fkey"
+            columns: ["invoice_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          booking_id: string | null
+          cgst_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          igst_paise: number
+          invoice_date: string | null
+          invoice_number: string | null
+          pdf_attachment_id: string | null
+          place_of_supply: string | null
+          ref: string
+          sgst_paise: number
+          shipper_id: string
+          status: string
+          subtotal_paise: number
+          total_paise: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          cgst_paise?: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          igst_paise?: number
+          invoice_date?: string | null
+          invoice_number?: string | null
+          pdf_attachment_id?: string | null
+          place_of_supply?: string | null
+          ref: string
+          sgst_paise?: number
+          shipper_id: string
+          status?: string
+          subtotal_paise?: number
+          total_paise?: never
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          cgst_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          igst_paise?: number
+          invoice_date?: string | null
+          invoice_number?: string | null
+          pdf_attachment_id?: string | null
+          place_of_supply?: string | null
+          ref?: string
+          sgst_paise?: number
+          shipper_id?: string
+          status?: string
+          subtotal_paise?: number
+          total_paise?: never
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "invoices_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_pdf_attachment_id_fkey"
+            columns: ["pdf_attachment_id"]
+            isOneToOne: false
+            referencedRelation: "attachments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
       }
       lanes: {
         Row: {
@@ -407,6 +1664,456 @@ export type Database = {
           },
         ]
       }
+      message_templates: {
+        Row: {
+          body: string
+          channel: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          key: string
+          language: string
+          provider_template: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          variables: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          channel: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key: string
+          language: string
+          provider_template?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          variables?: string[]
+        }
+        Update: {
+          body?: string
+          channel?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key?: string
+          language?: string
+          provider_template?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          variables?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_templates_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          client_account_id: string
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          recipient_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          client_account_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          read_at?: string | null
+          recipient_id: string
+          title: string
+        }
+        Update: {
+          body?: string | null
+          client_account_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          recipient_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payables: {
+        Row: {
+          amount_paise: number
+          booking_id: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          deductions_paise: number
+          due_on: string | null
+          id: string
+          kind: string
+          status: string
+          tds_paise: number
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          booking_id?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          deductions_paise?: number
+          due_on?: string | null
+          id?: string
+          kind: string
+          status?: string
+          tds_paise?: number
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          booking_id?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          deductions_paise?: number
+          due_on?: string | null
+          id?: string
+          kind?: string
+          status?: string
+          tds_paise?: number
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payables_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "payables_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      payouts: {
+        Row: {
+          amount_paise: number
+          approved_at: string | null
+          approved_by: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          paid_at: string | null
+          payable_ids: string[]
+          prepared_by: string
+          ref: string
+          rejection_reason: string | null
+          status: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+          utr: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          approved_at?: string | null
+          approved_by?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          paid_at?: string | null
+          payable_ids: string[]
+          prepared_by: string
+          ref: string
+          rejection_reason?: string | null
+          status?: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+          utr?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          paid_at?: string | null
+          payable_ids?: string[]
+          prepared_by?: string
+          ref?: string
+          rejection_reason?: string | null
+          status?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          utr?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_prepared_by_fkey"
+            columns: ["prepared_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      permissions: {
+        Row: {
+          action: string
+          description: string
+          key: string
+          module: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          description: string
+          key: string
+          module: string
+        }
+        Update: {
+          action?: string
+          description?: string
+          key?: string
+          module?: string
+        }
+        Relationships: []
+      }
+      pods: {
+        Row: {
+          attachment_ids: string[]
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          damage_notes: string | null
+          id: string
+          packages_received: number | null
+          received_at: string | null
+          received_by: string | null
+          rejection_reason: string | null
+          shortage_notes: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_ids?: string[]
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          damage_notes?: string | null
+          id?: string
+          packages_received?: number | null
+          received_at?: string | null
+          received_by?: string | null
+          rejection_reason?: string | null
+          shortage_notes?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          attachment_ids?: string[]
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          damage_notes?: string | null
+          id?: string
+          packages_received?: number | null
+          received_at?: string | null
+          received_by?: string | null
+          rejection_reason?: string | null
+          shortage_notes?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pods_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "pods_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotes: {
+        Row: {
+          approved_by: string | null
+          breakdown: NonNullable<Json>
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          enquiry_id: string | null
+          id: string
+          margin_paise: number | null
+          rate_card_version: string | null
+          ref: string
+          shipper_fare_paise: number
+          shipper_id: string | null
+          status: string
+          transporter_target_paise: number | null
+          truck_type_slug: string | null
+          updated_at: string
+          updated_by: string | null
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          breakdown?: NonNullable<Json>
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          enquiry_id?: string | null
+          id?: string
+          margin_paise?: never
+          rate_card_version?: string | null
+          ref: string
+          shipper_fare_paise: number
+          shipper_id?: string | null
+          status?: string
+          transporter_target_paise?: number | null
+          truck_type_slug?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          approved_by?: string | null
+          breakdown?: NonNullable<Json>
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          enquiry_id?: string | null
+          id?: string
+          margin_paise?: never
+          rate_card_version?: string | null
+          ref?: string
+          shipper_fare_paise?: number
+          shipper_id?: string | null
+          status?: string
+          transporter_target_paise?: number | null
+          truck_type_slug?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotes_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_enquiry_id_client_account_id_fkey"
+            columns: ["enquiry_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "enquiries"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "quotes_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "quotes_truck_type_slug_fkey"
+            columns: ["truck_type_slug"]
+            isOneToOne: false
+            referencedRelation: "truck_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       rate_cards: {
         Row: {
           active: boolean
@@ -513,6 +2220,355 @@ export type Database = {
         }
         Relationships: []
       }
+      ratings: {
+        Row: {
+          booking_id: string
+          client_account_id: string
+          comment: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          ratee_id: string | null
+          ratee_type: string
+          rater_type: string
+          score: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          client_account_id: string
+          comment?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ratee_id?: string | null
+          ratee_type: string
+          rater_type: string
+          score: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string
+          client_account_id?: string
+          comment?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ratee_id?: string | null
+          ratee_type?: string
+          rater_type?: string
+          score?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      receivables: {
+        Row: {
+          amount_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          due_on: string | null
+          id: string
+          invoice_id: string | null
+          received_paise: number
+          shipper_id: string
+          status: string
+          tds_paise: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          invoice_id?: string | null
+          received_paise?: number
+          shipper_id: string
+          status?: string
+          tds_paise?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          due_on?: string | null
+          id?: string
+          invoice_id?: string | null
+          received_paise?: number
+          shipper_id?: string
+          status?: string
+          tds_paise?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receivables_invoice_id_client_account_id_fkey"
+            columns: ["invoice_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "receivables_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      ref_counters: {
+        Row: {
+          client_account_id: string
+          last_value: number
+          prefix: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          last_value?: number
+          prefix: string
+        }
+        Update: {
+          client_account_id?: string
+          last_value?: number
+          prefix?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ref_counters_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      role_permissions: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          permission_key: string
+          role_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          permission_key: string
+          role_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          permission_key?: string
+          role_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_permissions_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "role_permissions_role_id_client_account_id_fkey"
+            columns: ["role_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      roles: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_system: boolean
+          key: string
+          name: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean
+          key: string
+          name: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_system?: boolean
+          key?: string
+          name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_views: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          density: string
+          id: string
+          is_default: boolean
+          name: string
+          params: NonNullable<Json>
+          screen: string
+          staff_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          density?: string
+          id?: string
+          is_default?: boolean
+          name: string
+          params?: NonNullable<Json>
+          screen: string
+          staff_id: string
+          updated_at?: string
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          density?: string
+          id?: string
+          is_default?: boolean
+          name?: string
+          params?: NonNullable<Json>
+          screen?: string
+          staff_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_views_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_views_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      search_index: {
+        Row: {
+          client_account_id: string
+          id: number
+          kind: string
+          module: string
+          phone_tail: string | null
+          ref: string | null
+          search_text: string
+          source_id: string
+          source_table: string
+          status: string | null
+          subtitle: string | null
+          target_path: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          id?: never
+          kind: string
+          module: string
+          phone_tail?: string | null
+          ref?: string | null
+          search_text?: string
+          source_id: string
+          source_table: string
+          status?: string | null
+          subtitle?: string | null
+          target_path: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client_account_id?: string
+          id?: never
+          kind?: string
+          module?: string
+          phone_tail?: string | null
+          ref?: string | null
+          search_text?: string
+          source_id?: string
+          source_table?: string
+          status?: string | null
+          subtitle?: string | null
+          target_path?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_areas: {
         Row: {
           active: boolean
@@ -558,6 +2614,255 @@ export type Database = {
           state?: string
         }
         Relationships: []
+      }
+      settings: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: NonNullable<Json>
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "settings_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shipper_addresses: {
+        Row: {
+          address: string
+          city: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string
+          landmark: string | null
+          lat: number | null
+          lng: number | null
+          loading_notes: string | null
+          pincode: string | null
+          place_id: string | null
+          shipper_id: string
+          state: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          city: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label: string
+          landmark?: string | null
+          lat?: number | null
+          lng?: number | null
+          loading_notes?: string | null
+          pincode?: string | null
+          place_id?: string | null
+          shipper_id: string
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string
+          city?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string
+          landmark?: string | null
+          lat?: number | null
+          lng?: number | null
+          loading_notes?: string | null
+          pincode?: string | null
+          place_id?: string | null
+          shipper_id?: string
+          state?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipper_addresses_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      shipper_contacts: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          designation: string | null
+          email: string | null
+          id: string
+          is_primary: boolean
+          name: string
+          phone_e164: string
+          phone_masked: string | null
+          preferred_language: string
+          shipper_id: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp_opt_in: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          name: string
+          phone_e164: string
+          phone_masked?: never
+          preferred_language?: string
+          shipper_id: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_opt_in?: boolean
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          is_primary?: boolean
+          name?: string
+          phone_e164?: string
+          phone_masked?: never
+          preferred_language?: string
+          shipper_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_opt_in?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipper_contacts_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      shippers: {
+        Row: {
+          billing_address: NonNullable<Json>
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          credit_limit_paise: number
+          credit_terms_days: number
+          gstin: string | null
+          id: string
+          legal_name: string | null
+          name: string
+          notes: string | null
+          pan: string | null
+          preferred_language: string
+          ref: string
+          status: string
+          tags: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          billing_address?: NonNullable<Json>
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          credit_limit_paise?: number
+          credit_terms_days?: number
+          gstin?: string | null
+          id?: string
+          legal_name?: string | null
+          name: string
+          notes?: string | null
+          pan?: string | null
+          preferred_language?: string
+          ref: string
+          status?: string
+          tags?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          billing_address?: NonNullable<Json>
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          credit_limit_paise?: number
+          credit_terms_days?: number
+          gstin?: string | null
+          id?: string
+          legal_name?: string | null
+          name?: string
+          notes?: string | null
+          pan?: string | null
+          preferred_language?: string
+          ref?: string
+          status?: string
+          tags?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shippers_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_config: {
         Row: {
@@ -615,7 +2920,11 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          role: Database["public"]["Enums"]["staff_role"]
+          languages: string[]
+          role_id: string
+          sessions_revoked_at: string | null
+          shift: NonNullable<Json>
+          skills: string[]
           team_id: string | null
           updated_at: string
           updated_by: string | null
@@ -630,7 +2939,11 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          role: Database["public"]["Enums"]["staff_role"]
+          languages?: string[]
+          role_id: string
+          sessions_revoked_at?: string | null
+          shift?: NonNullable<Json>
+          skills?: string[]
           team_id?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -644,7 +2957,11 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
-          role?: Database["public"]["Enums"]["staff_role"]
+          languages?: string[]
+          role_id?: string
+          sessions_revoked_at?: string | null
+          shift?: NonNullable<Json>
+          skills?: string[]
           team_id?: string | null
           updated_at?: string
           updated_by?: string | null
@@ -659,11 +2976,157 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "staff_role_fk"
+            columns: ["role_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
             foreignKeyName: "staff_team_id_client_account_id_fkey"
             columns: ["team_id", "client_account_id"]
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      staff_sessions: {
+        Row: {
+          actor_staff_id: string | null
+          at: string
+          client_account_id: string
+          event: string
+          id: string
+          ip: unknown
+          reason: string | null
+          staff_id: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_staff_id?: string | null
+          at?: string
+          client_account_id: string
+          event: string
+          id?: string
+          ip?: unknown
+          reason?: string | null
+          staff_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          actor_staff_id?: string | null
+          at?: string
+          client_account_id?: string
+          event?: string
+          id?: string
+          ip?: unknown
+          reason?: string | null
+          staff_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_sessions_actor_staff_id_fkey"
+            columns: ["actor_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_sessions_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_sessions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          assigned_to: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          done_at: string | null
+          due_at: string | null
+          id: string
+          kind: string
+          priority: string
+          related_id: string | null
+          related_type: string | null
+          status: string
+          team_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at?: string | null
+          id?: string
+          kind: string
+          priority?: string
+          related_id?: string | null
+          related_type?: string | null
+          status?: string
+          team_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          done_at?: string | null
+          due_at?: string | null
+          id?: string
+          kind?: string
+          priority?: string
+          related_id?: string | null
+          related_type?: string | null
+          status?: string
+          team_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -755,6 +3218,508 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_events: {
+        Row: {
+          body: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_internal: boolean
+          kind: string
+          payload: NonNullable<Json>
+          ticket_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_internal?: boolean
+          kind: string
+          payload?: NonNullable<Json>
+          ticket_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_internal?: boolean
+          kind?: string
+          payload?: NonNullable<Json>
+          ticket_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_events_ticket_id_client_account_id_fkey"
+            columns: ["ticket_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          amount_impact_paise: number | null
+          booking_id: string | null
+          category: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          due_at: string | null
+          id: string
+          owner_id: string | null
+          party_id: string | null
+          priority: string
+          ref: string
+          resolution_code: string | null
+          side: string
+          status: string
+          sub_category: string | null
+          subject: string
+          team_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_impact_paise?: number | null
+          booking_id?: string | null
+          category: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          due_at?: string | null
+          id?: string
+          owner_id?: string | null
+          party_id?: string | null
+          priority?: string
+          ref: string
+          resolution_code?: string | null
+          side: string
+          status?: string
+          sub_category?: string | null
+          subject: string
+          team_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_impact_paise?: number | null
+          booking_id?: string | null
+          category?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          due_at?: string | null
+          id?: string
+          owner_id?: string | null
+          party_id?: string | null
+          priority?: string
+          ref?: string
+          resolution_code?: string | null
+          side?: string
+          status?: string
+          sub_category?: string | null
+          subject?: string
+          team_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "tickets_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transporter_contacts: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          designation: string | null
+          id: string
+          is_primary: boolean
+          name: string
+          phone_e164: string
+          phone_masked: string | null
+          preferred_language: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp_opt_in: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          id?: string
+          is_primary?: boolean
+          name: string
+          phone_e164: string
+          phone_masked?: never
+          preferred_language?: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_opt_in?: boolean
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          designation?: string | null
+          id?: string
+          is_primary?: boolean
+          name?: string
+          phone_e164?: string
+          phone_masked?: never
+          preferred_language?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_opt_in?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transporter_contacts_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      transporters: {
+        Row: {
+          client_account_id: string
+          commission_plan: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          fleet_size: number
+          gstin: string | null
+          home_city: string | null
+          id: string
+          name: string
+          notes: string | null
+          owner_name: string | null
+          pan: string | null
+          preferred_truck_types: string[]
+          rating: number | null
+          ref: string
+          service_lanes: NonNullable<Json>
+          status: string
+          status_reason: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          commission_plan?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          fleet_size?: number
+          gstin?: string | null
+          home_city?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          owner_name?: string | null
+          pan?: string | null
+          preferred_truck_types?: string[]
+          rating?: number | null
+          ref: string
+          service_lanes?: NonNullable<Json>
+          status?: string
+          status_reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          commission_plan?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          fleet_size?: number
+          gstin?: string | null
+          home_city?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          owner_name?: string | null
+          pan?: string | null
+          preferred_truck_types?: string[]
+          rating?: number | null
+          ref?: string
+          service_lanes?: NonNullable<Json>
+          status?: string
+          status_reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transporters_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_events: {
+        Row: {
+          client_account_id: string
+          confidence: number | null
+          created_at: string
+          created_by: string | null
+          eta: string | null
+          exception_type: string | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          location_text: string | null
+          occurred_at: string
+          payload: NonNullable<Json>
+          severity: string | null
+          source: string
+          state: string | null
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          eta?: string | null
+          exception_type?: string | null
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          location_text?: string | null
+          occurred_at?: string
+          payload?: NonNullable<Json>
+          severity?: string | null
+          source?: string
+          state?: string | null
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          eta?: string | null
+          exception_type?: string | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          location_text?: string | null
+          occurred_at?: string
+          payload?: NonNullable<Json>
+          severity?: string | null
+          source?: string
+          state?: string | null
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_events_state_fkey"
+            columns: ["state"]
+            isOneToOne: false
+            referencedRelation: "booking_states"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "trip_events_trip_id_client_account_id_fkey"
+            columns: ["trip_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          delay_risk: string
+          driver_id: string
+          ended_at: string | null
+          eta: string | null
+          id: string
+          last_event_at: string | null
+          last_lat: number | null
+          last_lng: number | null
+          last_location_text: string | null
+          started_at: string | null
+          truck_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          delay_risk?: string
+          driver_id: string
+          ended_at?: string | null
+          eta?: string | null
+          id?: string
+          last_event_at?: string | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_location_text?: string | null
+          started_at?: string | null
+          truck_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          delay_risk?: string
+          driver_id?: string
+          ended_at?: string | null
+          eta?: string | null
+          id?: string
+          last_event_at?: string | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_location_text?: string | null
+          started_at?: string | null
+          truck_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trips_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "trips_driver_id_client_account_id_fkey"
+            columns: ["driver_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "trips_truck_id_client_account_id_fkey"
+            columns: ["truck_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trucks"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      truck_drivers: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          driver_id: string
+          id: string
+          truck_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          driver_id: string
+          id?: string
+          truck_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          driver_id?: string
+          id?: string
+          truck_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "truck_drivers_driver_id_client_account_id_fkey"
+            columns: ["driver_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "truck_drivers_truck_id_client_account_id_fkey"
+            columns: ["truck_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trucks"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       truck_types: {
         Row: {
           active: boolean
@@ -822,6 +3787,149 @@ export type Database = {
         }
         Relationships: []
       }
+      trucks: {
+        Row: {
+          body_type: string | null
+          capacity_tonnes: number | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          fitness_expiry: string | null
+          has_gps: boolean
+          id: string
+          insurance_expiry: string | null
+          last_known_city: string | null
+          permit_expiry: string | null
+          permit_type: string | null
+          puc_expiry: string | null
+          rc_expiry: string | null
+          status: string
+          transporter_id: string
+          truck_type_slug: string
+          updated_at: string
+          updated_by: string | null
+          vehicle_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          body_type?: string | null
+          capacity_tonnes?: number | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          fitness_expiry?: string | null
+          has_gps?: boolean
+          id?: string
+          insurance_expiry?: string | null
+          last_known_city?: string | null
+          permit_expiry?: string | null
+          permit_type?: string | null
+          puc_expiry?: string | null
+          rc_expiry?: string | null
+          status?: string
+          transporter_id: string
+          truck_type_slug: string
+          updated_at?: string
+          updated_by?: string | null
+          vehicle_number: string
+        }
+        Update: {
+          body_type?: string | null
+          capacity_tonnes?: number | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          fitness_expiry?: string | null
+          has_gps?: boolean
+          id?: string
+          insurance_expiry?: string | null
+          last_known_city?: string | null
+          permit_expiry?: string | null
+          permit_type?: string | null
+          puc_expiry?: string | null
+          rc_expiry?: string | null
+          status?: string
+          transporter_id?: string
+          truck_type_slug?: string
+          updated_at?: string
+          updated_by?: string | null
+          vehicle_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trucks_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "trucks_truck_type_slug_fkey"
+            columns: ["truck_type_slug"]
+            isOneToOne: false
+            referencedRelation: "truck_types"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      verifications: {
+        Row: {
+          checklist: NonNullable<Json>
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          decided_by: string | null
+          decision: string
+          document_id: string
+          id: string
+          reason: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checklist?: NonNullable<Json>
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_by?: string | null
+          decision: string
+          document_id: string
+          id?: string
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          checklist?: NonNullable<Json>
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_by?: string | null
+          decision?: string
+          document_id?: string
+          id?: string
+          reason?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verifications_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verifications_document_id_client_account_id_fkey"
+            columns: ["document_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       web_vitals: {
         Row: {
           connection: string | null
@@ -884,17 +3992,35 @@ export type Database = {
           table_name: string
         }[]
       }
+      ops_force_logout: {
+        Args: { p_account: string; p_reason: string; p_staff_id: string }
+        Returns: undefined
+      }
       ops_global_search: {
         Args: { p_account: string; p_limit?: number; p_q: string }
         Returns: {
-          created_at: string
-          id: string
           kind: string
           ref: string
           status: string
           subtitle: string
+          target_path: string
           title: string
+          updated_at: string
         }[]
+      }
+      ops_has_permission: {
+        Args: { p_account: string; p_permission: string }
+        Returns: boolean
+      }
+      ops_log_export: {
+        Args: {
+          p_account: string
+          p_module: string
+          p_params: Json
+          p_row_count: number
+          p_screen: string
+        }
+        Returns: undefined
       }
       ops_me: {
         Args: Record<PropertyKey, never>
@@ -904,18 +4030,57 @@ export type Database = {
           client_account_id: string
           email: string
           full_name: string
+          idle_timeout_minutes: number
           is_sandbox: boolean
-          role: Database["public"]["Enums"]["staff_role"]
+          permissions: string[]
+          role_id: string
+          role_key: string
+          role_name: string
           staff_id: string
           team_id: string
         }[]
       }
+      ops_record_session: { Args: { p_event: string }; Returns: undefined }
       ops_reveal_lead_contact: {
         Args: { p_id: string; p_reason: string }
         Returns: {
           email: string
           phone_e164: string
         }[]
+      }
+      ops_reveal_phone: {
+        Args: { p_id: string; p_reason: string; p_table: string }
+        Returns: string
+      }
+      ops_save_holiday: {
+        Args: {
+          p_account: string
+          p_name: string
+          p_on: string
+          p_region?: string
+        }
+        Returns: string
+      }
+      ops_save_role: {
+        Args: {
+          p_account: string
+          p_description: string
+          p_id: string
+          p_key: string
+          p_name: string
+          p_permissions: string[]
+          p_reason?: string
+        }
+        Returns: string
+      }
+      ops_save_setting: {
+        Args: {
+          p_account: string
+          p_key: string
+          p_reason: string
+          p_value: Json
+        }
+        Returns: undefined
       }
       ops_save_staff: {
         Args: {
@@ -924,9 +4089,22 @@ export type Database = {
           p_email: string
           p_full_name: string
           p_id: string
+          p_languages?: string[]
           p_reason?: string
-          p_role: Database["public"]["Enums"]["staff_role"]
+          p_role_id: string
+          p_shift?: Json
+          p_skills?: string[]
           p_team_id: string
+        }
+        Returns: string
+      }
+      ops_set_status: { Args: { p_status: string }; Returns: undefined }
+      ops_transition_booking: {
+        Args: {
+          p_booking_id: string
+          p_fields?: Json
+          p_reason?: string
+          p_to: string
         }
         Returns: string
       }
@@ -1007,16 +4185,7 @@ export type Database = {
       }
     }
     Enums: {
-      staff_role:
-        | "super_admin"
-        | "ops_manager"
-        | "team_lead"
-        | "shipper_agent"
-        | "dispatch_agent"
-        | "trip_agent"
-        | "verification_agent"
-        | "finance"
-        | "qa_auditor"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1143,18 +4312,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      staff_role: [
-        "super_admin",
-        "ops_manager",
-        "team_lead",
-        "shipper_agent",
-        "dispatch_agent",
-        "trip_agent",
-        "verification_agent",
-        "finance",
-        "qa_auditor",
-      ],
-    },
+    Enums: {},
   },
 } as const

@@ -7,6 +7,7 @@
  * Plain keys are ignored while typing in an input, textarea, select or
  * contenteditable element; "mod+" combinations always fire.
  */
+import { navItems } from "@/lib/nav";
 
 export interface Shortcut {
   keys: string;
@@ -15,21 +16,20 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS = [
-  { keys: "mod+k", label: "Search (phone, LD-number, name)", group: "Global" },
+  { keys: "mod+k", label: "Search: phone, name, GSTIN, booking, vehicle, ticket", group: "Global" },
   { keys: "/", label: "Search", group: "Global" },
+  { keys: "n", label: "New booking", group: "Global" },
   { keys: "?", label: "Show keyboard shortcuts", group: "Global" },
-  { keys: "g d", label: "Dashboard", group: "Go to" },
-  { keys: "g l", label: "Leads", group: "Go to" },
-  { keys: "g s", label: "Staff", group: "Go to" },
-  { keys: "g a", label: "Audit log", group: "Go to" },
+  ...navItems.map((item) => ({ keys: item.shortcut, label: item.label, group: "Go to" as const })),
   { keys: "j", label: "Next row", group: "Lists" },
   { keys: "k", label: "Previous row", group: "Lists" },
   { keys: "Enter", label: "Open the selected row", group: "Lists" },
+  { keys: "f", label: "Focus the filter box", group: "Lists" },
   { keys: "m", label: "Assign to me", group: "Lead" },
   { keys: "s", label: "Change status", group: "Lead" },
   { keys: "r", label: "Reveal contact details", group: "Lead" },
   { keys: "Escape", label: "Back to the list", group: "Lead" },
-] as const satisfies readonly Shortcut[];
+] satisfies readonly Shortcut[];
 
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;

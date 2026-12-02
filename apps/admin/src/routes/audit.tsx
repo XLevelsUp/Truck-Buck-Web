@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Link, useSearchParams } from "react-router";
 
-import { STAFF_ROLE_LABELS, type StaffRole } from "@truckbuck/types/ops";
+import { roleLabel } from "@truckbuck/types/ops";
 import { Button } from "@truckbuck/ui/button";
 
 import { DataTable } from "@/components/data-table";
@@ -23,6 +23,7 @@ function summarize(entry: AuditEntry): string {
   if (entry.action === "REVEAL") return "Viewed phone / email";
   if (entry.action === "INSERT") return "Created";
   if (entry.action === "DELETE") return "Deleted";
+  if (entry.action === "EXPORT") return `Exported ${Number(entry.after?.["rows"] ?? 0)} rows`;
   return (entry.changed ?? [])
     .map(
       (column) =>
@@ -73,9 +74,7 @@ export function AuditPage() {
             {row.original.actorStaffRole ? (
               <span className="text-xs text-muted-foreground">
                 {" "}
-                ·{" "}
-                {STAFF_ROLE_LABELS[row.original.actorStaffRole as StaffRole] ??
-                  row.original.actorStaffRole}
+                · {roleLabel(row.original.actorStaffRole)}
               </span>
             ) : null}
           </span>

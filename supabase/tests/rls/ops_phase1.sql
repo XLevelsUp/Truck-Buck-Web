@@ -36,8 +36,10 @@ from (values
   ('0000000b-0000-4000-a000-000000000013', 'new-hire@rls.test')
 ) as u (id, email);
 
-insert into public.staff (id, client_account_id, user_id, email, full_name, role, active)
-select s.id::uuid, s.account::uuid, s.user_id::uuid, s.email, s.name, s.role::public.staff_role, s.active
+-- Accounts get their system roles on insert (client_accounts_install_roles).
+insert into public.staff (id, client_account_id, user_id, email, full_name, role_id, active)
+select s.id::uuid, s.account::uuid, s.user_id::uuid, s.email, s.name,
+  (select r.id from public.roles r where r.client_account_id = s.account::uuid and r.key = s.role), s.active
 from (values
   ('0000000c-0000-4000-a000-000000000001', '0000000a-0000-4000-a000-000000000001', '0000000b-0000-4000-a000-000000000001', 'super@rls.test', 'Super', 'super_admin', true),
   ('0000000c-0000-4000-a000-000000000002', '0000000a-0000-4000-a000-000000000001', '0000000b-0000-4000-a000-000000000002', 'manager@rls.test', 'Manager', 'ops_manager', true),
@@ -53,9 +55,10 @@ from (values
 ) as s (id, account, user_id, email, name, role, active);
 
 -- Provisioned but not yet signed in (user_id null): bound by ops_me().
-insert into public.staff (id, client_account_id, email, full_name, role)
+insert into public.staff (id, client_account_id, email, full_name, role_id)
 values ('0000000c-0000-4000-a000-000000000013', '0000000a-0000-4000-a000-000000000001',
-  'new-hire@rls.test', 'New hire', 'shipper_agent');
+  'new-hire@rls.test', 'New hire',
+  (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'shipper_agent'));
 
 insert into public.leads (id, client_account_id, type, name, phone_e164, email, consent_text_version)
 values
@@ -244,7 +247,7 @@ end $$;
 
 -- Staff admin is for super admins and ops managers.
 do $$ begin
-  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', null, 'x@rls.test', 'X', 'shipper_agent', null, true);
+  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', null, 'x@rls.test', 'X', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'shipper_agent'), null, true);
   raise exception using errcode = 'TB001', message = 'shipper must not manage staff';
 exception when insufficient_privilege then null;
 end $$;
@@ -310,12 +313,17 @@ set local request.jwt.claims = '{"sub":"0000000b-0000-4000-a000-000000000002","r
 do $$
 declare v_id uuid;
 begin
-  v_id := public.ops_save_staff('0000000a-0000-4000-a000-000000000001', null, 'Agent.New@RLS.test', 'New agent', 'shipper_agent', null, true);
+  v_id := public.ops_save_staff('0000000a-0000-4000-a000-000000000001', null, 'Agent.New@RLS.test', 'New agent', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'shipper_agent'), null, true);
   assert (select email from public.staff where id = v_id) = 'agent.new@rls.test', 'manager adds an agent (email lower-cased)';
 end $$;
 do $$ begin
-  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', 'ops_manager', null, true, 'Promotion');
+  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'ops_manager'), null, true, 'Promotion');
   raise exception using errcode = 'TB001', message = 'manager must not create ops managers';
+exception when insufficient_privilege then null;
+end $$;
+do $$ begin
+  perform public.ops_save_role('0000000a-0000-4000-a000-000000000001', null, 'sneaky', 'Sneaky', null, array['roles.manage']);
+  raise exception using errcode = 'TB001', message = 'ops managers must not create roles';
 exception when insufficient_privilege then null;
 end $$;
 reset role;
@@ -323,22 +331,37 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"0000000b-0000-4000-a000-000000000001","role":"authenticated"}';
 do $$ begin
-  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', 'team_lead', null, true);
+  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'team_lead'), null, true);
   raise exception using errcode = 'TB001', message = 'role change must need a reason';
 exception when raise_exception then
   if sqlerrm not like 'A reason is required%' then raise; end if;
 end $$;
 do $$ begin
-  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', 'team_lead', null, true, 'Promoted to lead the morning shift');
+  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000004', 'shipper@rls.test', 'Shipper', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'team_lead'), null, true, 'Promoted to lead the morning shift');
 end $$;
 do $$ begin
-  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000001', 'super@rls.test', 'Super', 'finance', null, true, 'Trying to demote myself');
+  perform public.ops_save_staff('0000000a-0000-4000-a000-000000000001', '0000000c-0000-4000-a000-000000000001', 'super@rls.test', 'Super', (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'finance'), null, true, 'Trying to demote myself');
   raise exception using errcode = 'TB001', message = 'nobody changes their own role';
 exception when insufficient_privilege then null;
 end $$;
 do $$ begin
-  update public.staff set role = 'super_admin' where id = '0000000c-0000-4000-a000-000000000004';
+  update public.staff set full_name = 'Hacked' where id = '0000000c-0000-4000-a000-000000000004';
   raise exception using errcode = 'TB001', message = 'staff table must not be writable directly';
+exception when insufficient_privilege then null;
+end $$;
+-- Custom roles: super admins create them; system roles are fixed.
+do $$
+declare v_role uuid;
+begin
+  v_role := public.ops_save_role('0000000a-0000-4000-a000-000000000001', null, 'night_desk', 'Night desk', null,
+    array['leads.view', 'enquiries.view']);
+  assert (select count(*) from public.role_permissions where role_id = v_role) = 2, 'custom role has its permissions';
+end $$;
+do $$ begin
+  perform public.ops_save_role('0000000a-0000-4000-a000-000000000001',
+    (select id from public.roles where client_account_id = '0000000a-0000-4000-a000-000000000001' and key = 'shipper_agent'),
+    'shipper_agent', 'Shipper desk', null, array['leads.view'], 'Trying to change a system role');
+  raise exception using errcode = 'TB001', message = 'system roles must be fixed';
 exception when insufficient_privilege then null;
 end $$;
 reset role;
@@ -350,7 +373,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"0000000b-0000-4000-a000-000000000013","role":"authenticated"}';
 do $$ begin
   assert (select count(*) from public.ops_me()) = 1, 'ops_me binds and returns the new hire';
-  assert (select role from public.ops_me()) = 'shipper_agent', 'ops_me returns the role';
+  assert (select role_key from public.ops_me()) = 'shipper_agent', 'ops_me returns the role';
 end $$;
 reset role;
 

@@ -1,9 +1,4 @@
-import {
-  LEAD_STATUSES,
-  type LeadStatus,
-  LeadStatusSchema,
-  StaffRoleSchema,
-} from "@truckbuck/types/ops";
+import { LEAD_STATUSES, type LeadStatus, LeadStatusSchema } from "@truckbuck/types/ops";
 
 import { unwrap, unwrapRequired, unwrapRows } from "@/lib/errors";
 import type { OpsSupabase } from "@/lib/supabase";
@@ -16,6 +11,7 @@ import type {
   SearchResult,
   StaffMember,
 } from "./console-api";
+import { createSupabaseFoundationApi } from "./supabase-foundation-api";
 
 // Staff may not select phone_e164/email (column grants): always list columns.
 const LEAD_ROW_COLUMNS =
@@ -170,18 +166,18 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
       let request = supabase.rpc("ops_global_search", {
         p_account: accountId,
         p_q: query,
-        p_limit: 10,
+        p_limit: 20,
       });
       if (signal) request = request.abortSignal(signal);
       const rows = unwrapRows(await request);
       return rows.map((row): SearchResult => ({
-        kind: "lead",
-        id: row.id,
+        kind: row.kind as SearchResult["kind"],
+        targetPath: row.target_path,
         ref: row.ref,
         title: row.title,
         subtitle: row.subtitle,
         status: row.status,
-        createdAt: row.created_at,
+        updatedAt: row.updated_at,
       }));
     },
 
@@ -215,7 +211,9 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
       const rows = unwrapRows(
         await supabase
           .from("staff")
-          .select("id, user_id, email, full_name, role, team_id, active, updated_at")
+          .select(
+            "id, user_id, email, full_name, role_id, team_id, active, updated_at, languages, skills, shift",
+          )
           .eq("client_account_id", accountId)
           .order("active", { ascending: false })
           .order("full_name"),
@@ -225,7 +223,10 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
         userId: row.user_id,
         email: row.email,
         fullName: row.full_name,
-        role: StaffRoleSchema.parse(row.role),
+        roleId: row.role_id,
+        languages: row.languages,
+        skills: row.skills,
+        shift: (row.shift ?? {}) as StaffMember["shift"],
         teamId: row.team_id,
         active: row.active,
         updatedAt: row.updated_at,
@@ -242,7 +243,37 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
       );
     },
 
-    async saveStaff({ accountId, id, email, fullName, role, teamId, active, reason }) {
+    async listRoles(accountId) {
+      const rows = unwrapRows(
+        await supabase
+          .from("roles")
+          .select("id, key, name, is_system, role_permissions(permission_key)")
+          .eq("client_account_id", accountId)
+          .order("is_system", { ascending: false })
+          .order("name"),
+      );
+      return rows.map((row) => ({
+        id: row.id,
+        key: row.key,
+        name: row.name,
+        isSystem: row.is_system,
+        permissions: row.role_permissions.map((p) => p.permission_key),
+      }));
+    },
+
+    async saveStaff({
+      accountId,
+      id,
+      email,
+      fullName,
+      roleId,
+      teamId,
+      active,
+      reason,
+      languages,
+      skills,
+      shift,
+    }) {
       return unwrapRequired(
         await supabase.rpc("ops_save_staff", {
           p_account: accountId,
@@ -250,12 +281,17 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
           p_id: id as string,
           p_email: email,
           p_full_name: fullName,
-          p_role: role,
+          p_role_id: roleId,
           p_team_id: teamId as string,
           p_active: active,
           ...(reason ? { p_reason: reason } : {}),
+          ...(languages ? { p_languages: languages } : {}),
+          ...(skills ? { p_skills: skills } : {}),
+          ...(shift ? { p_shift: shift } : {}),
         }),
       );
     },
+
+    ...createSupabaseFoundationApi(supabase),
   };
 }

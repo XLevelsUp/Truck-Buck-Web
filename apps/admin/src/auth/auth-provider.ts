@@ -1,5 +1,3 @@
-import type { StaffRole } from "@truckbuck/types/ops";
-
 /** One staff membership: the signed-in user's role in one client account (from ops_me). */
 export interface Membership {
   staffId: string;
@@ -7,10 +5,17 @@ export interface Membership {
   accountSlug: string;
   accountName: string;
   isSandbox: boolean;
-  role: StaffRole;
+  roleId: string;
+  /** System role key (e.g. shipper_agent) or a custom role key. */
+  roleKey: string;
+  roleName: string;
+  /** module.action keys this role grants (from role_permissions). */
+  permissions: readonly string[];
   fullName: string;
   email: string;
   teamId: string | null;
+  /** Sign out after this many minutes without input (account setting). */
+  idleTimeoutMinutes: number;
 }
 
 export type AuthState =
@@ -42,7 +47,8 @@ export interface AuthProvider {
   verifyEmailCode: (email: string, code: string) => Promise<void>;
   /** Development and E2E only (VITE_AUTH_PASSWORD). */
   signInWithPassword: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  /** Records the session event (sign_out by default, or idle_timeout), then signs out. */
+  signOut: (event?: "sign_out" | "idle_timeout") => Promise<void>;
   /** Re-reads memberships (after a role change, or to retry). */
   refresh: () => Promise<void>;
 }

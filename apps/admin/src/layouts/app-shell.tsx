@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 
-import { can, STAFF_ROLE_LABELS } from "@truckbuck/types/ops";
+import { roleLabel } from "@truckbuck/types/ops";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
+import { useToast } from "@truckbuck/ui/toaster";
 
 import { useAuth } from "@/auth/auth-context";
 import { CommandPalette } from "@/command/command-palette";
@@ -12,34 +13,68 @@ import { ShortcutsDialog } from "@/command/shortcuts-dialog";
 import { Kbd } from "@/components/kbd";
 import { SelectField } from "@/components/select-field";
 import { env } from "@/env";
+import { useIdleTimeout } from "@/hooks/use-idle-timeout";
+import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatClockIST } from "@/lib/format";
-import { navItems } from "@/lib/nav";
+import { visibleNavItems } from "@/lib/nav";
 import { applyTheme, nextTheme, readTheme, type ThemePreference } from "@/lib/theme";
+import { NotificationBell } from "@/notifications/notification-bell";
+import { StatusSelect } from "@/notifications/status-select";
 import { useAccount, useActiveMembership } from "@/tenant/tenant-context";
 
 const THEME_LABEL: Record<ThemePreference, string> = {
-  system: "Theme: system",
-  light: "Theme: light",
-  dark: "Theme: dark",
+  system: "Auto",
+  light: "Light",
+  dark: "Dark",
 };
 
+const COLLAPSE_KEY = "tb.ops.nav-collapsed";
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Dense shell for a 1366×768 BPO desktop: a 12rem sidebar, a 44px top bar,
- * and the rest for data. Search (Ctrl+K) and every page are keyboard-reachable.
+ * Dense shell for a 1366×768 BPO desktop: a collapsible module sidebar, a
+ * 44px top bar (search, New booking, status, alerts), the rest for data.
+ * Every page is keyboard-reachable; idle sessions sign out.
  */
 export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const membership = useActiveMembership();
+  const { provider } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
+  const canBook = usePermission("bookings.create");
 
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+    } catch {
+      // Storage blocked: the choice lasts for this tab.
+    }
+  }, [collapsed]);
 
-  const pages = navItems.filter(
-    (item) => !item.capability || can(membership.role, item.capability),
+  useIdleTimeout(
+    membership.idleTimeoutMinutes,
+    () => void provider.signOut("idle_timeout"),
+    () =>
+      toast({
+        title: "Signing out in 1 minute",
+        description: "No activity on this desk. Move the mouse or press a key to stay signed in.",
+      }),
   );
+
+  const pages = visibleNavItems(membership.permissions);
   const dialogsOpen = paletteOpen || shortcutsOpen;
 
   useHotkeys(
@@ -47,57 +82,83 @@ export function AppShell() {
       "mod+k": () => setPaletteOpen(true),
       "/": () => setPaletteOpen(true),
       "?": () => setShortcutsOpen(true),
+      ...(canBook ? { n: () => void navigate("/bookings/new") } : {}),
       ...Object.fromEntries(pages.map((item) => [item.shortcut, () => void navigate(item.to)])),
     },
     !dialogsOpen,
   );
 
   return (
-    <div className="grid h-dvh grid-cols-1 grid-rows-[auto_1fr] md:grid-cols-[12rem_1fr] md:grid-rows-1">
+    <div
+      className={cn(
+        "grid h-dvh grid-cols-1 grid-rows-[auto_1fr] md:grid-rows-1",
+        collapsed ? "md:grid-cols-[3.25rem_1fr]" : "md:grid-cols-[11rem_1fr]",
+      )}
+    >
       <a
         href="#main"
         className="rounded sr-only z-modal bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
-      <aside className="flex flex-col border-b bg-surface md:border-r md:border-b-0">
-        <div className="flex h-11 items-center gap-2 border-b px-3 text-sm font-bold">
+      <aside className="flex min-h-0 flex-col border-b bg-surface md:border-r md:border-b-0">
+        <div className="flex h-11 items-center gap-2 border-b px-2.5 text-sm font-bold">
           <span
             aria-hidden="true"
-            className="rounded grid size-6 place-items-center bg-primary text-[0.625rem] text-primary-foreground"
+            className="rounded grid size-6 shrink-0 place-items-center bg-primary text-[0.625rem] text-primary-foreground"
           >
             TB
           </span>
-          Ops Console
+          {collapsed ? null : "Ops Console"}
         </div>
-        <nav aria-label="Main" className="p-1.5">
+        <nav aria-label="Main" className="min-h-0 overflow-y-auto p-1.5">
           <ul className="flex gap-0.5 overflow-x-auto md:flex-col">
             {pages.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.end ?? false}
+                  title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
                     cn(
-                      "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap focus-ring hover:bg-surface-muted",
+                      "flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm font-medium whitespace-nowrap focus-ring hover:bg-surface-muted",
                       isActive && "bg-primary-soft text-primary-soft-foreground",
+                      item.comingIn && "text-muted-foreground",
                     )
                   }
                 >
-                  {item.label}
-                  <Kbd keys={item.shortcut} className="hidden md:inline-flex" aria-hidden="true" />
+                  {collapsed ? (
+                    <span aria-label={item.label}>{item.short}</span>
+                  ) : (
+                    <>
+                      {item.label}
+                      <Kbd
+                        keys={item.shortcut}
+                        className="hidden md:inline-flex"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="mt-auto hidden border-t p-2 text-xs text-muted-foreground md:block">
+        <div className="mt-auto hidden gap-1 border-t p-1.5 text-xs text-muted-foreground md:grid">
           <button
             type="button"
             className="rounded flex w-full items-center justify-between px-1 py-0.5 focus-ring hover:bg-surface-muted"
             onClick={() => setShortcutsOpen(true)}
           >
-            Shortcuts <Kbd keys="?" />
+            {collapsed ? "?" : "Shortcuts"} {collapsed ? null : <Kbd keys="?" />}
+          </button>
+          <button
+            type="button"
+            className="rounded px-1 py-0.5 text-left focus-ring hover:bg-surface-muted"
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            {collapsed ? "»" : "« Collapse"}
           </button>
         </div>
       </aside>
@@ -107,6 +168,7 @@ export function AppShell() {
           onSearch={() => setPaletteOpen(true)}
           theme={theme}
           onToggleTheme={() => setTheme(nextTheme)}
+          canBook={canBook}
         />
         <main
           id="main"
@@ -132,27 +194,35 @@ function TopBar({
   onSearch,
   theme,
   onToggleTheme,
+  canBook,
 }: {
   onSearch: () => void;
   theme: ThemePreference;
   onToggleTheme: () => void;
+  canBook: boolean;
 }) {
   const { provider } = useAuth();
   const { memberships, setAccount } = useAccount();
   const membership = useActiveMembership();
+  const navigate = useNavigate();
 
   return (
     <header className="flex h-11 shrink-0 items-center gap-2 border-b bg-surface px-3">
       <button
         type="button"
         onClick={onSearch}
-        className="flex h-8 w-full max-w-sm items-center justify-between gap-2 rounded-md border border-border-strong bg-background px-2 text-sm text-muted-foreground focus-ring hover:bg-surface-muted"
+        className="flex h-8 w-full max-w-xs items-center justify-between gap-2 rounded-md border border-border-strong bg-background px-2 text-sm text-muted-foreground focus-ring hover:bg-surface-muted"
       >
-        Search phone, LD-number, name…
+        <span className="truncate">Search phone, name, booking…</span>
         <Kbd keys="mod+k" />
       </button>
+      {canBook ? (
+        <Button size="sm" className="min-h-8 px-2" onClick={() => void navigate("/bookings/new")}>
+          New booking <Kbd keys="n" />
+        </Button>
+      ) : null}
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1.5">
         {memberships.length > 1 ? (
           <>
             <label htmlFor="account" className="sr-only">
@@ -171,22 +241,30 @@ function TopBar({
             </SelectField>
           </>
         ) : (
-          <span className="hidden text-sm font-medium md:inline">{membership.accountName}</span>
+          <span className="hidden text-sm font-medium lg:inline">{membership.accountName}</span>
         )}
         {membership.isSandbox ? <Badge variant="warning">Sandbox</Badge> : null}
         {env.VITE_APP_ENV === "production" ? null : (
-          <Badge variant="neutral" className="hidden md:inline-flex">
+          <Badge variant="neutral" className="hidden xl:inline-flex">
             {env.VITE_APP_ENV}
           </Badge>
         )}
         <IstClock />
-        <Button variant="ghost" size="sm" className="min-h-8 px-2" onClick={onToggleTheme}>
+        <StatusSelect />
+        <NotificationBell />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-8 px-2"
+          aria-label={`Theme: ${THEME_LABEL[theme]}`}
+          onClick={onToggleTheme}
+        >
           {THEME_LABEL[theme]}
         </Button>
         <span className="hidden text-right text-xs leading-tight md:block">
-          <span className="block font-medium">{membership.fullName}</span>
+          <span className="block max-w-32 truncate font-medium">{membership.fullName}</span>
           <span className="block text-muted-foreground" data-testid="current-role">
-            {STAFF_ROLE_LABELS[membership.role]}
+            {roleLabel(membership.roleKey, membership.roleName)}
           </span>
         </span>
         <Button
@@ -212,7 +290,7 @@ function IstClock() {
   return (
     <time
       dateTime={now.toISOString()}
-      className="hidden font-mono text-xs text-muted-foreground tabular-nums md:inline"
+      className="hidden font-mono text-xs text-muted-foreground tabular-nums lg:inline"
       title="India Standard Time"
     >
       {formatClockIST(now)} IST

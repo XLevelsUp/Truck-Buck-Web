@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
-import { can, LEAD_STATUSES, STAFF_ROLE_LABELS } from "@truckbuck/types/ops";
+import { can, LEAD_STATUSES, roleLabel } from "@truckbuck/types/ops";
 
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
@@ -14,7 +14,7 @@ import { useActiveMembership } from "@/tenant/tenant-context";
 export function DashboardPage() {
   const api = useConsoleApi();
   const membership = useActiveMembership();
-  const showLeads = can(membership.role, "leads.view");
+  const showLeads = can(membership.permissions, "leads.view");
 
   const counts = useQuery({
     queryKey: queryKeys.leadCounts(membership.clientAccountId),
@@ -26,7 +26,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={`Hello, ${membership.fullName.split(" ")[0] ?? membership.fullName}`}
-        description={`${STAFF_ROLE_LABELS[membership.role]} · ${membership.accountName}`}
+        description={`${roleLabel(membership.roleKey, membership.roleName)} · ${membership.accountName}`}
       />
 
       {showLeads ? (
