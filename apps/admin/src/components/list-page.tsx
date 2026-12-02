@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useNavigate, useSearchParams } from "react-router";
@@ -26,7 +26,7 @@ const PAGE_SIZE = 50;
  * (a link reproduces the view), saved views per user, density toggle, and a
  * permission-gated, audited CSV export.
  */
-export function ListPage({ screen }: { screen: RecordScreen }) {
+export function ListPage({ screen, actions }: { screen: RecordScreen; actions?: ReactNode }) {
   const view = SCREEN_VIEWS[screen];
   const module = SCREEN_QUERIES[screen].module;
   const api = useConsoleApi();
@@ -144,6 +144,7 @@ export function ListPage({ screen }: { screen: RecordScreen }) {
         description={view.description}
         actions={
           <>
+            {actions}
             <SelectField
               aria-label="Saved views"
               value=""

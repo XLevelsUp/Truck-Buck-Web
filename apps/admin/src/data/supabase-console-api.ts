@@ -11,6 +11,7 @@ import type {
   SearchResult,
   StaffMember,
 } from "./console-api";
+import { createSupabaseDirectoryApi } from "./supabase-directory-api";
 import { createSupabaseFoundationApi } from "./supabase-foundation-api";
 
 // Staff may not select phone_e164/email (column grants): always list columns.
@@ -293,5 +294,6 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
     },
 
     ...createSupabaseFoundationApi(supabase),
+    ...createSupabaseDirectoryApi(supabase),
   };
 }

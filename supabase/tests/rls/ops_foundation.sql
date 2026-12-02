@@ -43,8 +43,11 @@ insert into public.shippers (id, client_account_id, name, gstin) values
   ('0000002d-0000-4000-a000-000000000001', '0000002a-0000-4000-a000-000000000001', 'Foundation Cement Works', '27AAPFU0939F1ZV');
 insert into public.shipper_contacts (client_account_id, shipper_id, name, phone_e164) values
   ('0000002a-0000-4000-a000-000000000001', '0000002d-0000-4000-a000-000000000001', 'Ravi Kumar', '+919000080001');
+-- Setup: seeded transporters start active (normally ops_set_transporter_status).
+select set_config('app.transporter_status', 'on', true);
 insert into public.transporters (id, client_account_id, name, status) values
   ('0000002e-0000-4000-a000-000000000001', '0000002a-0000-4000-a000-000000000001', 'Foundation Roadways', 'active');
+select set_config('app.transporter_status', 'off', true);
 insert into public.trucks (client_account_id, transporter_id, vehicle_number, truck_type_slug) values
   ('0000002a-0000-4000-a000-000000000001', '0000002e-0000-4000-a000-000000000001', 'KA01FD4321', 'lcv-14ft');
 insert into public.drivers (client_account_id, transporter_id, name, phone_e164) values

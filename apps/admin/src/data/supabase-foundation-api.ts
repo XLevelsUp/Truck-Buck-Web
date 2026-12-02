@@ -29,6 +29,7 @@ interface DynamicQuery extends PromiseLike<{
 }> {
   select: (columns: string, options?: { count: "exact" }) => DynamicQuery;
   eq: (column: string, value: string) => DynamicQuery;
+  is: (column: string, value: null) => DynamicQuery;
   or: (filters: string) => DynamicQuery;
   order: (column: string, options: { ascending: boolean }) => DynamicQuery;
   range: (from: number, to: number) => DynamicQuery;
@@ -50,6 +51,7 @@ function recordQuery(
   let query = fromTable(supabase, config.table)
     .select(select, count ? { count: "exact" } : undefined)
     .eq("client_account_id", accountId);
+  if (config.hideMerged) query = query.is("merged_into", null);
   for (const [column, value] of Object.entries(filters)) {
     if (value && config.filterColumns.includes(column)) query = query.eq(column, value);
   }

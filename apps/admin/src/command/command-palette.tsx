@@ -12,6 +12,8 @@ import { StatusBadge } from "@/components/status-badge";
 import type { SearchKind, SearchResult } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
+import { normalisePhone } from "@/directory/directory-utils";
+import type { NewShipperState } from "@/directory/list-actions";
 import { formatAgo } from "@/lib/format";
 import { visibleNavItems } from "@/lib/nav";
 import { classifySearchQuery, isSearchable, SEARCH_HINTS } from "@/lib/search-query";
@@ -59,12 +61,22 @@ export function CommandPalette({
     placeholderData: keepPreviousData,
   });
 
-  function go(path: string) {
+  function go(path: string, state?: unknown) {
     onOpenChange(false);
-    void navigate(path);
+    void navigate(path, state === undefined ? undefined : { state });
   }
 
   const pages = visibleNavItems(membership.permissions);
+  // A phone number nobody matched: offer to create the shipper on the spot.
+  const newShipperPhone =
+    kind === "phone" &&
+    searchable &&
+    results.isSuccess &&
+    !results.isFetching &&
+    (results.data ?? []).length === 0 &&
+    membership.permissions.includes("shippers.create")
+      ? normalisePhone(deferred)
+      : null;
   const items = searchable ? (results.data ?? []) : [];
 
   return (
@@ -98,6 +110,17 @@ export function CommandPalette({
               <Command.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">
                 No matches you can see.
               </Command.Empty>
+            ) : null}
+            {newShipperPhone ? (
+              <Command.Group heading="Not on file" className={GROUP_CLASS}>
+                <Command.Item
+                  value="action-new-shipper"
+                  className={ITEM_CLASS}
+                  onSelect={() => go("/shippers", { newShipperPhone } satisfies NewShipperState)}
+                >
+                  <span className="flex-1">New shipper with this number</span>
+                </Command.Item>
+              </Command.Group>
             ) : null}
 
             {groupResults(items).map(([kind, results]) => (

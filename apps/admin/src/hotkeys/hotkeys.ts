@@ -25,6 +25,8 @@ export const SHORTCUTS = [
   { keys: "k", label: "Previous row", group: "Lists" },
   { keys: "Enter", label: "Open the selected row", group: "Lists" },
   { keys: "f", label: "Focus the filter box", group: "Lists" },
+  { keys: "c", label: "New shipper (shippers list)", group: "Lists" },
+  { keys: "o", label: "Show the file (verification desk)", group: "Lists" },
   { keys: "m", label: "Assign to me", group: "Lead" },
   { keys: "s", label: "Change status", group: "Lead" },
   { keys: "r", label: "Reveal contact details", group: "Lead" },

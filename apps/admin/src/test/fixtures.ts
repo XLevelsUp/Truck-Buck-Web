@@ -4,6 +4,7 @@ import type { Membership } from "@/auth/auth-provider";
 import type {
   AgentStatus,
   ConsoleApi,
+  KycDocument,
   LeadDetail,
   LeadUpdate,
   RecordRow,
@@ -83,6 +84,59 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     transporter: { id: "tr-1", ref: "TB-TR-000001", name: "Transport Co 1" },
     booking_stops: [],
   };
+  const transporter: RecordRow = {
+    id: "tr-1",
+    ref: "TB-TR-000001",
+    name: "Transport Co 1",
+    owner_name: "Murugan",
+    home_city: "Chennai",
+    status: "under_review",
+    status_reason: null,
+    fleet_size: 2,
+    rating: null,
+    service_lanes: [],
+    preferred_truck_types: [],
+    transporter_contacts: [],
+    trucks: [],
+    drivers: [],
+  };
+  const shipper: RecordRow = {
+    id: "shipper-1",
+    ref: "TB-SH-000001",
+    name: "Om Steel Works",
+    status: "active",
+    tags: [],
+    usual_lanes: [],
+    shipper_contacts: [],
+    shipper_addresses: [],
+  };
+  const records: Record<string, RecordRow> = {
+    bookings: booking,
+    transporters: transporter,
+    shippers: shipper,
+  };
+  let documents: KycDocument[] = [
+    {
+      id: "doc-1",
+      ownerType: "transporter",
+      ownerId: "tr-1",
+      ownerLabel: "Transport Co 1",
+      docType: "pan",
+      number: "ABCPE1234F",
+      expiresOn: null,
+      status: "pending",
+      fileName: "pan.pdf",
+      mimeType: "application/pdf",
+      uploadedVia: "agent",
+      reviewDueAt: new Date(Date.now() + 3_600_000).toISOString(),
+      reviewedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+  ];
+  const reviews: { documentId: string; decision: string; reason?: string }[] = [];
+  const quickCreates: { name: string; phone: string; city: string }[] = [];
+  const statusChanges: { id: string; status: string; reason?: string }[] = [];
+  const bankRequests: { transporterId: string; reason: string }[] = [];
   let status: AgentStatus = "offline";
   const exports: string[] = [];
   const transitions: { id: string; to: string; reason?: string }[] = [];
@@ -139,8 +193,10 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
         rows: params.screen === "bookings" ? [booking] : [],
         total: params.screen === "bookings" ? 1 : 0,
       }),
-    getRecord: (_account, screen, id) =>
-      Promise.resolve(screen === "bookings" && id === booking.id ? booking : null),
+    getRecord: (_account, screen, id) => {
+      const row = screen === "bookings" ? booking : records[screen];
+      return Promise.resolve(row && row.id === id ? row : null);
+    },
     exportRecords: (params) => {
       exports.push(params.screen);
       return Promise.resolve(params.screen === "bookings" ? [booking] : []);
@@ -170,6 +226,88 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     saveSetting: () => Promise.resolve(),
     listHolidays: () => Promise.resolve([]),
     addHoliday: () => Promise.resolve(),
+
+    quickCreateShipper: (_account, input) => {
+      quickCreates.push(input);
+      return Promise.resolve({ shipperId: "shipper-1", existing: false });
+    },
+    listDocumentTypes: () =>
+      Promise.resolve([
+        {
+          key: "pan",
+          label: "PAN card",
+          ownerTypes: ["transporter", "shipper"],
+          expiryRequired: false,
+          blocksDispatch: false,
+          checklist: ["PAN format valid", "Name matches legal name"],
+        },
+        {
+          key: "insurance",
+          label: "Insurance",
+          ownerTypes: ["truck"],
+          expiryRequired: true,
+          blocksDispatch: true,
+          checklist: ["Vehicle number matches", "Not expired"],
+        },
+      ]),
+    listDocuments: (_account, { ownerId }) =>
+      Promise.resolve(documents.filter((d) => d.ownerId === ownerId)),
+    verificationQueue: (_account, queueStatus) =>
+      Promise.resolve(documents.filter((d) => d.status === queueStatus)),
+    uploadDocument: () => Promise.resolve("doc-new"),
+    openDocument: () => Promise.resolve({ url: "about:blank", mimeType: "application/pdf" }),
+    reviewDocument: ({ documentId, decision, reason }) => {
+      reviews.push({ documentId, decision, ...(reason ? { reason } : {}) });
+      documents = documents.map((d) => (d.id === documentId ? { ...d, status: decision } : d));
+      return Promise.resolve();
+    },
+    setTransporterStatus: (id, next, reason) => {
+      statusChanges.push({ id, status: next, ...(reason ? { reason } : {}) });
+      records.transporters = { ...transporter, status: next };
+      return Promise.resolve();
+    },
+    transporterStats: () =>
+      Promise.resolve({
+        offers: 4,
+        accepted: 3,
+        acceptancePct: 75,
+        trips: 2,
+        onTimePct: 100,
+        trucks: 2,
+        dispatchableTrucks: 1,
+      }),
+    addTruck: () => Promise.resolve("truck-new"),
+    addDriver: () => Promise.resolve("driver-new"),
+    listBankAccounts: () => Promise.resolve([]),
+    pendingBankChanges: () => Promise.resolve([]),
+    requestBankChange: (input) => {
+      bankRequests.push({ transporterId: input.transporterId, reason: input.reason });
+      return Promise.resolve("bank-new");
+    },
+    decideBankChange: () => Promise.resolve(),
+    runKycCheck: ({ kind }) =>
+      Promise.resolve({
+        id: "kyc-1",
+        kind,
+        provider: "mock",
+        status: "verified",
+        summary: {},
+        createdAt: new Date().toISOString(),
+      }),
+    listKycChecks: () => Promise.resolve([]),
+    findDuplicates: () => Promise.resolve([]),
+    mergeRecords: () => Promise.resolve({}),
+    relatedRows: () => Promise.resolve([]),
   };
-  return { api, updates, reveals, exports, transitions };
+  return {
+    api,
+    updates,
+    reveals,
+    exports,
+    transitions,
+    reviews,
+    quickCreates,
+    statusChanges,
+    bankRequests,
+  };
 }

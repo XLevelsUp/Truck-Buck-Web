@@ -18,6 +18,8 @@ import { StatusBadge } from "@/components/status-badge";
 import type { RecordRow, RecordScreen } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
+import { Panel } from "@/directory/form-bits";
+import { ShipperBody, TransporterBody, TransporterHeader } from "@/directory/record-bodies";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
@@ -76,6 +78,29 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
       api.auditFeed({ accountId: membership.clientAccountId, table: view.table, rowId: row.id }),
   });
 
+  const overview = (
+    <>
+      <Panel title="Details" id="record-details">
+        <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
+          {view.facts.map((fact) => (
+            <Fact key={fact.label} label={fact.label}>
+              {fact.value(row)}
+            </Fact>
+          ))}
+        </dl>
+      </Panel>
+      {(view.sections ?? []).map((section) => (
+        <Panel
+          key={section.title}
+          title={section.title}
+          id={`record-${section.title.toLowerCase()}`}
+        >
+          {section.render(row)}
+        </Panel>
+      ))}
+    </>
+  );
+
   return (
     <>
       <PageHeader
@@ -104,26 +129,17 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
         <BookingActions row={row} state={status as BookingState} />
       ) : null}
 
+      {screen === "transporters" ? <TransporterHeader row={row} /> : null}
+
       <div className="grid gap-3 lg:grid-cols-[1fr_22rem]">
-        <div className="grid content-start gap-3">
-          <Panel title="Details" id="record-details">
-            <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
-              {view.facts.map((fact) => (
-                <Fact key={fact.label} label={fact.label}>
-                  {fact.value(row)}
-                </Fact>
-              ))}
-            </dl>
-          </Panel>
-          {(view.sections ?? []).map((section) => (
-            <Panel
-              key={section.title}
-              title={section.title}
-              id={`record-${section.title.toLowerCase()}`}
-            >
-              {section.render(row)}
-            </Panel>
-          ))}
+        <div className="grid min-w-0 content-start gap-3">
+          {screen === "shippers" ? (
+            <ShipperBody row={row} overview={overview} />
+          ) : screen === "transporters" ? (
+            <TransporterBody row={row} overview={overview} />
+          ) : (
+            overview
+          )}
         </div>
         <Panel title="History" id="record-history">
           {history.isError ? (
@@ -225,17 +241,6 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
         }}
       />
     </div>
-  );
-}
-
-function Panel({ title, id, children }: { title: string; id: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="rounded-lg border bg-surface p-3">
-      <h2 id={id} className="mb-2 text-sm font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }
 

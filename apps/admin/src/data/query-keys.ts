@@ -24,4 +24,21 @@ export const queryKeys = {
   sessions: (accountId: string, staffId: string) => [accountId, "sessions", staffId] as const,
   settings: (accountId: string) => [accountId, "settings"] as const,
   holidays: (accountId: string) => [accountId, "holidays"] as const,
+  // Phase 3: directory and KYC
+  documentTypes: () => ["document-types"] as const,
+  documentsAll: (accountId: string) => [accountId, "documents"] as const,
+  documents: (accountId: string, ownerType: string, ownerId: string) =>
+    [accountId, "documents", ownerType, ownerId] as const,
+  verificationQueue: (accountId: string, status: string) =>
+    [accountId, "documents", "queue", status] as const,
+  bankAll: (accountId: string) => [accountId, "bank"] as const,
+  bankAccounts: (accountId: string, transporterId: string) =>
+    [accountId, "bank", transporterId] as const,
+  pendingBank: (accountId: string) => [accountId, "bank", "pending"] as const,
+  kycChecks: (accountId: string, subjectId: string) => [accountId, "kyc", subjectId] as const,
+  transporterStats: (accountId: string, id: string) =>
+    [accountId, "transporter-stats", id] as const,
+  duplicates: (accountId: string, kind: string) => [accountId, "duplicates", kind] as const,
+  related: (accountId: string, table: string, column: string, value: string) =>
+    [accountId, "related", table, column, value] as const,
 };

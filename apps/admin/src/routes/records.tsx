@@ -6,6 +6,7 @@ import { ListPage } from "@/components/list-page";
 import { PageHeader } from "@/components/page-header";
 import { RecordPage } from "@/components/record-page";
 import type { RecordScreen } from "@/data/console-api";
+import { DuplicatesLink, ShipperListActions } from "@/directory/list-actions";
 import { usePermission } from "@/hooks/use-permission";
 import { SCREEN_QUERIES } from "@/records/screen-queries";
 import { ComingSoonPage } from "@/routes/coming-soon";
@@ -33,10 +34,22 @@ export function RequirePermission({
   );
 }
 
-function ScreenRoute({ screen, kind }: { screen: RecordScreen; kind: "list" | "record" }) {
+function ScreenRoute({
+  screen,
+  kind,
+  actions,
+}: {
+  screen: RecordScreen;
+  kind: "list" | "record";
+  actions?: ReactNode;
+}) {
   return (
     <RequirePermission anyOf={[`${SCREEN_QUERIES[screen].module}.view`]}>
-      {kind === "list" ? <ListPage key={screen} screen={screen} /> : <RecordPage screen={screen} />}
+      {kind === "list" ? (
+        <ListPage key={screen} screen={screen} actions={actions} />
+      ) : (
+        <RecordPage screen={screen} />
+      )}
     </RequirePermission>
   );
 }
@@ -58,7 +71,7 @@ export function BookingRoute() {
 }
 
 export function ShippersRoute() {
-  return <ScreenRoute screen="shippers" kind="list" />;
+  return <ScreenRoute screen="shippers" kind="list" actions={<ShipperListActions />} />;
 }
 
 export function ShipperRoute() {
@@ -66,7 +79,13 @@ export function ShipperRoute() {
 }
 
 export function TransportersRoute() {
-  return <ScreenRoute screen="transporters" kind="list" />;
+  return (
+    <ScreenRoute
+      screen="transporters"
+      kind="list"
+      actions={<DuplicatesLink kind="transporter" permission="transporters.edit" />}
+    />
+  );
 }
 
 export function TransporterRoute() {
@@ -112,18 +131,6 @@ export function TripsRoute() {
         title="Trips"
         phase={6}
         summary="The control tower: active trips by state, check-call queue, exceptions with playbooks, and POD collection and verification."
-      />
-    </RequirePermission>
-  );
-}
-
-export function VerificationRoute() {
-  return (
-    <RequirePermission anyOf={["verification.view"]}>
-      <ComingSoonPage
-        title="Verification"
-        phase={3}
-        summary="The KYC desk: pending documents by SLA, a viewer next to the entered data, approve / reject / request re-upload, and expiry alerts."
       />
     </RequirePermission>
   );

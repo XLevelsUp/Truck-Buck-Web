@@ -16,6 +16,8 @@ export interface ScreenQuery {
   /** Columns that may be filtered by equality from the URL. */
   filterColumns: string[];
   orderBy: { column: string; ascending: boolean };
+  /** Lists leave out records merged into another (shippers, transporters). */
+  hideMerged?: boolean;
 }
 
 export const SCREEN_QUERIES: Record<RecordScreen, ScreenQuery> = {
@@ -47,20 +49,22 @@ export const SCREEN_QUERIES: Record<RecordScreen, ScreenQuery> = {
     listSelect:
       "id, ref, name, gstin, status, credit_terms_days, credit_limit_paise, preferred_language, tags, updated_at",
     detailSelect:
-      "id, ref, name, legal_name, gstin, pan, status, credit_terms_days, credit_limit_paise, preferred_language, tags, notes, created_at, updated_at, shipper_contacts(id, name, designation, phone_masked, whatsapp_opt_in, preferred_language, is_primary), shipper_addresses(id, label, address, city, pincode, landmark)",
+      "id, ref, name, legal_name, gstin, pan, status, credit_terms_days, credit_limit_paise, preferred_language, tags, notes, usual_lanes, merged_into, created_at, updated_at, shipper_contacts(id, name, designation, phone_masked, whatsapp_opt_in, preferred_language, is_primary), shipper_addresses(id, label, address, city, pincode, landmark)",
     textColumns: ["ref", "name", "legal_name", "gstin"],
     filterColumns: ["status", "preferred_language"],
     orderBy: { column: "name", ascending: true },
+    hideMerged: true,
   },
   transporters: {
     table: "transporters",
     module: "transporters",
     listSelect: "id, ref, name, owner_name, home_city, status, fleet_size, rating, updated_at",
     detailSelect:
-      "id, ref, name, owner_name, gstin, pan, home_city, status, status_reason, fleet_size, rating, notes, created_at, updated_at, transporter_contacts(id, name, phone_masked, preferred_language, is_primary), trucks(id, vehicle_number, truck_type_slug, status, insurance_expiry, permit_expiry, fitness_expiry, rc_expiry), drivers(id, name, phone_masked, licence_expiry, languages, status)",
+      "id, ref, name, owner_name, gstin, pan, home_city, status, status_reason, fleet_size, rating, notes, merged_into, created_at, updated_at, transporter_contacts(id, name, phone_masked, preferred_language, is_primary), trucks(id, vehicle_number, truck_type_slug, status, blocked_reason, insurance_expiry, permit_expiry, fitness_expiry, rc_expiry), drivers(id, name, phone_masked, licence_expiry, languages, status)",
     textColumns: ["ref", "name", "owner_name", "home_city", "gstin"],
     filterColumns: ["status", "home_city"],
     orderBy: { column: "name", ascending: true },
+    hideMerged: true,
   },
   tickets: {
     table: "tickets",

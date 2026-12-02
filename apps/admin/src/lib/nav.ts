@@ -58,7 +58,6 @@ export const navItems: readonly NavItem[] = [
     short: "Ve",
     shortcut: "g v",
     anyOf: ["verification.view"],
-    comingIn: 3,
   },
   { to: "/tickets", label: "Tickets", short: "Tk", shortcut: "g k", anyOf: ["tickets.view"] },
   {

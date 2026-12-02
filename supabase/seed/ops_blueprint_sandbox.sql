@@ -50,6 +50,8 @@ begin
     return;
   end if;
   perform set_config('app.reason', 'Blueprint sandbox seed (supabase/seed/ops_blueprint_sandbox.sql)', true);
+  -- Seeded transporters get their final status directly (normally ops_set_transporter_status).
+  perform set_config('app.transporter_status', 'on', true);
 
   -- Shippers -----------------------------------------------------------------
   for i in 1..10 loop

@@ -115,7 +115,14 @@ export function createRoutes(): RouteObject[] {
                 {
                   path: "verification",
                   lazy: {
-                    Component: async () => (await import("@/routes/records")).VerificationRoute,
+                    Component: async () =>
+                      (await import("@/routes/verification")).VerificationRoute,
+                  },
+                },
+                {
+                  path: "duplicates",
+                  lazy: {
+                    Component: async () => (await import("@/routes/duplicates")).DuplicatesRoute,
                   },
                 },
                 {

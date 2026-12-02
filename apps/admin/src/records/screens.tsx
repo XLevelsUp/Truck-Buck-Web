@@ -409,37 +409,6 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
     ],
     sections: [
       {
-        title: "Trucks",
-        render: (row) => (
-          <MiniTable
-            rows={list(row, "trucks")}
-            columns={[
-              ["vehicle_number", "Vehicle"],
-              ["truck_type_slug", "Type"],
-              ["status", "Status"],
-              ["insurance_expiry", "Insurance"],
-              ["permit_expiry", "Permit"],
-              ["fitness_expiry", "Fitness"],
-            ]}
-          />
-        ),
-      },
-      {
-        title: "Drivers",
-        render: (row) => (
-          <MiniTable
-            rows={list(row, "drivers")}
-            columns={[
-              ["name", "Name"],
-              ["phone_masked", "Phone"],
-              ["licence_expiry", "Licence"],
-              ["languages", "Languages"],
-              ["status", "Status"],
-            ]}
-          />
-        ),
-      },
-      {
         title: "Contacts",
         render: (row) => (
           <MiniTable

@@ -821,6 +821,40 @@ export type Database = {
         }
         Relationships: []
       }
+      document_types: {
+        Row: {
+          blocks_dispatch: boolean
+          checklist: string[]
+          expiry_column: string | null
+          expiry_required: boolean
+          key: string
+          label: string
+          owner_types: string[]
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          blocks_dispatch?: boolean
+          checklist?: string[]
+          expiry_column?: string | null
+          expiry_required?: boolean
+          key: string
+          label: string
+          owner_types: string[]
+          sort?: number
+        }
+        Update: {
+          blocks_dispatch?: boolean
+          checklist?: string[]
+          expiry_column?: string | null
+          expiry_required?: boolean
+          key?: string
+          label?: string
+          owner_types?: string[]
+          sort?: number
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           client_account_id: string
@@ -828,10 +862,17 @@ export type Database = {
           created_by: string | null
           doc_type: string
           expires_on: string | null
+          expiry_stage: number | null
+          file_name: string | null
           id: string
+          mime_type: string | null
           number: string | null
           owner_id: string
           owner_type: string
+          review_due_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          size_bytes: number | null
           status: string
           storage_path: string | null
           updated_at: string
@@ -845,10 +886,17 @@ export type Database = {
           created_by?: string | null
           doc_type: string
           expires_on?: string | null
+          expiry_stage?: number | null
+          file_name?: string | null
           id?: string
+          mime_type?: string | null
           number?: string | null
           owner_id: string
           owner_type: string
+          review_due_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          size_bytes?: number | null
           status?: string
           storage_path?: string | null
           updated_at?: string
@@ -861,10 +909,17 @@ export type Database = {
           created_by?: string | null
           doc_type?: string
           expires_on?: string | null
+          expiry_stage?: number | null
+          file_name?: string | null
           id?: string
+          mime_type?: string | null
           number?: string | null
           owner_id?: string
           owner_type?: string
+          review_due_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          size_bytes?: number | null
           status?: string
           storage_path?: string | null
           updated_at?: string
@@ -877,6 +932,20 @@ export type Database = {
             columns: ["client_account_id"]
             isOneToOne: false
             referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_doc_type_fkey"
+            columns: ["doc_type"]
+            isOneToOne: false
+            referencedRelation: "document_types"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "documents_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
         ]
@@ -1476,6 +1545,63 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "shippers"
             referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      kyc_checks: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          provider: string
+          provider_ref: string | null
+          status: string
+          subject_id: string
+          subject_type: string
+          summary: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          provider: string
+          provider_ref?: string | null
+          status: string
+          subject_id: string
+          subject_type: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          subject_id?: string
+          subject_type?: string
+          summary?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kyc_checks_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2803,6 +2929,7 @@ export type Database = {
           gstin: string | null
           id: string
           legal_name: string | null
+          merged_into: string | null
           name: string
           notes: string | null
           pan: string | null
@@ -2812,6 +2939,7 @@ export type Database = {
           tags: string[]
           updated_at: string
           updated_by: string | null
+          usual_lanes: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -2824,6 +2952,7 @@ export type Database = {
           gstin?: string | null
           id?: string
           legal_name?: string | null
+          merged_into?: string | null
           name: string
           notes?: string | null
           pan?: string | null
@@ -2833,6 +2962,7 @@ export type Database = {
           tags?: string[]
           updated_at?: string
           updated_by?: string | null
+          usual_lanes?: NonNullable<Json>
         }
         Update: {
           billing_address?: NonNullable<Json>
@@ -2844,6 +2974,7 @@ export type Database = {
           gstin?: string | null
           id?: string
           legal_name?: string | null
+          merged_into?: string | null
           name?: string
           notes?: string | null
           pan?: string | null
@@ -2853,6 +2984,7 @@ export type Database = {
           tags?: string[]
           updated_at?: string
           updated_by?: string | null
+          usual_lanes?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -2860,6 +2992,13 @@ export type Database = {
             columns: ["client_account_id"]
             isOneToOne: false
             referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shippers_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "shippers"
             referencedColumns: ["id"]
           },
         ]
@@ -3368,6 +3507,98 @@ export type Database = {
           },
         ]
       }
+      transporter_bank_accounts: {
+        Row: {
+          account_masked: string | null
+          account_number: string
+          bank_name: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          holder_name: string
+          id: string
+          ifsc: string
+          request_reason: string | null
+          requested_by: string | null
+          status: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+          verification: string
+          verified_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_masked?: never
+          account_number: string
+          bank_name?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          holder_name: string
+          id?: string
+          ifsc: string
+          request_reason?: string | null
+          requested_by?: string | null
+          status?: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+          verification?: string
+          verified_name?: string | null
+        }
+        Update: {
+          account_masked?: never
+          account_number?: string
+          bank_name?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          holder_name?: string
+          id?: string
+          ifsc?: string
+          request_reason?: string | null
+          requested_by?: string | null
+          status?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          verification?: string
+          verified_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transporter_bank_accounts_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_bank_accounts_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_bank_accounts_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       transporter_contacts: {
         Row: {
           client_account_id: string
@@ -3438,6 +3669,7 @@ export type Database = {
           gstin: string | null
           home_city: string | null
           id: string
+          merged_into: string | null
           name: string
           notes: string | null
           owner_name: string | null
@@ -3461,6 +3693,7 @@ export type Database = {
           gstin?: string | null
           home_city?: string | null
           id?: string
+          merged_into?: string | null
           name: string
           notes?: string | null
           owner_name?: string | null
@@ -3483,6 +3716,7 @@ export type Database = {
           gstin?: string | null
           home_city?: string | null
           id?: string
+          merged_into?: string | null
           name?: string
           notes?: string | null
           owner_name?: string | null
@@ -3502,6 +3736,13 @@ export type Database = {
             columns: ["client_account_id"]
             isOneToOne: false
             referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporters_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "transporters"
             referencedColumns: ["id"]
           },
         ]
@@ -3789,6 +4030,7 @@ export type Database = {
       }
       trucks: {
         Row: {
+          blocked_reason: string | null
           body_type: string | null
           capacity_tonnes: number | null
           client_account_id: string
@@ -3812,6 +4054,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          blocked_reason?: string | null
           body_type?: string | null
           capacity_tonnes?: number | null
           client_account_id: string
@@ -3834,6 +4077,7 @@ export type Database = {
           vehicle_number: string
         }
         Update: {
+          blocked_reason?: string | null
           body_type?: string | null
           capacity_tonnes?: number | null
           client_account_id?: string
@@ -3992,6 +4236,32 @@ export type Database = {
           table_name: string
         }[]
       }
+      ops_decide_bank_change: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      ops_document_access: {
+        Args: { p_document_id: string }
+        Returns: {
+          bucket: string
+          file_name: string
+          mime_type: string
+          storage_path: string
+        }[]
+      }
+      ops_find_duplicates: {
+        Args: { p_account: string; p_kind: string; p_limit?: number }
+        Returns: {
+          keep_id: string
+          keep_name: string
+          keep_ref: string
+          other_id: string
+          other_name: string
+          other_ref: string
+          reason: string
+          score: number
+        }[]
+      }
       ops_force_logout: {
         Args: { p_account: string; p_reason: string; p_staff_id: string }
         Returns: undefined
@@ -4040,7 +4310,52 @@ export type Database = {
           team_id: string
         }[]
       }
+      ops_merge_records: {
+        Args: {
+          p_keep_id: string
+          p_kind: string
+          p_merge_id: string
+          p_reason: string
+        }
+        Returns: Json
+      }
+      ops_quick_create_shipper: {
+        Args: {
+          p_account: string
+          p_city: string
+          p_name: string
+          p_phone: string
+        }
+        Returns: {
+          existing: boolean
+          shipper_id: string
+        }[]
+      }
+      ops_record_kyc_check: {
+        Args: {
+          p_account: string
+          p_kind: string
+          p_provider: string
+          p_provider_ref?: string
+          p_status: string
+          p_subject_id: string
+          p_subject_type: string
+          p_summary: Json
+        }
+        Returns: string
+      }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
+      ops_request_bank_change: {
+        Args: {
+          p_account_number: string
+          p_bank_name: string
+          p_holder_name: string
+          p_ifsc: string
+          p_reason: string
+          p_transporter_id: string
+        }
+        Returns: string
+      }
       ops_reveal_lead_contact: {
         Args: { p_id: string; p_reason: string }
         Returns: {
@@ -4051,6 +4366,17 @@ export type Database = {
       ops_reveal_phone: {
         Args: { p_id: string; p_reason: string; p_table: string }
         Returns: string
+      }
+      ops_review_document: {
+        Args: {
+          p_checklist?: Json
+          p_decision: string
+          p_document_id: string
+          p_expires_on?: string
+          p_number?: string
+          p_reason?: string
+        }
+        Returns: undefined
       }
       ops_save_holiday: {
         Args: {
@@ -4099,6 +4425,10 @@ export type Database = {
         Returns: string
       }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
+      ops_set_transporter_status: {
+        Args: { p_id: string; p_reason?: string; p_status: string }
+        Returns: undefined
+      }
       ops_transition_booking: {
         Args: {
           p_booking_id: string
@@ -4107,6 +4437,18 @@ export type Database = {
           p_to: string
         }
         Returns: string
+      }
+      ops_transporter_stats: {
+        Args: { p_id: string }
+        Returns: {
+          acceptance_pct: number
+          accepted: number
+          dispatchable_trucks: number
+          offers: number
+          on_time_pct: number
+          trips: number
+          trucks: number
+        }[]
       }
       ops_update_lead: {
         Args: {

@@ -44,8 +44,11 @@ insert into public.shippers (id, client_account_id, name) values
 insert into public.shipper_contacts (id, client_account_id, shipper_id, name, phone_e164) values
   ('0000001d-0000-4000-a000-000000000002', '0000001a-0000-4000-a000-000000000001',
    '0000001d-0000-4000-a000-000000000001', 'SM Contact', '+919000070001');
+-- Setup: seeded transporters start active (normally ops_set_transporter_status).
+select set_config('app.transporter_status', 'on', true);
 insert into public.transporters (id, client_account_id, name, status) values
   ('0000001e-0000-4000-a000-000000000001', '0000001a-0000-4000-a000-000000000001', 'SM Transport', 'active');
+select set_config('app.transporter_status', 'off', true);
 insert into public.trucks (id, client_account_id, transporter_id, vehicle_number, truck_type_slug,
   rc_expiry, insurance_expiry, permit_expiry, fitness_expiry) values
   ('0000001e-0000-4000-a000-000000000002', '0000001a-0000-4000-a000-000000000001',

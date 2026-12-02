@@ -33,6 +33,20 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   waiting_customer: "warning",
   waiting_internal: "warning",
   resolved: "success",
+  // Documents, KYC checks and bank details
+  pending: "warning",
+  approved: "success",
+  rejected: "danger",
+  reupload_requested: "warning",
+  expired: "danger",
+  verified: "success",
+  mismatch: "danger",
+  name_mismatch: "danger",
+  not_found: "danger",
+  failed: "danger",
+  not_checked: "neutral",
+  pending_approval: "warning",
+  replaced: "neutral",
 };
 
 /** Status label. The text carries the meaning; colour only reinforces it. */
