@@ -41,4 +41,20 @@ export const queryKeys = {
   duplicates: (accountId: string, kind: string) => [accountId, "duplicates", kind] as const,
   related: (accountId: string, table: string, column: string, value: string) =>
     [accountId, "related", table, column, value] as const,
+  // Phase 4: booking desk
+  truckTypes: () => ["truck-types"] as const,
+  enquiryInboxAll: (accountId: string) => [accountId, "enquiry-inbox"] as const,
+  enquiryInbox: (accountId: string, scope: string) => [accountId, "enquiry-inbox", scope] as const,
+  enquiry: (accountId: string, id: string) => [accountId, "enquiry", id] as const,
+  shipperContext: (accountId: string, shipperId: string) =>
+    [accountId, "shipper-context", shipperId] as const,
+  bookingTemplate: (accountId: string, bookingId: string) =>
+    [accountId, "booking-template", bookingId] as const,
+  fareApprovalsAll: (accountId: string) => [accountId, "fare-approvals"] as const,
+  fareApproval: (accountId: string, quoteId: string) =>
+    [accountId, "fare-approvals", quoteId] as const,
+  bookingBoard: (accountId: string, filters: object) =>
+    [accountId, "booking-board", filters] as const,
+  bookingTimeline: (accountId: string, bookingId: string) =>
+    [accountId, "booking-timeline", bookingId] as const,
 };

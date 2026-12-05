@@ -78,3 +78,36 @@ export function formatAuditValue(value: unknown): string {
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   return JSON.stringify(value);
 }
+
+/** Whole rupees from integer paise: `₹20,000`. */
+export function formatRupees(paise: number): string {
+  return formatINR(paise, { wholeRupees: true });
+}
+
+/** SLA text for a deadline: `due in 12 min`, `4 min overdue`, `due 05 Dec, 3:00 pm`. */
+export function formatDue(iso: string, now: Date = new Date()): { text: string; overdue: boolean } {
+  const minutes = Math.round((Date.parse(iso) - now.getTime()) / 60_000);
+  if (minutes < 0) {
+    const late = -minutes;
+    return {
+      text:
+        late < 60 ? `${late} min overdue` : `${Math.floor(late / 60)} h ${late % 60} min overdue`,
+      overdue: true,
+    };
+  }
+  if (minutes < 60) return { text: `due in ${minutes} min`, overdue: false };
+  return { text: `due ${formatShortIST(iso)}`, overdue: false };
+}
+
+/** A `datetime-local` value (read as IST) to a UTC ISO string; null when empty or invalid. */
+export function istLocalToIso(value: string): string | null {
+  if (!value) return null;
+  const date = new Date(`${value.length === 16 ? `${value}:00` : value}+05:30`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/** A UTC instant as a `datetime-local` value in IST (`2026-12-05T14:30`). */
+export function isoToIstLocal(iso: string): string {
+  const shifted = new Date(Date.parse(iso) + 330 * 60_000);
+  return shifted.toISOString().slice(0, 16);
+}

@@ -3,12 +3,19 @@ import { roleLabel, type StaffRole, systemRolePermissions } from "@truckbuck/typ
 import type { Membership } from "@/auth/auth-provider";
 import type {
   AgentStatus,
+  BookingDraft,
   ConsoleApi,
+  DeskApi,
+  EnquiryStatus,
+  FareApproval,
   KycDocument,
   LeadDetail,
   LeadUpdate,
+  Place,
+  QuoteRequest,
   RecordRow,
 } from "@/data/console-api";
+import { OpsError } from "@/lib/errors";
 
 export const ACCOUNT_ID = "acc-1";
 
@@ -140,7 +147,230 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
   let status: AgentStatus = "offline";
   const exports: string[] = [];
   const transitions: { id: string; to: string; reason?: string }[] = [];
+  // Booking desk (phase 4).
+  const desk = {
+    enquiries: [
+      {
+        id: "enq-1",
+        ref: "TB-EN-000001",
+        source: "website" as const,
+        contactName: "Kaveri Mills",
+        phoneMasked: "+91 •••••• 3210",
+        pickupText: "Erode",
+        dropText: "Chennai",
+        truckTypeSlug: "lcv-14ft",
+        pickupDate: null,
+        status: "new" as EnquiryStatus,
+        assignedTo: null as string | null,
+        assigneeName: null as string | null,
+        firstContactDueAt: new Date(Date.now() - 60_000).toISOString(),
+        createdAt: new Date(Date.now() - 20 * 60_000).toISOString(),
+        shipperId: null,
+      },
+    ],
+    claims: [] as { id: string; claim: boolean }[],
+    priced: [] as QuoteRequest[],
+    bookings: [] as BookingDraft[],
+    approvals: [] as { quoteId: string; farePaise: number; reason: string }[],
+    approvalStatus: null as FareApproval["status"] | null,
+    sent: [] as { quoteId: string; farePaise: number }[],
+    cancels: [] as { id: string; reason: string; chargePaise: number }[],
+  };
+  const SUGGESTED = 2_000_000;
+  const FLOOR = 1_900_000;
+  const places: Record<string, Place> = {
+    "area:erode": {
+      placeId: "area:erode",
+      label: "Erode, Tamil Nadu",
+      city: "Erode",
+      lat: 11.34,
+      lng: 77.72,
+    },
+    "area:chennai": {
+      placeId: "area:chennai",
+      label: "Chennai, Tamil Nadu",
+      city: "Chennai",
+      lat: 13.08,
+      lng: 80.27,
+    },
+  };
+  const approval = (): FareApproval | null =>
+    desk.approvals.length && desk.approvalStatus
+      ? {
+          id: "appr-1",
+          quoteId: "quote-1",
+          quoteRef: "TB-QT-000001",
+          route: "Erode to Chennai",
+          requestedByName: "Shipper desk",
+          requestedFarePaise: desk.approvals.at(-1)?.farePaise ?? 0,
+          floorPaise: FLOOR,
+          suggestedPaise: SUGGESTED,
+          reason: desk.approvals.at(-1)?.reason ?? "",
+          status: desk.approvalStatus,
+          decisionNote: null,
+          createdAt: new Date().toISOString(),
+        }
+      : null;
+  const deskApi: DeskApi = {
+    listTruckTypes: () =>
+      Promise.resolve([
+        { slug: "lcv-14ft", name: "LCV 14 ft", payloadTonnes: 4 },
+        { slug: "mcv-20ft", name: "Truck 20 ft", payloadTonnes: 7 },
+      ]),
+    listEnquiryInbox: (_account, scope, staffId) =>
+      Promise.resolve(
+        desk.enquiries.filter((e) =>
+          scope === "mine"
+            ? e.assignedTo === staffId
+            : scope === "queue"
+              ? e.assignedTo === null
+              : true,
+        ),
+      ),
+    createEnquiry: () => Promise.resolve("enq-new"),
+    claimEnquiry: (id, claim) => {
+      desk.claims.push({ id, claim });
+      const e = desk.enquiries.find((x) => x.id === id);
+      if (e) {
+        e.assignedTo = claim ? "staff-shipper_agent" : null;
+        e.assigneeName = claim ? "Shipper desk" : null;
+      }
+      return Promise.resolve();
+    },
+    setEnquiryStatus: (id, status) => {
+      const e = desk.enquiries.find((x) => x.id === id);
+      if (e) e.status = status;
+      return Promise.resolve();
+    },
+    getEnquiry: (_account, id) => Promise.resolve(desk.enquiries.find((e) => e.id === id) ?? null),
+    placeSuggestions: (_account, query) =>
+      Promise.resolve(
+        Object.values(places)
+          .filter((p) => p.city.toLowerCase().startsWith(query.trim().toLowerCase()))
+          .map((p) => ({ placeId: p.placeId ?? "", primary: p.city, secondary: "Tamil Nadu" })),
+      ),
+    placeDetails: (_account, placeId) => {
+      const place = places[placeId];
+      return place
+        ? Promise.resolve(place)
+        : Promise.reject(new OpsError("unknown", "Place not found"));
+    },
+    priceTrip: (request) => {
+      desk.priced.push(request);
+      return Promise.resolve({
+        id: "quote-1",
+        ref: "TB-QT-000001",
+        validUntil: null,
+        suggestedFarePaise: SUGGESTED,
+        floorPaise: FLOOR,
+        fareLimitPct: 5,
+        targetCostPaise: 1_760_000,
+        gstPct: 5,
+        distanceKm: 397,
+        distanceSource: "approximate",
+        transitHours: { min: 9, max: 12 },
+        contract: false,
+      });
+    },
+    shipperContext: () =>
+      Promise.resolve({
+        id: "shipper-1",
+        ref: "TB-SH-000001",
+        name: "Om Steel Works",
+        status: "active",
+        notes: "Gate closes at 6 pm",
+        creditTermsDays: 15,
+        creditLimitPaise: 50_000_000,
+        preferredLanguage: "ta",
+        duesPaise: 1_250_000,
+        recent: [],
+        preferredTransporters: [{ id: "tr-1", name: "Transport Co 1", trips: 4 }],
+        addresses: [
+          {
+            id: "addr-1",
+            label: "Factory",
+            address: "SIPCOT Gate 2, Erode",
+            city: "Erode",
+            lat: 11.34,
+            lng: 77.72,
+            placeId: null,
+          },
+        ],
+      }),
+    createBooking: (draft) => {
+      if (draft.farePaise < FLOOR && desk.approvalStatus !== "approved") {
+        return Promise.reject(
+          new OpsError("unknown", "Fare is below your limit. Ask a team lead to approve it."),
+        );
+      }
+      desk.bookings.push(draft);
+      return Promise.resolve(
+        Array.from({ length: draft.quantity }, (_, i) => `booking-new-${i + 1}`),
+      );
+    },
+    bookingTemplate: () =>
+      Promise.resolve({
+        shipperId: "shipper-1",
+        shipperName: "Om Steel Works",
+        truckTypeSlug: "lcv-14ft",
+        material: "Steel coils",
+        weightTonnes: 4,
+        packages: null,
+        loadingBy: "shipper",
+        unloadingBy: null,
+        instructions: null,
+        paymentTermsDays: 15,
+        pickup: { address: "SIPCOT Gate 2, Erode", city: "Erode", lat: 11.34, lng: 77.72 },
+        drop: { address: "Ambattur, Chennai", city: "Chennai", lat: 13.08, lng: 80.27 },
+      }),
+    requestFareApproval: (quoteId, farePaise, reason) => {
+      desk.approvals.push({ quoteId, farePaise, reason });
+      desk.approvalStatus = "pending";
+      return Promise.resolve("appr-1");
+    },
+    latestFareApproval: () => Promise.resolve(approval()),
+    listFareApprovals: () =>
+      Promise.resolve(desk.approvalStatus === "pending" ? [approval()!] : []),
+    decideFareApproval: (_id, approve) => {
+      desk.approvalStatus = approve ? "approved" : "rejected";
+      return Promise.resolve();
+    },
+    sendQuote: (quoteId, farePaise) => {
+      desk.sent.push({ quoteId, farePaise });
+      return Promise.resolve({ ref: "TB-QT-000001", url: null });
+    },
+    bookingBoard: () =>
+      Promise.resolve([
+        {
+          id: "booking-1",
+          ref: "TB-BK-000001",
+          status: "confirmed",
+          pickupWindowStart: new Date().toISOString(),
+          truckTypeSlug: "lcv-14ft",
+          shipperName: "Om Steel Works",
+          fromCity: "Erode",
+          toCity: "Chennai",
+          farePaise: 2_000_000,
+          slaDueAt: new Date(Date.now() - 60_000).toISOString(),
+        },
+      ]),
+    bookingTimeline: () =>
+      Promise.resolve([
+        {
+          at: new Date().toISOString(),
+          kind: "status",
+          title: "Booking created (confirmed)",
+          detail: null,
+          actor: "Shipper desk",
+        },
+      ]),
+    cancelBooking: (id, reason, chargePaise) => {
+      desk.cancels.push({ id, reason, chargePaise });
+      return Promise.resolve();
+    },
+  };
   const api: ConsoleApi = {
+    ...deskApi,
     listLeads: () => Promise.resolve({ rows: [current], total: 1 }),
     getLead: (_account, id) => Promise.resolve(id === current.id ? current : null),
     leadStatusCounts: () =>
@@ -160,28 +390,40 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     },
     search: (_account, query) =>
       Promise.resolve(
-        query.includes("3210") || query.toLowerCase().includes("ramesh")
+        query === "9876500001"
           ? [
               {
-                kind: "lead" as const,
-                targetPath: `/leads/${current.id}`,
-                ref: `LD-${current.ref}`,
-                title: current.name,
-                subtitle: `${current.phoneMasked} · quote · Pune`,
-                status: current.status,
-                updatedAt: current.createdAt,
-              },
-              {
-                kind: "booking" as const,
-                targetPath: "/bookings/booking-1",
-                ref: "TB-BK-000001",
+                kind: "shipper" as const,
+                targetPath: "/shippers/shipper-1",
+                ref: "TB-SH-000001",
                 title: "Om Steel Works",
-                subtitle: "In transit · 02 Dec",
-                status: "in_transit",
+                subtitle: "Erode",
+                status: "active",
                 updatedAt: current.createdAt,
               },
-            ].filter((result) => result.kind === "lead" || query.toLowerCase().includes("ramesh"))
-          : [],
+            ]
+          : query.includes("3210") || query.toLowerCase().includes("ramesh")
+            ? [
+                {
+                  kind: "lead" as const,
+                  targetPath: `/leads/${current.id}`,
+                  ref: `LD-${current.ref}`,
+                  title: current.name,
+                  subtitle: `${current.phoneMasked} · quote · Pune`,
+                  status: current.status,
+                  updatedAt: current.createdAt,
+                },
+                {
+                  kind: "booking" as const,
+                  targetPath: "/bookings/booking-1",
+                  ref: "TB-BK-000001",
+                  title: "Om Steel Works",
+                  subtitle: "In transit · 02 Dec",
+                  status: "in_transit",
+                  updatedAt: current.createdAt,
+                },
+              ].filter((result) => result.kind === "lead" || query.toLowerCase().includes("ramesh"))
+            : [],
       ),
     auditFeed: () => Promise.resolve([]),
     listStaff: () => Promise.resolve([]),
@@ -309,5 +551,6 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     quickCreates,
     statusChanges,
     bankRequests,
+    desk,
   };
 }

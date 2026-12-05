@@ -87,3 +87,29 @@ export function ShipperListActions() {
     </>
   );
 }
+
+/** Bookings list: the board, fare approvals (team leads) and a new booking. */
+export function BookingListActions() {
+  const canCreate = usePermission("bookings.create");
+  const canApprove = usePermission("bookings.approve");
+  return (
+    <>
+      <Link to="/bookings/board" className="text-sm text-link underline">
+        Board view
+      </Link>
+      {canApprove ? (
+        <Link to="/bookings/approvals" className="text-sm text-link underline">
+          Fare approvals
+        </Link>
+      ) : null}
+      {canCreate ? (
+        <Link
+          to="/bookings/new"
+          className="inline-flex min-h-8 items-center gap-1 rounded-md bg-primary px-3 text-sm text-primary-foreground focus-ring hover:bg-primary-hover"
+        >
+          New booking <Kbd keys="n" />
+        </Link>
+      ) : null}
+    </>
+  );
+}

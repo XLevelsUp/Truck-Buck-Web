@@ -15,17 +15,22 @@ known points to come back to. Updated at the end of each phase. Last update: Pha
 | WhatsApp Business provider and number     | Phase 7 sender; reads `interactions` rows with `delivery_status = 'queued'`                                                 | Re-upload requests are queued only, nothing is sent.                                                                                  |
 | WhatsApp template approval                | `document_reupload` in English, Hindi and Tamil (drafts seeded in `message_templates`)                                      | Drafts. Wording to be approved by the client, then submitted to Meta.                                                                 |
 | Supabase Auth: leaked password protection | Supabase dashboard > Authentication > Passwords                                                                             | Off (advisor warning).                                                                                                                |
+| Google Maps server key                    | Edge Function secret `GOOGLE_MAPS_API_KEY` (Places API (New) and Routes API enabled; no browser key needed)                 | The booking desk uses the service-area list and straight-line × 1.3 distance, marked "approximate" on the fare panel.                 |
+| WhatsApp template `quote_sent`            | Drafts in `message_templates` (en, hi, ta)                                                                                  | Drafts. Quotes are queued, not sent.                                                                                                  |
 | `OPS_CONSOLE_ORIGINS`                     | Edge Function secret used by `staff-invite`                                                                                 | Must list every console URL (live and preview) or invites are refused.                                                                |
 
 ### Settings values (Settings screen, per account)
 
-| Setting                                   | Default now        | Needs                                                                               |
-| ----------------------------------------- | ------------------ | ----------------------------------------------------------------------------------- |
-| `verification_sla_hours`                  | 24                 | Confirm the document review deadline.                                               |
-| `allowed_email_domains`, `allowed_emails` | `truckbuck.in`     | The real staff domains and named exceptions.                                        |
-| `ip_allowlist`                            | empty (any IP)     | Office IP addresses, if the BPO floor should be the only place.                     |
-| `idle_timeout_minutes`                    | 30                 | Confirm.                                                                            |
-| Provisional operations values             | marked in Settings | First-contact SLA, offer timeout, escalation hours, check-call interval, advance %. |
+| Setting                                   | Default now                                 | Needs                                                                               |
+| ----------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `verification_sla_hours`                  | 24                                          | Confirm the document review deadline.                                               |
+| `allowed_email_domains`, `allowed_emails` | `truckbuck.in`                              | The real staff domains and named exceptions.                                        |
+| `ip_allowlist`                            | empty (any IP)                              | Office IP addresses, if the BPO floor should be the only place.                     |
+| `idle_timeout_minutes`                    | 30                                          | Confirm.                                                                            |
+| Provisional operations values             | marked in Settings                          | First-contact SLA, offer timeout, escalation hours, check-call interval, advance %. |
+| `fare_adjust_limits`                      | agent 5, lead 10, manager 20, admin 100 (%) | How far below the suggested fare each role may go without approval.                 |
+| `target_cost_pct`                         | 88                                          | Target truck cost as % of the fare (contract rates override).                       |
+| `quote_valid_hours`                       | 24                                          | Confirm quote validity.                                                             |
 
 ### Data
 
@@ -49,18 +54,21 @@ known points to come back to. Updated at the end of each phase. Last update: Pha
 
 ## 3. Follow-ups (known gaps, by phase that should close them)
 
-| Item                                                  | Why                                                                                                                            | When                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Real KYC and penny-drop provider adapters             | Only the mock exists                                                                                                           | When the provider is chosen                |
-| Send queued WhatsApp re-upload requests               | Outbox only for now                                                                                                            | Phase 7                                    |
-| On-time % on the transporter page is provisional      | Counts trips without a delay flag; real arrival times come from tracking                                                       | Phase 6                                    |
-| Merge trucks and drivers                              | Merge covers shippers and transporters only                                                                                    | Later phase                                |
-| Finance bank-approval queue in the finance module     | Today it sits at the bottom of the verification desk for `finance.approve`                                                     | Phase 9                                    |
-| Offer screen to show the "active only" rule in the UI | The rule is enforced in the database already                                                                                   | Phase 5 (dispatch)                         |
-| Orphan files in storage                               | If the document row insert fails after the upload, the file stays in the bucket. Needs a nightly sweep or a server-side upload | Before go-live                             |
-| Merged records and search                             | A merged record is removed from search; a later edit to it would add it back                                                   | Small trigger fix                          |
-| Sandbox clutter from E2E                              | Each run adds an "E2E Quick …" shipper and a PAN document for Transport Co 13                                                  | Periodic `ops_sandbox_remove.sql` + reseed |
-| Truck type field                                      | Free text with suggestions; should be a list from `truck_types`                                                                | Phase 4 (rate card)                        |
-| Saved view name                                       | Uses the browser prompt                                                                                                        | Small dialog                               |
-| Holidays pause SLA timers                             | Stored, not used yet                                                                                                           | Phase 8                                    |
-| Re-deploy the live console                            | Phase 3 screens are not on https://ops.truckbuck.in yet                                                                        | On approval                                |
+| Item                                                    | Why                                                                                                                                                | When                                       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Real KYC and penny-drop provider adapters               | Only the mock exists                                                                                                                               | When the provider is chosen                |
+| Send queued WhatsApp re-upload requests                 | Outbox only for now                                                                                                                                | Phase 7                                    |
+| On-time % on the transporter page is provisional        | Counts trips without a delay flag; real arrival times come from tracking                                                                           | Phase 6                                    |
+| Merge trucks and drivers                                | Merge covers shippers and transporters only                                                                                                        | Later phase                                |
+| Finance bank-approval queue in the finance module       | Today it sits at the bottom of the verification desk for `finance.approve`                                                                         | Phase 9                                    |
+| Offer screen to show the "active only" rule in the UI   | The rule is enforced in the database already                                                                                                       | Phase 5 (dispatch)                         |
+| Orphan files in storage                                 | If the document row insert fails after the upload, the file stays in the bucket. Needs a nightly sweep or a server-side upload                     | Before go-live                             |
+| Merged records and search                               | A merged record is removed from search; a later edit to it would add it back                                                                       | Small trigger fix                          |
+| Sandbox clutter from E2E                                | Each run adds an "E2E Quick …" shipper and a PAN document for Transport Co 13, and an "E2E Desk …" shipper with three bookings and a fare approval | Periodic `ops_sandbox_remove.sql` + reseed |
+| Truck type field on the transporter page                | Still free text with suggestions; the booking desk now uses `truck_types`                                                                          | Small change                               |
+| Saved view name                                         | Uses the browser prompt                                                                                                                            | Small dialog                               |
+| Holidays pause SLA timers                               | Stored, not used yet                                                                                                                               | Phase 8                                    |
+| Send queued `quote_sent` WhatsApp messages with the PDF | Outbox only; the PDF path is on the interaction                                                                                                    | Phase 7                                    |
+| Quote PDF in Indian scripts                             | Standard PDF fonts are Latin only: Tamil or Hindi names are dropped from the PDF                                                                   | Embed Noto fonts                           |
+| Rate limit on `fare-quote`                              | Signed-in staff only, but no per-user limit on Google lookups                                                                                      | Before go-live                             |
+| Re-deploy the live console                              | Phase 3 and 4 screens are not on https://ops.truckbuck.in yet                                                                                      | On approval                                |

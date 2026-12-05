@@ -55,6 +55,13 @@ export function createRoutes(): RouteObject[] {
                 {
                   path: "enquiries",
                   lazy: {
+                    Component: async () =>
+                      (await import("@/routes/enquiry-inbox")).EnquiryInboxRoute,
+                  },
+                },
+                {
+                  path: "enquiries/all",
+                  lazy: {
                     Component: async () => (await import("@/routes/records")).EnquiriesRoute,
                   },
                 },
@@ -65,7 +72,21 @@ export function createRoutes(): RouteObject[] {
                 {
                   path: "bookings/new",
                   lazy: {
-                    Component: async () => (await import("@/routes/records")).NewBookingRoute,
+                    Component: async () => (await import("@/routes/booking-desk")).NewBookingRoute,
+                  },
+                },
+                {
+                  path: "bookings/board",
+                  lazy: {
+                    Component: async () =>
+                      (await import("@/routes/booking-board")).BookingBoardRoute,
+                  },
+                },
+                {
+                  path: "bookings/approvals",
+                  lazy: {
+                    Component: async () =>
+                      (await import("@/routes/fare-approvals")).FareApprovalsRoute,
                   },
                 },
                 {

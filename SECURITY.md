@@ -173,6 +173,13 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Dispatch rules in the database:** offers only to `active` transporters (`booking_offers` trigger); a truck goes on a booking only when dispatchable (transporter active, RC, insurance, permit and fitness valid).
 - **Expiry job:** pg_cron `ops-document-expiry` at 06:00 IST stages reminders at 30 / 15 / 7 / 0 days, marks documents expired and blocks trucks.
 
+### Booking desk (Phase 4)
+
+- **Server-priced quotes.** Staff have no insert or update on `quotes`. Edge Function `fare-quote` (JWT verified) reads the inputs with the caller's token (`ops_quote_inputs`), prices with the shared engine and saves through `ops_save_quote_as`, which only the service role can execute; it records the agent as the author in the audit log. The Google key stays in the function.
+- **Fare floor and maker-checker.** `app.check_quote_fare` refuses a fare below the role's limit unless an approved `approval_requests` row exists for that quote; the decider must hold `bookings.approve` and can't be the requester.
+- **Quote PDFs.** Private bucket `quote-pdfs` with no staff policy. Edge Function `quote-pdf` (JWT verified) calls `ops_prepare_quote_send` with the caller's token first, then stores the PDF and signs a 10-minute link with the service role.
+- **Enquiries.** Taking or releasing someone else's enquiry needs `bookings.approve` (`ops_claim_enquiry`).
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -181,11 +188,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_blueprint.sql`: all 43 booking transitions (owner succeeds, non-owner refused, reason and required fields enforced), invalid moves, direct status writes, expired trucks, one accepted offer per booking, RLS on the new tables, phone reveals, maker-checker payouts, leads becoming enquiries.
 - `supabase/tests/rls/ops_foundation.sql`: search by role (GSTIN, vehicle, short refs, no raw phones, account isolation), email-domain refusal, forced logout (reason, rank, revoked token), IP allowlist, notifications, presence, exports, saved views.
 - `supabase/tests/rls/ops_directory.sql`: document upload rules, no direct file reads, audited opens, maker-checker review, expiry copy and re-upload outbox, transporter status and activation rules, offer and truck guards, expiry job, quick create, bank masking and finance approval, duplicates and merge (including tickets).
-- `apps/admin/e2e/phase1.spec.ts`, `phase2.spec.ts` and `phase3.spec.ts` check the rules through the real UI, in the sandbox account.
+- `supabase/tests/rls/ops_booking_desk.sql`: server-only quotes, fare floor by role, approval maker-checker and notifications, multi-truck booking and confirmation, enquiry round robin and claims, timeline, cancel with charge.
+- `apps/admin/e2e/phase1.spec.ts` to `phase4.spec.ts` check the rules through the real UI, in the sandbox account.
 
-Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 22 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 31 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261205090400_ops_merge_tickets.sql`; rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261206090000_ops_booking_desk.sql`; rollbacks in `supabase/rollbacks/`.
 
 ---
 

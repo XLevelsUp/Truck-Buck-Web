@@ -18,8 +18,10 @@ import { StatusBadge } from "@/components/status-badge";
 import type { RecordRow, RecordScreen } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
+import { BookingTimelinePanel, CancelBookingDialog } from "@/desk/booking-extras";
 import { Panel } from "@/directory/form-bits";
 import { ShipperBody, TransporterBody, TransporterHeader } from "@/directory/record-bodies";
+import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
@@ -141,13 +143,16 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
             overview
           )}
         </div>
-        <Panel title="History" id="record-history">
-          {history.isError ? (
-            <p className="text-sm text-danger">{history.error.message}</p>
-          ) : (
-            <AuditTimeline entries={history.data ?? []} />
-          )}
-        </Panel>
+        <div className="grid min-w-0 content-start gap-3">
+          {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
+          <Panel title="History" id="record-history">
+            {history.isError ? (
+              <p className="text-sm text-danger">{history.error.message}</p>
+            ) : (
+              <AuditTimeline entries={history.data ?? []} />
+            )}
+          </Panel>
+        </div>
       </div>
     </>
   );
@@ -160,6 +165,8 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [reasonFor, setReasonFor] = useState<string | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const canBook = usePermission("bookings.create");
   const exceptionFrom =
     typeof row.exception_from_state === "string"
       ? (row.exception_from_state as BookingState)
@@ -183,11 +190,22 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
     },
   });
 
+  const bookAgain = canBook ? (
+    <Link
+      to={`/bookings/new?from=${row.id}`}
+      className="inline-flex min-h-8 items-center rounded-md border border-border-strong px-3 text-sm focus-ring hover:bg-surface-muted"
+    >
+      Book again
+    </Link>
+  ) : null;
   if (moves.length === 0) {
     return (
-      <p className="mb-3 rounded-md bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
-        No state moves for your role at this stage.
-      </p>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {bookAgain}
+        <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
+          No state moves for your role at this stage.
+        </p>
+      </div>
     );
   }
   return (
@@ -211,7 +229,8 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
                 : undefined
             }
             onClick={() => {
-              if (t.requiresReason) setReasonFor(t.to);
+              if (t.to === "cancelled") setCancelOpen(true);
+              else if (t.requiresReason) setReasonFor(t.to);
               else
                 move.mutate(
                   { to: t.to },
@@ -228,6 +247,8 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
           </Button>
         );
       })}
+      {bookAgain}
+      <CancelBookingDialog bookingId={row.id} open={cancelOpen} onOpenChange={setCancelOpen} />
       <ReasonDialog
         open={reasonFor !== null}
         onOpenChange={(open) => {

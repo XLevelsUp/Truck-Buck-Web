@@ -6,7 +6,7 @@ import { ListPage } from "@/components/list-page";
 import { PageHeader } from "@/components/page-header";
 import { RecordPage } from "@/components/record-page";
 import type { RecordScreen } from "@/data/console-api";
-import { DuplicatesLink, ShipperListActions } from "@/directory/list-actions";
+import { BookingListActions, DuplicatesLink, ShipperListActions } from "@/directory/list-actions";
 import { usePermission } from "@/hooks/use-permission";
 import { SCREEN_QUERIES } from "@/records/screen-queries";
 import { ComingSoonPage } from "@/routes/coming-soon";
@@ -63,7 +63,7 @@ export function EnquiryRoute() {
 }
 
 export function BookingsRoute() {
-  return <ScreenRoute screen="bookings" kind="list" />;
+  return <ScreenRoute screen="bookings" kind="list" actions={<BookingListActions />} />;
 }
 
 export function BookingRoute() {
@@ -98,18 +98,6 @@ export function TicketsRoute() {
 
 export function TicketRoute() {
   return <ScreenRoute screen="tickets" kind="record" />;
-}
-
-export function NewBookingRoute() {
-  return (
-    <RequirePermission anyOf={["bookings.create"]}>
-      <ComingSoonPage
-        title="New booking"
-        phase={4}
-        summary="The booking screen for a live call: phone lookup or quick-create, saved addresses, truck type, live fare from the rate card, and confirmation in under 90 seconds."
-      />
-    </RequirePermission>
-  );
 }
 
 export function DispatchRoute() {

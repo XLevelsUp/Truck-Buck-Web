@@ -1,0 +1,166 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { Button } from "@truckbuck/ui/button";
+import { useToast } from "@truckbuck/ui/toaster";
+
+import { PageHeader } from "@/components/page-header";
+import { ReasonDialog } from "@/components/reason-dialog";
+import { useConsoleApi } from "@/data/console-api-context";
+import type { FareApproval } from "@/data/desk-api";
+import { queryKeys } from "@/data/query-keys";
+import { errorMessage } from "@/directory/directory-utils";
+import { formatAgo, formatRupees } from "@/lib/format";
+import { RequirePermission } from "@/routes/records";
+import { useActiveMembership } from "@/tenant/tenant-context";
+
+export function FareApprovalsRoute() {
+  return (
+    <RequirePermission anyOf={["bookings.approve"]}>
+      <FareApprovals />
+    </RequirePermission>
+  );
+}
+
+/**
+ * Fares under an agent's limit, waiting for a team lead. Maker-checker: the
+ * database refuses a decision on your own request, and a rejection needs a
+ * note. The agent is notified either way.
+ */
+function FareApprovals() {
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [rejecting, setRejecting] = useState<FareApproval | null>(null);
+
+  const list = useQuery({
+    queryKey: queryKeys.fareApprovalsAll(membership.clientAccountId),
+    queryFn: () => api.listFareApprovals(membership.clientAccountId),
+    refetchInterval: 30_000,
+  });
+
+  const decide = useMutation({
+    mutationFn: ({ id, approve, note }: { id: string; approve: boolean; note?: string }) =>
+      api.decideFareApproval(id, approve, note),
+    onSuccess: async (_d, { approve }) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.fareApprovalsAll(membership.clientAccountId),
+      });
+      toast({
+        title: approve ? "Approved: agent notified" : "Rejected: agent notified",
+        variant: "success",
+      });
+    },
+    onError: (e) =>
+      toast({ title: "Not decided", description: errorMessage(e), variant: "danger" }),
+  });
+
+  const rows = list.data ?? [];
+  return (
+    <>
+      <PageHeader
+        title="Fare approvals"
+        description="Fares below an agent's limit. You can't decide your own request."
+      />
+      {list.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          {list.error.message}
+        </p>
+      ) : list.isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nothing waiting.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border bg-surface">
+          <table className="w-full text-sm" aria-label="Fare approvals">
+            <thead className="bg-surface-muted text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-2 py-1.5 font-medium">Quote</th>
+                <th className="px-2 py-1.5 font-medium">Agent</th>
+                <th className="px-2 py-1.5 text-right font-medium">Asked</th>
+                <th className="px-2 py-1.5 text-right font-medium">Their limit</th>
+                <th className="px-2 py-1.5 text-right font-medium">Suggested</th>
+                <th className="px-2 py-1.5 font-medium">Reason</th>
+                <th className="px-2 py-1.5 font-medium">
+                  <span className="sr-only">Decision</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((a) => {
+                const off =
+                  a.suggestedPaise > 0
+                    ? Math.round(
+                        ((a.suggestedPaise - a.requestedFarePaise) / a.suggestedPaise) * 1000,
+                      ) / 10
+                    : 0;
+                return (
+                  <tr key={a.id} className="border-t">
+                    <td className="px-2 py-1.5">
+                      <span className="font-mono text-xs">{a.quoteRef ?? "—"}</span>
+                      <span className="block text-xs text-muted-foreground">{a.route ?? ""}</span>
+                    </td>
+                    <td className="px-2 py-1.5">
+                      {a.requestedByName ?? "—"}
+                      <span className="block text-xs text-muted-foreground">
+                        {formatAgo(a.createdAt)}
+                      </span>
+                    </td>
+                    <td className="px-2 py-1.5 text-right font-medium">
+                      {formatRupees(a.requestedFarePaise)}
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {off}% off
+                      </span>
+                    </td>
+                    <td className="px-2 py-1.5 text-right">{formatRupees(a.floorPaise)}</td>
+                    <td className="px-2 py-1.5 text-right">{formatRupees(a.suggestedPaise)}</td>
+                    <td className="max-w-72 px-2 py-1.5 break-words">{a.reason}</td>
+                    <td className="px-2 py-1.5">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          size="sm"
+                          className="min-h-7 px-2"
+                          disabled={decide.isPending}
+                          onClick={() => decide.mutate({ id: a.id, approve: true })}
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="min-h-7 px-2"
+                          disabled={decide.isPending}
+                          onClick={() => setRejecting(a)}
+                        >
+                          Reject
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <ReasonDialog
+        open={rejecting !== null}
+        onOpenChange={(open) => {
+          if (!open) setRejecting(null);
+        }}
+        title={`Reject ${rejecting ? formatRupees(rejecting.requestedFarePaise) : "fare"}`}
+        description="The agent sees this note."
+        confirmLabel="Reject"
+        suggestions={[
+          "Margin too low for this lane",
+          "Offer the suggested fare first",
+          "Use the contract rate",
+        ]}
+        onConfirm={async (note) => {
+          if (rejecting) await decide.mutateAsync({ id: rejecting.id, approve: false, note });
+        }}
+      />
+    </>
+  );
+}
