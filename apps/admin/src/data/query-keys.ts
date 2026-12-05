@@ -57,4 +57,18 @@ export const queryKeys = {
     [accountId, "booking-board", filters] as const,
   bookingTimeline: (accountId: string, bookingId: string) =>
     [accountId, "booking-timeline", bookingId] as const,
+  // Phase 5: dispatch
+  dispatchAll: (accountId: string) => [accountId, "dispatch"] as const,
+  dispatchQueue: (accountId: string) => [accountId, "dispatch", "queue"] as const,
+  dispatchBooking: (accountId: string, bookingId: string) =>
+    [accountId, "dispatch", "booking", bookingId] as const,
+  dispatchCandidates: (accountId: string, bookingId: string) =>
+    [accountId, "dispatch", "candidates", bookingId] as const,
+  bookingOffers: (accountId: string, bookingId: string) =>
+    [accountId, "dispatch", "offers", bookingId] as const,
+  assignable: (accountId: string, bookingId: string) =>
+    [accountId, "dispatch", "assignable", bookingId] as const,
+  counterApprovals: (accountId: string) => [accountId, "dispatch", "counter-approvals"] as const,
+  dispatchMetrics: (accountId: string, from: string, to: string) =>
+    [accountId, "dispatch", "metrics", from, to] as const,
 };

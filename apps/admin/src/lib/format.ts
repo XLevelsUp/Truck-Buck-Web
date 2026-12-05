@@ -111,3 +111,14 @@ export function isoToIstLocal(iso: string): string {
   const shifted = new Date(Date.parse(iso) + 330 * 60_000);
   return shifted.toISOString().slice(0, 16);
 }
+
+/** `in 3 h 20 min` / `40 min late`, and how urgent it is. */
+export function timeToPickup(
+  iso: string,
+  now: Date,
+): { text: string; tone: "late" | "soon" | "ok" } {
+  const minutes = Math.round((Date.parse(iso) - now.getTime()) / 60_000);
+  const span = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+  if (minutes < 0) return { text: `${span(-minutes)} late`, tone: "late" };
+  return { text: `in ${span(minutes)}`, tone: minutes < 240 ? "soon" : "ok" };
+}

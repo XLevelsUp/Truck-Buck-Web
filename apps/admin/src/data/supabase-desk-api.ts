@@ -425,6 +425,7 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
           .from("approval_requests")
           .select(APPROVAL_SELECT)
           .eq("client_account_id", accountId)
+          .eq("kind", "fare_below_floor")
           .eq("status", "pending")
           .order("created_at", { ascending: true })
           .limit(100),

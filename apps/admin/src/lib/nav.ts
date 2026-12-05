@@ -34,7 +34,6 @@ export const navItems: readonly NavItem[] = [
     short: "Di",
     shortcut: "g p",
     anyOf: ["dispatch.view"],
-    comingIn: 5,
   },
   {
     to: "/trips",

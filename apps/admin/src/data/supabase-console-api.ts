@@ -13,6 +13,7 @@ import type {
 } from "./console-api";
 import { createSupabaseDeskApi } from "./supabase-desk-api";
 import { createSupabaseDirectoryApi } from "./supabase-directory-api";
+import { createSupabaseDispatchApi } from "./supabase-dispatch-api";
 import { createSupabaseFoundationApi } from "./supabase-foundation-api";
 
 // Staff may not select phone_e164/email (column grants): always list columns.
@@ -297,5 +298,6 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
     ...createSupabaseFoundationApi(supabase),
     ...createSupabaseDirectoryApi(supabase),
     ...createSupabaseDeskApi(supabase),
+    ...createSupabaseDispatchApi(supabase),
   };
 }

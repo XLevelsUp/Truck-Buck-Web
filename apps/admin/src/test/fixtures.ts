@@ -17,6 +17,8 @@ import type {
 } from "@/data/console-api";
 import { OpsError } from "@/lib/errors";
 
+import { createFakeDispatchApi } from "./dispatch-fixtures";
+
 export const ACCOUNT_ID = "acc-1";
 
 export function membership(role: StaffRole, overrides: Partial<Membership> = {}): Membership {
@@ -369,8 +371,19 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
       return Promise.resolve();
     },
   };
+  const dispatch = createFakeDispatchApi();
   const api: ConsoleApi = {
     ...deskApi,
+    ...dispatch.api,
+    decideFareApproval: (id, approve, note) => {
+      if (id === "counter-appr-1") {
+        for (const o of dispatch.state.offers) {
+          if (o.approvalStatus === "pending") o.approvalStatus = approve ? "approved" : "rejected";
+        }
+        return Promise.resolve();
+      }
+      return deskApi.decideFareApproval(id, approve, note);
+    },
     listLeads: () => Promise.resolve({ rows: [current], total: 1 }),
     getLead: (_account, id) => Promise.resolve(id === current.id ? current : null),
     leadStatusCounts: () =>
@@ -552,5 +565,6 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     statusChanges,
     bankRequests,
     desk,
+    dispatch: dispatch.state,
   };
 }

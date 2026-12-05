@@ -209,10 +209,10 @@ describe("ops console", () => {
 
   it("shows modules a role has, with the phase that builds them", async () => {
     const user = userEvent.setup();
-    renderApp("/dispatch", { role: "dispatch_agent" });
+    renderApp("/trips", { role: "dispatch_agent" });
     await signIn(user);
-    expect(await screen.findByRole("heading", { name: "Dispatch" })).toBeInTheDocument();
-    expect(screen.getByText("Arrives in phase 5.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Trips" })).toBeInTheDocument();
+    expect(screen.getByText("Arrives in phase 6.")).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).queryByRole("link", { name: /Finance/ })).not.toBeInTheDocument();
   });

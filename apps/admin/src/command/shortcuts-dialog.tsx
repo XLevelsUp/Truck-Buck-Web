@@ -9,7 +9,15 @@ import {
 import { Kbd } from "@/components/kbd";
 import { SHORTCUTS } from "@/hotkeys/hotkeys";
 
-const GROUPS = ["Global", "Go to", "Lists", "Lead", "Enquiries", "Booking desk"] as const;
+const GROUPS = [
+  "Global",
+  "Go to",
+  "Lists",
+  "Lead",
+  "Enquiries",
+  "Booking desk",
+  "Dispatch",
+] as const;
 
 /** `?`: every shortcut, generated from the same table the handlers use. */
 export function ShortcutsDialog({

@@ -26,6 +26,9 @@ import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
+const DISPATCH_MOVES = new Set(["offered", "accepted", "assigned"]);
+const DISPATCH_STATES = new Set(["confirmed", "offered", "accepted", "assigned", "reached_pickup"]);
+
 /**
  * The standard record layout: header with key facts, status and actions;
  * details on the left; History (audit timeline) on the right. Used for every
@@ -167,11 +170,15 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const canBook = usePermission("bookings.create");
+  const canDispatch = usePermission("dispatch.view");
   const exceptionFrom =
     typeof row.exception_from_state === "string"
       ? (row.exception_from_state as BookingState)
       : null;
-  const moves = allowedTransitions(state, membership.permissions, exceptionFrom);
+  // Offering, accepting and assigning happen on the dispatch desk, which records the offer, the rate and the truck.
+  const moves = allowedTransitions(state, membership.permissions, exceptionFrom).filter(
+    (t) => !DISPATCH_MOVES.has(t.to),
+  );
 
   const move = useMutation({
     mutationFn: ({ to, reason }: { to: string; reason?: string }) =>
@@ -190,6 +197,17 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
     },
   });
 
+  const dispatchLink =
+    canDispatch && DISPATCH_STATES.has(state) ? (
+      <Link
+        to={`/dispatch?booking=${row.id}`}
+        className="inline-flex min-h-8 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground focus-ring hover:bg-primary-hover"
+      >
+        {state === "assigned" || state === "reached_pickup"
+          ? "Change truck (dispatch)"
+          : "Open in dispatch"}
+      </Link>
+    ) : null;
   const bookAgain = canBook ? (
     <Link
       to={`/bookings/new?from=${row.id}`}
@@ -201,6 +219,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
   if (moves.length === 0) {
     return (
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        {dispatchLink}
         {bookAgain}
         <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
           No state moves for your role at this stage.
@@ -223,11 +242,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
             variant={t.to === "cancelled" || t.to === "exception" ? "secondary" : "primary"}
             className="min-h-8"
             disabled={needsFields || move.isPending}
-            title={
-              needsFields
-                ? `Needs ${t.requiredFields.join(", ")}: done from the dispatch desk (phase 5)`
-                : undefined
-            }
+            title={needsFields ? `Needs ${t.requiredFields.join(", ")}` : undefined}
             onClick={() => {
               if (t.to === "cancelled") setCancelOpen(true);
               else if (t.requiresReason) setReasonFor(t.to);
@@ -247,6 +262,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
           </Button>
         );
       })}
+      {dispatchLink}
       {bookAgain}
       <CancelBookingDialog bookingId={row.id} open={cancelOpen} onOpenChange={setCancelOpen} />
       <ReasonDialog

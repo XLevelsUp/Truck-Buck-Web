@@ -100,18 +100,6 @@ export function TicketRoute() {
   return <ScreenRoute screen="tickets" kind="record" />;
 }
 
-export function DispatchRoute() {
-  return (
-    <RequirePermission anyOf={["dispatch.view"]}>
-      <ComingSoonPage
-        title="Dispatch"
-        phase={5}
-        summary="The dispatch queue by pickup time and SLA, ranked transporter candidates with an explained score, offers by call or WhatsApp, and truck and driver assignment."
-      />
-    </RequirePermission>
-  );
-}
-
 export function TripsRoute() {
   return (
     <RequirePermission anyOf={["trips.view"]}>

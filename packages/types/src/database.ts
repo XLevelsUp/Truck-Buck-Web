@@ -67,7 +67,8 @@ export type Database = {
           floor_paise: number
           id: string
           kind: string
-          quote_id: string
+          offer_id: string | null
+          quote_id: string | null
           reason: string
           requested_by: string
           requested_fare_paise: number
@@ -87,7 +88,8 @@ export type Database = {
           floor_paise: number
           id?: string
           kind?: string
-          quote_id: string
+          offer_id?: string | null
+          quote_id?: string | null
           reason: string
           requested_by: string
           requested_fare_paise: number
@@ -106,7 +108,8 @@ export type Database = {
           floor_paise?: number
           id?: string
           kind?: string
-          quote_id?: string
+          offer_id?: string | null
+          quote_id?: string | null
           reason?: string
           requested_by?: string
           requested_fare_paise?: number
@@ -128,6 +131,13 @@ export type Database = {
             columns: ["decided_by"]
             isOneToOne: false
             referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_requests_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "booking_offers"
             referencedColumns: ["id"]
           },
           {
@@ -205,7 +215,11 @@ export type Database = {
       }
       booking_offers: {
         Row: {
+          accepted_rate_paise: number | null
+          batch: number
           booking_id: string
+          call_back_at: string | null
+          call_outcome: string | null
           channel: string
           client_account_id: string
           counter_rate_paise: number | null
@@ -216,6 +230,9 @@ export type Database = {
           id: string
           offered_rate_paise: number
           responded_at: string | null
+          responded_via: string | null
+          score: number | null
+          score_breakdown: Json | null
           status: string
           transporter_id: string
           updated_at: string
@@ -223,7 +240,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accepted_rate_paise?: number | null
+          batch?: number
           booking_id: string
+          call_back_at?: string | null
+          call_outcome?: string | null
           channel?: string
           client_account_id: string
           counter_rate_paise?: number | null
@@ -234,13 +255,20 @@ export type Database = {
           id?: string
           offered_rate_paise: number
           responded_at?: string | null
+          responded_via?: string | null
+          score?: number | null
+          score_breakdown?: Json | null
           status?: string
           transporter_id: string
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          accepted_rate_paise?: number | null
+          batch?: number
           booking_id?: string
+          call_back_at?: string | null
+          call_outcome?: string | null
           channel?: string
           client_account_id?: string
           counter_rate_paise?: number | null
@@ -251,6 +279,9 @@ export type Database = {
           id?: string
           offered_rate_paise?: number
           responded_at?: string | null
+          responded_via?: string | null
+          score?: number | null
+          score_breakdown?: Json | null
           status?: string
           transporter_id?: string
           updated_at?: string
@@ -432,6 +463,9 @@ export type Database = {
       }
       bookings: {
         Row: {
+          accepted_at: string | null
+          assigned_at: string | null
+          auto_cascade: boolean
           billing_entity: NonNullable<Json>
           cancellation_charge_paise: number | null
           client_account_id: string
@@ -441,7 +475,9 @@ export type Database = {
           created_by: string | null
           driver_id: string | null
           enquiry_id: string | null
+          escalated_at: string | null
           exception_from_state: string | null
+          first_offered_at: string | null
           id: string
           instructions: string | null
           loading_by: string | null
@@ -472,6 +508,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
+          assigned_at?: string | null
+          auto_cascade?: boolean
           billing_entity?: NonNullable<Json>
           cancellation_charge_paise?: number | null
           client_account_id: string
@@ -481,7 +520,9 @@ export type Database = {
           created_by?: string | null
           driver_id?: string | null
           enquiry_id?: string | null
+          escalated_at?: string | null
           exception_from_state?: string | null
+          first_offered_at?: string | null
           id?: string
           instructions?: string | null
           loading_by?: string | null
@@ -511,6 +552,9 @@ export type Database = {
           weight_tonnes?: number | null
         }
         Update: {
+          accepted_at?: string | null
+          assigned_at?: string | null
+          auto_cascade?: boolean
           billing_entity?: NonNullable<Json>
           cancellation_charge_paise?: number | null
           client_account_id?: string
@@ -520,7 +564,9 @@ export type Database = {
           created_by?: string | null
           driver_id?: string | null
           enquiry_id?: string | null
+          escalated_at?: string | null
           exception_from_state?: string | null
+          first_offered_at?: string | null
           id?: string
           instructions?: string | null
           loading_by?: string | null
@@ -3060,6 +3106,68 @@ export type Database = {
           },
         ]
       }
+      shipper_transporter_rules: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string | null
+          rule: string
+          shipper_id: string
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string | null
+          rule: string
+          shipper_id: string
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string | null
+          rule?: string
+          shipper_id?: string
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipper_transporter_rules_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipper_transporter_rules_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "shipper_transporter_rules_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       shippers: {
         Row: {
           billing_address: NonNullable<Json>
@@ -4355,6 +4463,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ops_accept_counter: { Args: { p_offer: string }; Returns: undefined }
+      ops_assign_truck: {
+        Args: {
+          p_booking: string
+          p_driver: string
+          p_eta?: string
+          p_truck: string
+        }
+        Returns: undefined
+      }
+      ops_assignable: { Args: { p_booking: string }; Returns: Json }
       ops_audit_feed: {
         Args: {
           p_account: string
@@ -4378,6 +4497,30 @@ export type Database = {
           table_name: string
         }[]
       }
+      ops_booking_offers: {
+        Args: { p_booking: string }
+        Returns: {
+          accepted_rate_paise: number
+          approval_status: string
+          batch: number
+          call_back_at: string
+          call_outcome: string
+          channel: string
+          counter_rate_paise: number
+          created_at: string
+          decline_reason: string
+          expires_at: string
+          id: string
+          offered_rate_paise: number
+          phone_masked: string
+          responded_at: string
+          score: number
+          status: string
+          transporter_id: string
+          transporter_name: string
+          transporter_ref: string
+        }[]
+      }
       ops_booking_timeline: {
         Args: { p_id: string }
         Returns: {
@@ -4392,6 +4535,15 @@ export type Database = {
         Args: { p_charge_paise?: number; p_id: string; p_reason: string }
         Returns: undefined
       }
+      ops_change_assignment: {
+        Args: {
+          p_booking: string
+          p_driver: string
+          p_reason: string
+          p_truck: string
+        }
+        Returns: undefined
+      }
       ops_claim_enquiry: {
         Args: { p_claim: boolean; p_id: string }
         Returns: undefined
@@ -4404,6 +4556,65 @@ export type Database = {
       ops_decide_fare_approval: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
+      }
+      ops_dispatch_candidates: {
+        Args: { p_booking: string; p_limit?: number }
+        Returns: {
+          acceptance_pct: number
+          active_trips: number
+          avg_cost_paise: number
+          breakdown: Json
+          declared_lane: boolean
+          home_city: string
+          home_km: number
+          lane_trips: number
+          last_trip_at: string
+          name: string
+          offer_status: string
+          on_time_pct: number
+          phone_masked: string
+          preferred: boolean
+          rating: number
+          ref: string
+          score: number
+          transporter_id: string
+          trucks_ready: number
+        }[]
+      }
+      ops_dispatch_metrics: {
+        Args: { p_account: string; p_from: string; p_to: string }
+        Returns: {
+          assigned: number
+          avg_margin_pct: number
+          avg_minutes_to_assign: number
+          avg_offers_per_assignment: number
+          day: string
+        }[]
+      }
+      ops_dispatch_queue: {
+        Args: { p_account: string }
+        Returns: {
+          auto_cascade: boolean
+          escalated_at: string
+          fare_paise: number
+          from_city: string
+          id: string
+          material: string
+          offers_pending: number
+          offers_total: number
+          pickup_window_end: string
+          pickup_window_start: string
+          ref: string
+          shipper_name: string
+          sla_due_at: string
+          status: string
+          target_paise: number
+          to_city: string
+          transporter_cost_paise: number
+          transporter_name: string
+          truck_type_slug: string
+          weight_tonnes: number
+        }[]
       }
       ops_document_access: {
         Args: { p_document_id: string }
@@ -4484,6 +4695,16 @@ export type Database = {
         }
         Returns: Json
       }
+      ops_offer_booking: {
+        Args: {
+          p_auto_cascade?: boolean
+          p_booking: string
+          p_channel?: string
+          p_rate_paise: number
+          p_transporters: string[]
+        }
+        Returns: number
+      }
       ops_prepare_quote_send: {
         Args: { p_fare: number; p_quote: string }
         Returns: Json
@@ -4523,6 +4744,17 @@ export type Database = {
         }
         Returns: string
       }
+      ops_record_offer_response: {
+        Args: {
+          p_call_back_at?: string
+          p_counter_paise?: number
+          p_offer: string
+          p_outcome: string
+          p_reason?: string
+          p_via?: string
+        }
+        Returns: string
+      }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
       ops_request_bank_change: {
         Args: {
@@ -4533,6 +4765,10 @@ export type Database = {
           p_reason: string
           p_transporter_id: string
         }
+        Returns: string
+      }
+      ops_request_counter_approval: {
+        Args: { p_offer: string; p_reason: string }
         Returns: string
       }
       ops_request_fare_approval: {
@@ -4646,6 +4882,10 @@ export type Database = {
           p_status?: string
           p_unassign?: boolean
         }
+        Returns: undefined
+      }
+      ops_withdraw_offer: {
+        Args: { p_offer: string; p_reason: string }
         Returns: undefined
       }
       prune_leads: { Args: { p_months: number }; Returns: number }

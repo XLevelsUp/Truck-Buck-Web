@@ -180,6 +180,14 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Quote PDFs.** Private bucket `quote-pdfs` with no staff policy. Edge Function `quote-pdf` (JWT verified) calls `ops_prepare_quote_send` with the caller's token first, then stores the PDF and signs a 10-minute link with the service role.
 - **Enquiries.** Taking or releasing someone else's enquiry needs `bookings.approve` (`ops_claim_enquiry`).
 
+### Dispatch (Phase 5)
+
+- **Offers only through functions.** Staff lose insert and update on `booking_offers`. `ops_offer_booking` (`dispatch.create`) offers only to current candidates (active, not blocked for the shipper, an available truck of the type with valid documents on the pickup date). Responses, counters, withdrawals and assignment go through `ops_record_offer_response`, `ops_accept_counter`, `ops_withdraw_offer`, `ops_assign_truck` and `ops_change_assignment` (`dispatch.edit`), each audited with a reason.
+- **First acceptance wins.** Accepting locks the booking row (`for update`) and refuses when the booking is no longer `offered` or already has an accepted offer; the unique index on accepted offers backs this up. The other open offers are withdrawn and told the load is taken.
+- **Margin rule and maker-checker.** A counter that leaves less than `min_margin_pct` needs an approved `counter_above_margin` request, decided by someone else with `dispatch.approve`.
+- **Assignment.** The truck must belong to the accepting transporter, match the type and be dispatchable on the pickup date; the driver must be active with a licence valid on that date. Changing truck or driver needs a reason; cancelling frees the truck.
+- **Sweep job.** `app.run_dispatch_sweep` (pg_cron, every minute) is not callable by staff. The ranking (`app.dispatch_candidates`) is only reachable through `ops_dispatch_candidates`, which checks `dispatch.view`.
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -189,11 +197,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_foundation.sql`: search by role (GSTIN, vehicle, short refs, no raw phones, account isolation), email-domain refusal, forced logout (reason, rank, revoked token), IP allowlist, notifications, presence, exports, saved views.
 - `supabase/tests/rls/ops_directory.sql`: document upload rules, no direct file reads, audited opens, maker-checker review, expiry copy and re-upload outbox, transporter status and activation rules, offer and truck guards, expiry job, quick create, bank masking and finance approval, duplicates and merge (including tickets).
 - `supabase/tests/rls/ops_booking_desk.sql`: server-only quotes, fare floor by role, approval maker-checker and notifications, multi-truck booking and confirmation, enquiry round robin and claims, timeline, cancel with charge.
-- `apps/admin/e2e/phase1.spec.ts` to `phase4.spec.ts` check the rules through the real UI, in the sandbox account.
+- `supabase/tests/rls/ops_dispatch.sql`: candidate eligibility and the explained score, offers only through functions and only to candidates, first acceptance wins and the rest are withdrawn, counter inside and above the margin with maker-checker approval, truck and driver checks, change with a reason, sweep expiry / auto-cascade / escalation, metrics, cancel frees the truck.
+- `apps/admin/e2e/phase1.spec.ts` to `phase5.spec.ts` check the rules through the real UI, in the sandbox account.
 
-Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 31 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 43 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261206090000_ops_booking_desk.sql`; rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261207090000_ops_dispatch.sql`; rollbacks in `supabase/rollbacks/`.
 
 ---
 

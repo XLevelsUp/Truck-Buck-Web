@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
@@ -8,17 +9,36 @@ import { PageHeader } from "@/components/page-header";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { useConsoleApi } from "@/data/console-api-context";
 import type { FareApproval } from "@/data/desk-api";
+import type { CounterApproval } from "@/data/dispatch-api";
 import { queryKeys } from "@/data/query-keys";
 import { errorMessage } from "@/directory/directory-utils";
+import { usePermission } from "@/hooks/use-permission";
 import { formatAgo, formatRupees } from "@/lib/format";
 import { RequirePermission } from "@/routes/records";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
 export function FareApprovalsRoute() {
   return (
-    <RequirePermission anyOf={["bookings.approve"]}>
-      <FareApprovals />
+    <RequirePermission anyOf={["bookings.approve", "dispatch.approve"]}>
+      <Approvals />
     </RequirePermission>
+  );
+}
+
+function Approvals() {
+  const canFare = usePermission("bookings.approve");
+  const canCounter = usePermission("dispatch.approve");
+  return (
+    <>
+      <PageHeader
+        title="Approvals"
+        description="Fares below an agent's limit and counter offers below the minimum margin. You can't decide your own request."
+      />
+      <div className="grid gap-5">
+        {canFare ? <FareApprovals /> : null}
+        {canCounter ? <CounterApprovals /> : null}
+      </div>
+    </>
   );
 }
 
@@ -58,11 +78,10 @@ function FareApprovals() {
 
   const rows = list.data ?? [];
   return (
-    <>
-      <PageHeader
-        title="Fare approvals"
-        description="Fares below an agent's limit. You can't decide your own request."
-      />
+    <section aria-labelledby="fare-approvals">
+      <h2 id="fare-approvals" className="mb-2 text-sm font-semibold">
+        Fares
+      </h2>
       {list.isError ? (
         <p role="alert" className="text-sm text-danger">
           {list.error.message}
@@ -161,6 +180,147 @@ function FareApprovals() {
           if (rejecting) await decide.mutateAsync({ id: rejecting.id, approve: false, note });
         }}
       />
-    </>
+    </section>
+  );
+}
+
+/**
+ * Counter offers that leave less than the minimum margin (dispatch.approve).
+ * Approving lets the agent accept that counter; the agent is notified with a
+ * link back to the dispatch desk.
+ */
+function CounterApprovals() {
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [rejecting, setRejecting] = useState<CounterApproval | null>(null);
+
+  const list = useQuery({
+    queryKey: queryKeys.counterApprovals(membership.clientAccountId),
+    queryFn: () => api.listCounterApprovals(membership.clientAccountId),
+    refetchInterval: 30_000,
+  });
+  const decide = useMutation({
+    mutationFn: ({ id, approve, note }: { id: string; approve: boolean; note?: string }) =>
+      api.decideFareApproval(id, approve, note),
+    onSuccess: async (_d, { approve }) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.dispatchAll(membership.clientAccountId),
+      });
+      toast({
+        title: approve ? "Counter approved: agent notified" : "Counter rejected: agent notified",
+        variant: "success",
+      });
+    },
+    onError: (e) =>
+      toast({ title: "Not decided", description: errorMessage(e), variant: "danger" }),
+  });
+
+  const rows = list.data ?? [];
+  return (
+    <section aria-labelledby="counter-approvals">
+      <h2 id="counter-approvals" className="mb-2 text-sm font-semibold">
+        Counter offers
+      </h2>
+      {list.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          {list.error.message}
+        </p>
+      ) : list.isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nothing waiting.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border bg-surface">
+          <table className="w-full text-sm" aria-label="Counter approvals">
+            <thead className="bg-surface-muted text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-2 py-1.5 font-medium">Booking</th>
+                <th className="px-2 py-1.5 font-medium">Agent</th>
+                <th className="px-2 py-1.5 text-right font-medium">Counter</th>
+                <th className="px-2 py-1.5 text-right font-medium">Most without approval</th>
+                <th className="px-2 py-1.5 text-right font-medium">Target</th>
+                <th className="px-2 py-1.5 font-medium">Reason</th>
+                <th className="px-2 py-1.5 font-medium">
+                  <span className="sr-only">Decision</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((a) => (
+                <tr key={a.id} className="border-t">
+                  <td className="px-2 py-1.5">
+                    {a.bookingId ? (
+                      <Link
+                        to={`/dispatch?booking=${a.bookingId}`}
+                        className="font-mono text-xs underline"
+                      >
+                        {a.bookingRef ?? "Booking"}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                    <span className="block text-xs text-muted-foreground">
+                      {a.transporterName ?? ""}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1.5">
+                    {a.requestedByName ?? "—"}
+                    <span className="block text-xs text-muted-foreground">
+                      {formatAgo(a.createdAt)}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1.5 text-right font-medium">
+                    {formatRupees(a.counterPaise)}
+                  </td>
+                  <td className="px-2 py-1.5 text-right">{formatRupees(a.maxPaise)}</td>
+                  <td className="px-2 py-1.5 text-right">{formatRupees(a.targetPaise)}</td>
+                  <td className="max-w-72 px-2 py-1.5 break-words">{a.reason}</td>
+                  <td className="px-2 py-1.5">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        size="sm"
+                        className="min-h-7 px-2"
+                        disabled={decide.isPending}
+                        onClick={() => decide.mutate({ id: a.id, approve: true })}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="min-h-7 px-2"
+                        disabled={decide.isPending}
+                        onClick={() => setRejecting(a)}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <ReasonDialog
+        open={rejecting !== null}
+        onOpenChange={(open) => {
+          if (!open) setRejecting(null);
+        }}
+        title={`Reject the ${rejecting ? formatRupees(rejecting.counterPaise) : ""} counter`}
+        description="The agent sees this note."
+        confirmLabel="Reject"
+        suggestions={[
+          "Margin too low",
+          "Offer the next transporter first",
+          "Negotiate to the target",
+        ]}
+        onConfirm={async (note) => {
+          if (rejecting) await decide.mutateAsync({ id: rejecting.id, approve: false, note });
+        }}
+      />
+    </section>
   );
 }
