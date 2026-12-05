@@ -1,123 +1,124 @@
 /**
  * TruckBuck logo geometry, shared by the React <Logo> and the static SVG /
- * PNG assets (favicons, OG image, downloadable brand files). Pure data, no
- * imports: Node runs it directly from the asset generator.
+ * PNG assets (favicons, app icons, OG images, downloadable brand files).
+ * Pure data and string builders, no imports: Node runs it directly.
  *
- * The mark: a rounded "road blue" tile, a geometric white TB monogram, and
- * three amber lane dashes — the road the trucks run on.
- * The wordmark: drawn from the same stroke system (not a font), so it
- * renders identically everywhere and needs no font licence.
+ * Source: the final logo files supplied by the client (December 2026), traced
+ * to vector paths so the logo stays sharp at every size and can be recoloured
+ * for dark backgrounds. The original PNGs are kept in docs/brand/.
+ *
+ * Parts:
+ *   mark      the leaping buck (accent) over the ground swoosh (ink)
+ *   wordmark  "TRUCK" (ink) and "BUCK" (accent), one line
+ * Layouts:
+ *   stacked  the client's lockup: mark centred above the wordmark (the only
+ *            full lockup; there is no side-by-side version)
+ *   mark     the mark alone (favicons, avatars)
  */
-
-export const MARK_SIZE = 64;
-export const MARK_RADIUS = 14;
-
-/** Monogram strokes (white), 64×64 space, stroke width 5, butt caps. */
-export const markMonogram = {
-  strokeWidth: 5,
-  paths: [
-    // T
-    "M11 15.5h20",
-    "M21 13v30",
-    // B
-    "M36.5 13v30",
-    "M36.5 15.5H43a6 6 0 0 1 0 12H36.5",
-    "M43 27.5h1a6.5 6.5 0 0 1 0 13H36.5",
-  ],
-} as const;
-
-/** Lane dashes (amber), stroke width 4, butt caps. */
-export const markLane = {
-  strokeWidth: 4,
-  path: "M11 51.5h10M27 51.5h10M43 51.5h10",
-} as const;
-
-/**
- * Wordmark "TruckBuck": stroke 4, butt caps. Cap height 24 (y 16–40),
- * x-height 17 (y 23–40). Each glyph is drawn at x=0 and placed with `x`.
- */
-export const WORDMARK_STROKE = 4;
-export const WORDMARK_WIDTH = 150;
-/** Vertical extent of the glyphs inside the wordmark coordinate space. */
-export const WORDMARK_TOP = 16;
-export const WORDMARK_BOTTOM = 40;
-
-const glyphs = {
-  T: "M0 18h16M8 16v24",
-  r: "M2 23v17M2 31a6 6 0 0 1 6-6h3",
-  u: "M2 23v9.5a5.5 5.5 0 0 0 11 0M13 23v17",
-  c: "M13.1 26.9A6.5 6.5 0 1 0 13.1 36.1",
-  k: "M2 16v24M13 23.5 4 31.5M7.2 28.8 13.6 40",
-  B: "M2 16v24M2 18h6.5a5 5 0 0 1 0 10H2M8.5 28h1a5 5 0 0 1 0 10H2",
-} as const;
-
-export const wordmarkGlyphs: readonly { d: string; x: number }[] = [
-  { d: glyphs.T, x: 0 },
-  { d: glyphs.r, x: 18.5 },
-  { d: glyphs.u, x: 32 },
-  { d: glyphs.c, x: 49 },
-  { d: glyphs.k, x: 65 },
-  { d: glyphs.B, x: 83 },
-  { d: glyphs.u, x: 102 },
-  { d: glyphs.c, x: 119 },
-  { d: glyphs.k, x: 135 },
-];
 
 export interface LogoColors {
+  /** Buck and "BUCK": brand orange in both themes. */
+  accent: string;
+  /** Swoosh and "TRUCK": black on light backgrounds, white on dark. */
+  ink: string;
+  /** App-icon background (home screen, PWA). */
   tile: string;
-  monogram: string;
-  lane: string;
-  wordmark: string;
 }
 
-function markGroup(colors: LogoColors, transform = ""): string {
-  const t = transform ? ` transform="${transform}"` : "";
-  return [
-    `<g${t}>`,
-    `<rect width="${MARK_SIZE}" height="${MARK_SIZE}" rx="${MARK_RADIUS}" fill="${colors.tile}"/>`,
-    `<path d="${markMonogram.paths.join("")}" fill="none" stroke="${colors.monogram}" stroke-width="${markMonogram.strokeWidth}"/>`,
-    `<path d="${markLane.path}" fill="none" stroke="${colors.lane}" stroke-width="${markLane.strokeWidth}"/>`,
-    `</g>`,
-  ].join("");
+/** The mark: 411 × 234.08 units. */
+export const MARK_WIDTH = 411;
+export const MARK_HEIGHT = 234.08;
+export const markPaths = {
+  buck: "M 262.96 1.96 C 261.43 3.71, 261.38 6.69, 262.79 11.1 C 263.36 12.87, 264.44 16.43, 265.79 20.98 C 266.11 22.08, 266.73 24.07, 267.15 25.4 C 269.08 31.47, 267.3 32.21, 262.46 27.34 C 257.08 21.93, 252.95 13.95, 252.53 8.1 C 252.17 3.13, 250.45 1.05, 247.37 1.86 C 245.63 2.32, 243.92 4.6, 244.55 5.62 C 244.64 5.76, 244.8 7.86, 244.91 10.3 C 245.26 17.66, 246.47 21.12, 250.28 25.56 C 252.04 27.62, 251.67 28.35, 248.89 28.35 C 244.51 28.35, 240.74 26.89, 234.96 22.93 C 231.9 20.84, 231.91 22.18, 234.98 26.48 C 240.4 34.04, 245.75 36.86, 256.54 37.84 C 276.59 39.68, 315.67 53.91, 315.67 59.38 C 315.67 60.41, 315.22 60.41, 310.99 59.33 C 302.26 57.11, 296.41 56.33, 295.39 57.25 C 294.94 57.66, 294.9 57.89, 295.04 59.1 C 295.67 64.16, 300.65 69.77, 307.29 72.88 C 308.46 73.43, 309.52 74.09, 309.66 74.34 C 309.9 74.78, 309.2 77.14, 308.43 78.54 C 308.29 78.78, 307.47 80.44, 306.58 82.23 C 297.02 101.64, 280.63 115.87, 265.07 118.25 C 253.65 120, 232.65 120.09, 213.17 118.48 C 193.85 116.88, 180.56 116.2, 173.79 116.46 C 154.24 117.2, 141.37 119.88, 124.54 126.72 C 116.27 130.08, 111.89 129.62, 102.22 124.36 C 100.08 123.2, 99.76 123.1, 98.22 123.11 C 92 123.13, 91.2 128.7, 96.64 134.13 C 99.65 137.15, 100.91 137.68, 105.42 137.84 C 109.9 138.01, 110.04 138.21, 107.15 140.38 C 102.48 143.89, 99.89 148.24, 96.54 158.23 C 93.57 167.06, 89.79 174.34, 85.96 178.6 L 84.73 179.98 71.43 180.1 C 58.16 180.23, 58.12 180.23, 57.68 180.77 C 57.44 181.07, 56.61 182.47, 55.83 183.89 C 50.33 193.9, 42.48 201.22, 25.7 212.01 C 12.31 220.62, 6.11 225.62, 2.08 231.08 C 0 233.89, 0.25 234.04, 7.17 234.06 C 13.42 234.08, 13.47 234.07, 17.3 231.68 C 19.08 230.57, 25.83 226.43, 32.29 222.48 C 38.75 218.53, 45.73 214.25, 47.79 212.98 C 66.47 201.47, 72.94 197.61, 73.93 197.38 C 76 196.9, 84.49 196.34, 95.17 195.98 C 117.39 195.22, 125.69 193.74, 136.17 188.67 C 143.68 185.04, 152.4 178.66, 154.65 175.16 C 156.41 172.42, 158.95 171.28, 163.29 171.26 C 166.5 171.24, 170.47 171.94, 173.17 172.99 C 179.64 175.52, 188.97 178.14, 195.67 179.33 C 209.65 181.8, 223.92 182.1, 249.26 180.46 C 256.66 179.98, 256.08 179.81, 258.41 183.08 C 262.52 188.83, 264.68 189.62, 276.42 189.65 C 286.2 189.68, 291.91 188.92, 305.79 185.72 C 312.44 184.18, 317.06 183.24, 320.44 182.72 C 324.68 182.07, 325.07 182.4, 322.73 184.68 C 316.8 190.46, 307.47 195.6, 297.42 198.61 C 292.77 200, 292.19 200.28, 292.89 200.71 C 293.02 200.79, 294.79 200.91, 296.82 200.99 C 299.76 201.09, 300.66 201.21, 301.16 201.55 C 301.71 201.92, 302.5 201.98, 307.29 201.98 C 312.79 201.98, 312.79 201.98, 314.17 201.14 C 334.16 188.9, 345.28 181.71, 346.52 180.2 C 352.96 172.39, 348.14 167.53, 333.04 166.61 C 327.44 166.26, 319.01 165.65, 316.04 165.37 C 314.67 165.24, 312.33 165.06, 310.85 164.97 C 306.61 164.71, 306.6 164.61, 310.33 160.43 C 325.44 143.52, 334.73 123.03, 337.05 101.56 C 337.27 99.5, 337.39 99.45, 340.86 99.93 C 346.64 100.73, 351.55 100.6, 358.97 99.44 C 360.74 99.17, 363.79 99.01, 368.75 98.95 L 375.96 98.86 377.21 97.81 C 378.89 96.41, 381.77 93.11, 382.41 91.87 C 384.17 88.41, 382.2 86.22, 375.53 84.22 C 368.7 82.17, 364.36 79.47, 355.04 71.49 C 346.89 64.51, 341.59 61.66, 335.32 60.89 C 332.12 60.49, 332.14 60.23, 335.56 57.36 C 343.24 50.9, 345.04 47.91, 345.04 41.59 C 345.04 37.39, 344.9 36.84, 343.55 35.96 C 342.18 35.06, 341.47 36.19, 341.03 39.96 C 340.37 45.59, 338.05 48.76, 333.43 50.31 C 330.19 51.4, 329.58 50.94, 329.96 47.73 C 331.3 36.57, 327.92 26.65, 322.77 26.61 C 320.7 26.59, 320.43 28.61, 322.02 32.25 C 323.88 36.52, 324.24 39.28, 323.42 43.25 C 322.28 48.85, 321.72 49.45, 318.64 48.39 C 313.08 46.47, 311.61 44.19, 310.8 36.23 C 310.61 34.3, 310.28 31.85, 310.07 30.78 C 308.82 24.37, 301.86 16.91, 299.42 19.35 C 298.44 20.33, 298.86 22.31, 300.91 26.36 C 302.67 29.84, 302.92 30.88, 302.9 34.71 C 302.87 41.79, 302.45 43.28, 300.59 42.94 C 293.14 41.56, 285.09 37.12, 279.52 31.31 C 272.82 24.32, 270.25 18.87, 269.94 10.98 C 269.78 7.13, 269.71 6.6, 269.12 5.35 C 267.27 1.42, 264.69 0, 262.96 1.96",
+  ground:
+    "M 247.17 200.1 C 234.89 200.45, 208.12 201.98, 205.42 202.47 C 205.07 202.54, 203.22 202.71, 201.29 202.85 C 199.37 202.99, 196.22 203.28, 194.29 203.48 C 187.21 204.24, 177.24 205.37, 175.54 205.6 C 174.58 205.73, 171.6 206.13, 168.92 206.47 C 140.72 210.13, 105.81 216.61, 77.26 223.5 C 71.23 224.95, 69.49 225.52, 69.88 225.92 C 70.04 226.08, 70.97 226.07, 72.58 225.88 C 74.87 225.62, 76.19 225.43, 82.42 224.48 C 84.59 224.15, 86.25 223.92, 95.29 222.71 C 101.69 221.86, 112.75 220.63, 119.79 219.98 C 121.99 219.77, 124.19 219.55, 124.67 219.48 C 125.15 219.41, 127 219.24, 128.79 219.1 C 130.58 218.96, 133.95 218.68, 136.29 218.48 C 140.58 218.11, 152.93 217.24, 157.54 216.99 C 158.92 216.91, 163.14 216.68, 166.92 216.48 C 198.7 214.74, 249.41 214.69, 280.79 216.35 C 283.54 216.5, 289 216.78, 292.92 216.97 C 300.85 217.37, 309.32 217.91, 316.67 218.48 C 319.35 218.69, 322.39 218.92, 323.42 218.99 C 325.88 219.15, 333.06 219.78, 337.92 220.26 C 340.05 220.47, 343.54 220.79, 345.68 220.98 C 347.82 221.16, 349.96 221.38, 350.43 221.46 C 350.9 221.55, 352.87 221.78, 354.79 221.97 C 359.68 222.47, 367.17 223.33, 367.92 223.49 C 368.26 223.56, 369.95 223.77, 371.67 223.97 C 373.39 224.17, 375.97 224.5, 377.42 224.71 C 378.86 224.92, 381.62 225.33, 383.54 225.61 C 390.09 226.57, 397.68 227.85, 400.92 228.55 C 403.26 229.06, 410.23 229.14, 410.7 228.67 C 411 228.37, 410.39 227.35, 409.89 227.35 C 409.78 227.35, 408.71 226.89, 407.49 226.32 C 387.62 217.04, 361.55 209.44, 336.04 205.49 C 334.67 205.28, 332.42 204.93, 331.04 204.71 C 328.46 204.3, 325.58 203.94, 319.54 203.24 C 316.14 202.85, 314.1 202.56, 311.54 202.08 C 310.85 201.95, 308.35 201.86, 305.98 201.88 C 302.17 201.91, 301.58 201.85, 300.98 201.45 C 300.37 201.05, 299.51 200.97, 293.79 200.82 C 290.22 200.72, 285.27 200.53, 282.79 200.38 C 276.5 200.02, 255.7 199.86, 247.17 200.1",
+} as const;
+
+/** The wordmark: 401.27 × 33.47 units. */
+export const WORDMARK_WIDTH = 401.27;
+export const WORDMARK_HEIGHT = 33.47;
+export const wordmarkPaths = {
+  truck:
+    "M 2.29 0.34 C 2.15 0.51, 1.67 1.95, 1.23 3.53 C 0.78 5.11, 0.31 6.61, 0.18 6.87 C 0 7.21, 0.04 7.44, 0.34 7.74 L 0.75 8.15 6.89 8.2 C 10.27 8.22, 13.19 8.3, 13.38 8.38 C 13.94 8.59, 13.82 9.12, 12.35 12.87 C 11.59 14.81, 10.7 17.13, 10.37 18.03 C 10.03 18.92, 9.26 20.95, 8.66 22.53 C 6.52 28.07, 5.54 30.66, 5.21 31.61 L 4.87 32.57 5.35 32.93 L 5.83 33.28 9.84 33.25 C 12.05 33.23, 14.2 33.15, 14.61 33.06 L 15.36 32.9 19.26 21.15 C 21.41 14.69, 23.38 9.14, 23.64 8.83 L 24.11 8.25 30.82 8.2 L 37.52 8.15 37.84 7.72 C 38.01 7.49, 38.57 5.82, 39.08 4.02 L 40.02 0.74 39.72 0.38 L 39.42 0.03 20.98 0.03 L 2.55 0.03 2.29 0.34M 46.19 0.45 C 45.76 0.95, 45.67 1.19, 42.37 10.03 C 42.03 10.92, 41.36 12.72, 40.87 14.03 C 40.38 15.33, 39.7 17.13, 39.37 18.03 C 39.03 18.92, 38.36 20.72, 37.87 22.03 C 37.38 23.33, 36.68 25.19, 36.32 26.15 C 35.96 27.11, 35.28 28.89, 34.8 30.09 C 33.54 33.27, 33.55 33.28, 39.25 33.28 C 44.02 33.28, 43.7 33.47, 45.19 29.53 C 46.94 24.86, 47.29 24.06, 47.59 23.94 C 48.3 23.67, 56.11 23.69, 56.62 23.97 C 56.92 24.13, 57.99 25.95, 59.18 28.35 C 60.3 30.61, 61.41 32.61, 61.64 32.8 L 62.06 33.15 67.34 33.23 C 72.9 33.32, 74.14 33.15, 73.93 32.33 C 73.86 32.1, 72.56 30.25, 71.02 28.22 C 68.39 24.75, 67.82 23.63, 68.55 23.42 C 73.6 21.97, 77.38 18.23, 79.17 12.9 L 79.84 10.9 79.85 7.86 L 79.86 4.81 78.84 3.37 C 78.07 2.29, 77.41 1.7, 76.21 1.04 L 74.61 0.15 60.59 0.08 L 46.58 0.01 46.19 0.45M 87.93 0.29 C 87.69 0.43, 87.31 1.19, 87.09 1.97 C 86.87 2.76, 86.31 4.53, 85.86 5.9 C 85.41 7.28, 84.73 9.41, 84.35 10.65 C 83.98 11.89, 83.34 13.91, 82.93 15.15 C 80.37 22.92, 80.08 24.36, 80.6 26.83 C 81.21 29.7, 82.32 31.16, 84.98 32.56 L 86.11 33.15 96.23 33.15 L 106.36 33.15 108.13 32.6 C 113.1 31.03, 117.02 27.53, 119.55 22.4 C 120.68 20.12, 121.44 17.62, 122.86 11.53 C 123.25 9.85, 123.87 7.38, 124.36 5.53 C 125.18 2.44, 125.52 0.74, 125.39 0.39 L 125.25 0.02 120.18 0.08 L 115.11 0.15 114.58 1.9 C 114.11 3.47, 113.44 5.93, 112.36 10.03 C 112.16 10.78, 111.71 12.47, 111.36 13.78 C 111 15.08, 110.49 17, 110.21 18.03 C 109.19 21.81, 108.05 23.75, 106.47 24.38 L 105.47 24.78 100.42 24.78 C 94.82 24.77, 93.81 24.61, 92.9 23.53 C 91.52 21.89, 91.79 20.62, 97.01 4.57 C 97.56 2.88, 97.98 1.19, 97.94 0.82 L 97.86 0.15 93.11 0.09 C 90.22 0.06, 88.19 0.14, 87.93 0.29M 135.64 0.64 C 132.53 1.74, 130.3 3.71, 128.88 6.62 C 128.07 8.27, 127.79 9.01, 126.86 12.03 C 126.29 13.87, 125.71 15.59, 125.36 16.53 C 124.86 17.85, 124.28 19.66, 123.57 22.15 L 122.93 24.4 123.07 25.9 C 123.38 29.15, 124.76 31.35, 127.22 32.5 L 128.61 33.15 141.26 33.23 C 148.22 33.27, 154.29 33.21, 154.74 33.1 L 155.56 32.88 156.75 30.14 C 157.4 28.63, 158.13 26.98, 158.37 26.47 L 158.81 25.54 158.49 25.16 L 158.17 24.78 147.78 24.78 L 137.39 24.78 136.32 24.26 C 133.78 23.03, 133.74 22.28, 135.9 15.75 C 137.7 10.33, 138.16 9.51, 139.85 8.75 L 140.86 8.29 151.78 8.28 C 163.49 8.28, 163.64 8.26, 164.28 6.99 C 165.46 4.62, 166.76 1.24, 166.69 0.73 L 166.61 0.15 151.98 0.09 L 137.36 0.04 135.64 0.64M 171.9 0.71 C 171.7 1.09, 171.24 2.41, 170.87 3.65 C 170.09 6.21, 167.89 13.02, 167.46 14.15 C 167.31 14.56, 167.04 15.46, 166.85 16.15 C 166.67 16.84, 166.4 17.74, 166.25 18.15 C 165.56 20.01, 161.97 31.24, 161.83 31.96 L 161.68 32.77 162.35 33.02 C 163.24 33.36, 170.45 33.35, 171.43 33.01 C 171.98 32.82, 172.28 32.5, 172.45 31.94 C 172.58 31.51, 172.98 30.2, 173.33 29.03 C 175.81 20.77, 175.53 21.28, 177.67 21.28 C 179.25 21.28, 179.01 21.04, 183.98 27.28 C 187.13 31.22, 188.48 32.73, 189.06 32.95 C 189.91 33.27, 198.78 33.4, 200.2 33.12 C 201.47 32.87, 201.22 32.39, 197.05 27.11 C 188.75 16.61, 189.07 17.06, 189.31 16.45 C 189.48 16, 190.59 15.12, 195.34 11.65 C 197.22 10.28, 199.58 8.53, 200.59 7.78 C 201.6 7.02, 203.75 5.45, 205.37 4.28 C 209.25 1.48, 210.19 0.64, 209.83 0.28 C 209.64 0.09, 207.6 0.03, 203.08 0.08 L 196.61 0.15 192.9 2.9 C 190.86 4.41, 188.88 5.88, 188.5 6.15 C 186.71 7.43, 184.67 8.91, 182.63 10.4 C 179.52 12.68, 179.29 12.54, 180.3 8.94 C 182.22 2.07, 182.54 0.78, 182.4 0.42 L 182.25 0.03 177.25 0.03 L 172.25 0.03 171.9 0.71M 52.02 8.71 C 51.89 8.96, 51.37 10.38, 50.86 11.88 L 49.93 14.62 50.38 14.95 L 50.83 15.28 57.88 15.28 C 66.14 15.28, 66.23 15.27, 67.65 13.91 L 68.73 12.86 68.73 11.76 C 68.73 10.36, 68.33 9.57, 67.26 8.85 L 66.41 8.28 59.33 8.28 L 52.25 8.28 52.02 8.71",
+  buck: "M 238.68 0.34 C 238.45 0.51, 238.14 1.16, 237.98 1.78 C 237.82 2.4, 237.09 4.7, 236.36 6.9 C 235.63 9.1, 234.5 12.59, 233.85 14.65 C 233.2 16.71, 232.06 20.26, 231.32 22.53 C 229.85 27.04, 229.26 28.9, 228.6 31.1 L 228.16 32.55 228.46 32.85 L 228.76 33.15 244.68 33.15 L 260.61 33.15 262.31 32.35 C 265.79 30.71, 268.41 27.13, 269.12 23.06 L 269.44 21.21 269.04 18.89 L 268.64 16.58 270.05 14.85 C 274.92 8.9, 275.28 2.5, 270.87 0.5 L 269.86 0.04 254.47 0.03 L 239.08 0.03 238.68 0.34M 281.38 0.41 C 281.17 0.63, 280.88 1.22, 280.75 1.73 C 280.61 2.24, 280.15 3.72, 279.74 5.03 C 279.32 6.33, 278.46 9.03, 277.84 11.03 C 277.21 13.02, 276.02 16.77, 275.19 19.37 L 273.67 24.08 273.79 26.04 L 273.9 28 274.54 28.97 C 277.17 32.94, 279.02 33.38, 292.61 33.2 L 301.86 33.08 303.67 32.58 C 309.09 31.08, 310.13 29.43, 314.35 15.65 C 314.73 14.41, 315.37 12.39, 315.78 11.15 C 317.89 4.76, 318.99 0.94, 318.85 0.51 L 318.7 0.03 314.51 0.03 L 310.31 0.03 309.94 0.46 C 309.51 0.97, 309.28 1.58, 308.36 4.65 C 307.99 5.89, 307.31 8.08, 306.85 9.53 C 306.39 10.97, 305.49 13.84, 304.84 15.9 C 302.1 24.63, 301.92 24.78, 293.86 24.78 L 288.46 24.78 287.48 24.27 C 286.93 24, 286.31 23.42, 286.08 22.98 L 285.67 22.18 285.81 20.64 C 285.89 19.79, 286.12 18.66, 286.33 18.13 C 286.53 17.59, 287 16.14, 287.37 14.9 C 287.74 13.66, 288.19 12.2, 288.37 11.65 C 288.55 11.1, 289.22 8.96, 289.86 6.9 C 290.5 4.84, 291.2 2.63, 291.41 2 C 291.63 1.36, 291.74 0.66, 291.66 0.43 L 291.5 0.03 286.64 0.03 L 281.77 0.03 281.38 0.41M 329.29 0.29 C 323.12 1.51, 321.52 3.77, 318.86 15.03 C 318.06 18.42, 317.66 19.98, 317.33 21.01 C 315.95 25.38, 318.47 30.88, 322.62 32.55 L 324.11 33.15 336.91 33.15 L 349.72 33.15 350.1 32.77 C 350.47 32.4, 352.23 26.6, 352.23 25.76 C 352.23 24.84, 351.79 24.8, 340.72 24.72 L 329.86 24.65 328.96 24.1 C 327.1 22.94, 327.09 22.19, 328.84 16.11 L 330.19 11.4 331.3 10.4 C 331.97 9.8, 333.04 9.18, 334.01 8.84 L 335.61 8.28 345.86 8.25 C 357.78 8.22, 357.15 8.31, 358.03 6.52 C 359.44 3.63, 360.55 0.8, 360.4 0.42 L 360.25 0.03 345.3 0.05 C 337.08 0.07, 329.88 0.18, 329.29 0.29M 365.63 0.59 C 365.42 0.9, 364.74 2.78, 364.11 4.78 C 360.97 14.68, 359.66 18.73, 359.36 19.53 C 359.18 20.01, 358.72 21.41, 358.35 22.65 C 357.98 23.89, 357.11 26.62, 356.42 28.73 L 355.16 32.55 355.46 32.85 C 355.85 33.24, 364.08 33.42, 365.03 33.06 L 365.7 32.8 366.21 31.1 C 366.49 30.17, 367.01 28.33, 367.36 27.03 C 368.86 21.46, 369.05 20.88, 369.54 20.46 C 369.85 20.19, 370.45 20.03, 371.13 20.03 L 372.23 20.03 372.95 20.71 C 373.34 21.09, 374.37 22.53, 375.24 23.9 C 376.1 25.28, 377.44 27.38, 378.21 28.58 C 378.98 29.78, 379.88 31.21, 380.22 31.76 C 381.08 33.19, 381.56 33.28, 388.1 33.28 L 393.89 33.28 394.36 32.93 L 394.84 32.58 394.47 32.12 C 394.27 31.87, 391.32 28.42, 387.92 24.44 C 383.64 19.45, 381.73 17.04, 381.73 16.64 L 381.73 16.05 390.83 8.97 C 395.84 5.08, 400.25 1.67, 400.63 1.39 C 401.12 1.03, 401.27 0.74, 401.16 0.44 L 400.99 0 395.55 0.08 L 390.11 0.15 386.98 2.12 C 385.27 3.21, 383.47 4.35, 382.98 4.66 C 382.5 4.97, 380.7 6.09, 378.98 7.16 C 377.27 8.23, 375.36 9.43, 374.74 9.82 C 373.56 10.58, 372.56 10.94, 372.31 10.69 C 372.23 10.61, 373.03 8.37, 374.09 5.71 C 375.27 2.74, 375.95 0.72, 375.85 0.46 L 375.68 0.03 370.84 0.03 L 366 0.03 365.63 0.59M 246.18 7.29 C 245.32 7.79, 244.49 12, 245.13 12.63 L 245.52 13.03 252.81 13.03 C 261.1 13.02, 261.58 12.95, 262.85 11.47 C 264.37 9.69, 263.71 7.63, 261.46 7.19 C 260.14 6.92, 246.65 7.02, 246.18 7.29M 242.43 20.34 C 242.06 20.63, 241.23 24, 241.23 25.21 C 241.23 26, 241.54 26.03, 249.05 26.03 L 256.07 26.03 257.12 25.41 C 259.7 23.9, 259.5 21.04, 256.76 20.28 C 255.39 19.9, 242.93 19.95, 242.43 20.34",
+} as const;
+
+export type LogoLayout = "stacked" | "mark";
+
+interface Placement {
+  x: number;
+  y: number;
+  scale: number;
 }
 
-function wordmarkGroup(colors: LogoColors, transform: string): string {
-  const glyphPaths = wordmarkGlyphs
-    .map((g) => `<path transform="translate(${g.x} 0)" d="${g.d}"/>`)
-    .join("");
-  return `<g transform="${transform}" fill="none" stroke="${colors.wordmark}" stroke-width="${WORDMARK_STROKE}">${glyphPaths}</g>`;
+export interface LogoLayoutSpec {
+  width: number;
+  height: number;
+  mark: Placement;
+  wordmark?: Placement;
 }
 
-const svgOpen = (w: number, h: number, title: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 4}" height="${h * 4}" role="img" aria-label="${title}"><title>${title}</title>`;
+/** Stacked: the proportions of the client's lockup (mark 61% of the wordmark width). */
+const STACKED_MARK_SCALE = 246 / MARK_WIDTH;
+const STACKED_GAP = 21;
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+export const logoLayouts: Record<LogoLayout, LogoLayoutSpec> = {
+  mark: { width: MARK_WIDTH, height: MARK_HEIGHT, mark: { x: 0, y: 0, scale: 1 } },
+  stacked: {
+    width: WORDMARK_WIDTH,
+    height: r2(MARK_HEIGHT * STACKED_MARK_SCALE + STACKED_GAP + WORDMARK_HEIGHT),
+    mark: {
+      x: r2((WORDMARK_WIDTH - MARK_WIDTH * STACKED_MARK_SCALE) / 2 + 3),
+      y: 0,
+      scale: r2(STACKED_MARK_SCALE * 1e4) / 1e4,
+    },
+    wordmark: { x: 0, y: r2(MARK_HEIGHT * STACKED_MARK_SCALE + STACKED_GAP), scale: 1 },
+  },
+};
+
+const place = (p: Placement) =>
+  `translate(${p.x} ${p.y})${p.scale === 1 ? "" : ` scale(${p.scale})`}`;
+
+function partsSvg(layout: LogoLayout, colors: Pick<LogoColors, "accent" | "ink">): string {
+  const spec = logoLayouts[layout];
+  const mark = `<g transform="${place(spec.mark)}"><path fill="${colors.accent}" d="${markPaths.buck}"/><path fill="${colors.ink}" d="${markPaths.ground}"/></g>`;
+  const word = spec.wordmark
+    ? `<g transform="${place(spec.wordmark)}"><path fill="${colors.ink}" d="${wordmarkPaths.truck}"/><path fill="${colors.accent}" d="${wordmarkPaths.buck}"/></g>`
+    : "";
+  return mark + word;
+}
+
+/** Standalone SVG for the downloadable brand files. */
+export function logoSvg(layout: LogoLayout, colors: LogoColors, title = "TruckBuck"): string {
+  const { width, height } = logoLayouts[layout];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${Math.round(width)}" height="${Math.round(height)}" fill-rule="evenodd" role="img" aria-label="${title}"><title>${title}</title>${partsSvg(layout, colors)}</svg>`;
+}
 
 /**
- * App-icon SVG (square). `bleed` fills the whole square with the tile colour
- * and scales the mark into the centre — for apple-touch (iOS rounds it) and
- * maskable PWA icons (content must sit inside the central 80% safe zone).
+ * Square app icon: the mark centred on a tile.
+ *   tile: "none"   transparent (favicon); `darkInk` recolours the swoosh for dark browser tabs
+ *   tile: "rounded" rounded tile (PWA "any" icons)
+ *   tile: "bleed"   edge-to-edge tile (iOS masks it; maskable PWA safe zone)
+ * `scale` is the share of the square the mark's width takes.
  */
-export function iconSvg(colors: LogoColors, options: { bleed?: boolean; scale?: number } = {}) {
-  const { bleed = false, scale = 1 } = options;
-  const offset = (MARK_SIZE * (1 - scale)) / 2;
-  const inner = `<g transform="translate(${offset} ${offset}) scale(${scale})"><path d="${markMonogram.paths.join("")}" fill="none" stroke="${colors.monogram}" stroke-width="${markMonogram.strokeWidth}"/><path d="${markLane.path}" fill="none" stroke="${colors.lane}" stroke-width="${markLane.strokeWidth}"/></g>`;
-  const tile = `<rect width="${MARK_SIZE}" height="${MARK_SIZE}"${bleed ? "" : ` rx="${MARK_RADIUS}"`} fill="${colors.tile}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIZE} ${MARK_SIZE}">${tile}${inner}</svg>`;
-}
-
-/** Standalone SVG strings for the downloadable brand files. */
-export function logoSvg(
-  layout: "mark" | "horizontal" | "stacked",
+export function iconSvg(
   colors: LogoColors,
-  title = "TruckBuck",
+  options: { tile?: "none" | "rounded" | "bleed"; scale?: number; darkInk?: string } = {},
 ): string {
-  if (layout === "mark") {
-    return `${svgOpen(MARK_SIZE, MARK_SIZE, title)}${markGroup(colors)}</svg>`;
-  }
-  if (layout === "horizontal") {
-    // Mark scaled to 40px; wordmark cap height (24) centred on it.
-    const width = 40 + 12 + WORDMARK_WIDTH;
-    return `${svgOpen(width, 40, title)}${markGroup(colors, "scale(0.625)")}${wordmarkGroup(colors, "translate(52 -8)")}</svg>`;
-  }
-  const width = WORDMARK_WIDTH;
-  return `${svgOpen(width, 104, title)}${markGroup(colors, `translate(${(width - MARK_SIZE) / 2} 0)`)}${wordmarkGroup(colors, "translate(0 62)")}</svg>`;
+  const { tile = "none", scale = 0.92, darkInk } = options;
+  const size = 512;
+  const k = (size * scale) / MARK_WIDTH;
+  const x = (size - MARK_WIDTH * k) / 2;
+  const y = (size - MARK_HEIGHT * k) / 2;
+  const bg =
+    tile === "none"
+      ? ""
+      : `<rect width="${size}" height="${size}"${tile === "rounded" ? ' rx="112"' : ""} fill="${colors.tile}"/>`;
+  const style = darkInk
+    ? `<style>@media (prefers-color-scheme: dark){.ink{fill:${darkInk}}}</style>`
+    : "";
+  const mark = `<g transform="translate(${r2(x)} ${r2(y)}) scale(${r2(k * 1e4) / 1e4})"><path fill="${colors.accent}" d="${markPaths.buck}"/><path class="ink" fill="${colors.ink}" d="${markPaths.ground}"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" fill-rule="evenodd">${style}${bg}${mark}</svg>`;
 }

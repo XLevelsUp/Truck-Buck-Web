@@ -33,7 +33,7 @@ export function SiteHeader({
           className="-m-1 rounded-md p-1 focus-ring"
           aria-label={content.site.name}
         >
-          <Logo title="" className="h-7 md:h-8" />
+          <Logo title="" className="h-11 md:h-13" />
         </Link>
 
         <nav aria-label={content.nav.primary} className="hidden xl:block">

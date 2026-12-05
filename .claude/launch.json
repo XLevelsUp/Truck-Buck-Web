@@ -7,6 +7,23 @@
       "port": 3000
     },
     {
+      "name": "marketing-next-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@12.16.1",
+        "--filter",
+        "@truckbuck/marketing",
+        "exec",
+        "next",
+        "dev",
+        "--port",
+        "3100"
+      ],
+      "port": 3100,
+      "autoPort": false
+    },
+    {
       "name": "marketing-prod",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

@@ -28,7 +28,7 @@ export default function GlobalNotFound() {
         <header className="border-b bg-surface">
           <div className="mx-auto flex h-14 max-w-(--container-content) items-center page-gutter">
             <Link href="/" aria-label={site.name} className="-m-1 rounded-md p-1 focus-ring">
-              <Logo title="" className="h-7" />
+              <Logo title="" className="h-11" />
             </Link>
           </div>
         </header>

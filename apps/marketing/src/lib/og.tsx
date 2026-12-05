@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { iconSvg } from "@truckbuck/ui/brand/logo-geometry";
+import { logoLayouts, logoSvg } from "@truckbuck/ui/brand/logo-geometry";
 import { themes } from "@truckbuck/ui/tokens";
 import {
   type IlloRole,
@@ -34,14 +34,18 @@ export interface OgImageOptions {
 /**
  * The branded share-image template (WhatsApp, LinkedIn, X previews). Every
  * route's `opengraph-image.tsx` calls this with its own title, so previews
- * stay consistent: brand-blue field, white headline, amber lane dashes, and
+ * stay consistent: brand-blue field, reversed logo, white headline, amber lane dashes, and
  * optionally the page's truck illustration on a light panel.
  *
  * Latin text only: the bundled OG font has no Devanagari or Tamil glyphs, so
  * /hi and /ta pages use the English card until those fonts are added.
  */
 export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): ImageResponse {
-  const mark = `data:image/svg+xml;utf8,${encodeURIComponent(iconSvg(brandColors.onDark))}`;
+  const logo = `data:image/svg+xml;utf8,${encodeURIComponent(logoSvg("stacked", brandColors.onDark))}`;
+  const logoHeight = 120;
+  const logoWidth = Math.round(
+    (logoHeight * logoLayouts.stacked.width) / logoLayouts.stacked.height,
+  );
   return new ImageResponse(
     <div
       style={{
@@ -62,7 +66,7 @@ export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): Imag
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
-        <img src={mark} width={96} height={96} alt="" style={{ borderRadius: 20 }} />
+        <img src={logo} width={logoWidth} height={logoHeight} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {eyebrow ? (
             <div style={{ fontSize: 34, color: brandTheme.accent, fontWeight: 600 }}>{eyebrow}</div>

@@ -8,6 +8,7 @@ import { Button } from "@truckbuck/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@truckbuck/ui/card";
 import { Input } from "@truckbuck/ui/input";
 import { Label } from "@truckbuck/ui/label";
+import { Logo } from "@truckbuck/ui/logo";
 
 import { useAuth } from "@/auth/auth-context";
 import { env } from "@/env";
@@ -60,6 +61,7 @@ export function LoginPage() {
     <main className="grid min-h-dvh place-items-center bg-surface-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
+          <Logo title="" className="mb-2 h-16 justify-self-start" />
           <h1 className="text-xl leading-none font-semibold tracking-tight">
             Sign in to TruckBuck Ops Console
           </h1>

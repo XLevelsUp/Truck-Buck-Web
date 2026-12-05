@@ -21,6 +21,12 @@
 
 export const palette = {
   white: "#FFFFFF",
+  black: "#000000",
+  /**
+   * Logo orange, sampled from the final logo files. Logo only: it is too light
+   * for text on white (logos are exempt from WCAG text contrast).
+   */
+  logoOrange: "#FC8603",
   /** Brand "road blue". 700 is the logo colour. */
   blue: {
     50: "#EEF2FB",
@@ -134,11 +140,11 @@ export const colorRoles = [
   "info-soft",
   "info-soft-foreground",
   "overlay",
-  // The logo keeps its brand colours in both themes; only the wordmark inverts.
+  // The logo keeps its orange in both themes; only the ink (swoosh, "TRUCK")
+  // inverts. The tile is the app-icon background.
+  "logo-accent",
+  "logo-ink",
   "logo-tile",
-  "logo-monogram",
-  "logo-lane",
-  "logo-wordmark",
   // Truck illustrations: brand colours in both themes (like the logo), so a
   // truck looks the same on light and dark pages. Decorative, no text on them.
   "illo-cab",
@@ -161,7 +167,7 @@ export const colorRoles = [
 export type ColorRole = (typeof colorRoles)[number];
 export type ThemeName = "light" | "dark";
 
-const { white, blue, amber, grey, green, red, sky } = palette;
+const { white, black, logoOrange, blue, amber, grey, green, red, sky } = palette;
 
 export const themes: Record<ThemeName, Record<ColorRole, string>> = {
   light: {
@@ -203,10 +209,9 @@ export const themes: Record<ThemeName, Record<ColorRole, string>> = {
     "info-soft": sky[50],
     "info-soft-foreground": sky[700],
     overlay: "#13121199",
-    "logo-tile": blue[700],
-    "logo-monogram": white,
-    "logo-lane": amber[500],
-    "logo-wordmark": grey[900],
+    "logo-accent": logoOrange,
+    "logo-ink": black,
+    "logo-tile": white,
     "illo-cab": blue[700],
     "illo-cab-shade": blue[800],
     "illo-cab-top": blue[500],
@@ -262,10 +267,9 @@ export const themes: Record<ThemeName, Record<ColorRole, string>> = {
     "info-soft": sky[950],
     "info-soft-foreground": sky[300],
     overlay: "#000000B3",
-    "logo-tile": blue[700],
-    "logo-monogram": white,
-    "logo-lane": amber[500],
-    "logo-wordmark": grey[50],
+    "logo-accent": logoOrange,
+    "logo-ink": white,
+    "logo-tile": white,
     "illo-cab": blue[700],
     "illo-cab-shade": blue[800],
     "illo-cab-top": blue[500],
@@ -330,10 +334,9 @@ export const contrastPairs: readonly { fg: ColorRole; bg: ColorRole; min: 3 | 4.
   { fg: "accent-border", bg: "surface", min: 3 },
   { fg: "accent", bg: "surface-brand", min: 3 },
   { fg: "primary", bg: "background", min: 3 },
-  // Logo legibility.
-  { fg: "logo-monogram", bg: "logo-tile", min: 4.5 },
-  { fg: "logo-lane", bg: "logo-tile", min: 3 },
-  { fg: "logo-wordmark", bg: "background", min: 4.5 },
+  // Logo legibility: the "TRUCK" half of the wordmark.
+  { fg: "logo-ink", bg: "background", min: 4.5 },
+  { fg: "logo-ink", bg: "surface", min: 4.5 },
 ];
 
 /* -------------------------------------------------------------------------- */

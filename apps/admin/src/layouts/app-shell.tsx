@@ -5,6 +5,7 @@ import { roleLabel } from "@truckbuck/types/ops";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
+import { Logo } from "@truckbuck/ui/logo";
 import { useToast } from "@truckbuck/ui/toaster";
 
 import { useAuth } from "@/auth/auth-context";
@@ -103,12 +104,7 @@ export function AppShell() {
       </a>
       <aside className="flex min-h-0 flex-col border-b bg-surface md:border-r md:border-b-0">
         <div className="flex h-11 items-center gap-2 border-b px-2.5 text-sm font-bold">
-          <span
-            aria-hidden="true"
-            className="rounded grid size-6 shrink-0 place-items-center bg-primary text-[0.625rem] text-primary-foreground"
-          >
-            TB
-          </span>
+          <Logo variant="mark" title={collapsed ? "TruckBuck Ops Console" : ""} className="h-5" />
           {collapsed ? null : "Ops Console"}
         </div>
         <nav aria-label="Main" className="min-h-0 overflow-y-auto p-1.5">
