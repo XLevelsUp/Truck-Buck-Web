@@ -215,13 +215,15 @@ function BookingDesk() {
   const shipper = context.data;
   if (shipper && form.paymentTerms === "") set("paymentTerms", String(shipper.creditTermsDays));
 
+  // A new caller: the shipper is created from the name (city defaults to the pickup city).
+  const newShipperCity = form.newCity.trim() || form.pickup?.place.city?.trim() || "";
+  const newShipperInput = () => ({
+    name: form.newName.trim(),
+    phone: phoneDigits ?? "",
+    city: newShipperCity,
+  });
   const createShipper = useMutation({
-    mutationFn: () =>
-      api.quickCreateShipper(membership.clientAccountId, {
-        name: form.newName.trim(),
-        phone: phoneDigits ?? "",
-        city: form.newCity.trim(),
-      }),
+    mutationFn: () => api.quickCreateShipper(membership.clientAccountId, newShipperInput()),
     onSuccess: ({ shipperId, existing }) => {
       setForm((f) => ({ ...f, shipperId, shipperName: f.newName.trim() }));
       toast({ title: existing ? "Already on file: picked the shipper" : "Shipper created" });
@@ -312,12 +314,16 @@ function BookingDesk() {
   });
 
   const confirm = useMutation({
-    mutationFn: () =>
-      api.createBooking({
+    mutationFn: async () => {
+      // New caller: create the shipper in the same step (an existing number is picked, not duplicated).
+      const shipperId =
+        form.shipperId ??
+        (await api.quickCreateShipper(membership.clientAccountId, newShipperInput())).shipperId;
+      return api.createBooking({
         accountId: membership.clientAccountId,
         quoteId: q!.id,
         enquiryId,
-        shipperId: form.shipperId!,
+        shipperId,
         truckTypeSlug: form.truck,
         pickupWindowStart: pickupIso!,
         material: form.material.trim() || null,
@@ -333,7 +339,8 @@ function BookingDesk() {
         confirmationRef: form.confirmationRef.trim() || null,
         pickup: toStop(form.pickup!),
         drop: toStop(form.drop!),
-      }),
+      });
+    },
     onSuccess: async (ids) => {
       sessionStorage.removeItem(DRAFT_KEY(q!.id));
       const account = membership.clientAccountId;
@@ -355,7 +362,14 @@ function BookingDesk() {
 
   function validate(forSend: boolean): boolean {
     const next: Record<string, string> = {};
-    if (!form.shipperId && !forSend) next.shipper = "Find or create the shipper first";
+    if (!form.shipperId && !forSend) {
+      if (!phoneDigits) next.shipper = "Enter the caller's 10-digit mobile";
+      else if (!canCreateShipper)
+        next.shipper = "No shipper with this number; ask a team lead to add one";
+      else if (form.newName.trim().length < 2) next.newName = "Enter the shipper's name";
+      else if (newShipperCity.length < 2)
+        next.newCity = "Enter the city (or pick the pickup first)";
+    }
     if (!form.pickup) next.pickup = "Pick the pickup place";
     if (!form.drop) next.drop = "Pick the drop place";
     if (!pickupIso) next.pickupAt = "Enter the pickup date and time";
@@ -425,7 +439,12 @@ function BookingDesk() {
                       : { ...f, phone },
                   );
                 }}
-                error={errors.shipper}
+                error={
+                  errors.shipper ??
+                  (!phoneDigits && form.phone.replace(/\D/g, "").length >= 10
+                    ? "Not an Indian mobile: it starts with 6, 7, 8 or 9"
+                    : undefined)
+                }
                 hint={lookup.isFetching ? "Looking up…" : undefined}
               />
               <div className="grid content-end gap-2">
@@ -465,29 +484,33 @@ function BookingDesk() {
                     ))}
                   </SelectField>
                 ) : phoneDigits && lookup.isSuccess && canCreateShipper ? (
-                  <div className="sm:grid-cols-[1fr_9rem_auto] sm:items-end grid gap-2">
+                  <div className="sm:grid-cols-[1fr_9rem_auto] sm:items-start grid gap-2">
                     <TextField
                       id="desk-new-name"
                       label="New shipper: name"
                       value={form.newName}
                       onChange={(e) => set("newName", e.target.value)}
+                      error={errors.newName}
+                      hint="New number: the shipper is created when you confirm"
                     />
                     <TextField
                       id="desk-new-city"
                       label="City"
                       value={form.newCity}
+                      placeholder={form.pickup?.place.city ?? "Pickup city"}
                       onChange={(e) => set("newCity", e.target.value)}
+                      error={errors.newCity}
                     />
                     <Button
                       type="button"
                       size="sm"
                       variant="secondary"
-                      className="min-h-8"
                       loading={createShipper.isPending}
-                      disabled={form.newName.trim().length < 2 || form.newCity.trim().length < 2}
+                      className="sm:mt-6 min-h-8"
+                      disabled={form.newName.trim().length < 2 || newShipperCity.length < 2}
                       onClick={() => createShipper.mutate()}
                     >
-                      Create shipper
+                      Create now
                     </Button>
                   </div>
                 ) : (

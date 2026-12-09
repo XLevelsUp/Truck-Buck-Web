@@ -66,6 +66,8 @@ describe("desk formats", () => {
       text: "4 min overdue",
       overdue: true,
     });
+    // A day or more late reads in days: 6 d 7 h, not 151 h.
+    expect(formatDue("2026-11-29T03:00:00Z", now).text).toBe("6 d 7 h overdue");
   });
 });
 
@@ -123,6 +125,47 @@ describe("phase 4 booking desk", () => {
     });
     expect(draft.pickup).toMatchObject({ addressId: "addr-1", city: "Erode" });
     expect(draft.drop).toMatchObject({ city: "Chennai" });
+  });
+
+  it("books a new caller: asks the name and creates the shipper on confirm", async () => {
+    const user = userEvent.setup();
+    const fake = createFakeApi();
+    const { router } = renderApp("/bookings/new", "shipper_agent", fake.api);
+    await signIn(user);
+
+    const phone = await screen.findByLabelText("Caller's mobile");
+    await waitFor(() => expect(phone).toHaveFocus());
+    await user.keyboard("9123456780");
+    const name = await screen.findByLabelText("New shipper: name");
+
+    await user.click(screen.getByRole("combobox", { name: "Pickup" }));
+    await user.keyboard("Chen");
+    await screen.findByRole("option", { name: /Chennai/ });
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByRole("combobox", { name: "Drop" }));
+    await user.keyboard("Chen");
+    await screen.findByRole("option", { name: /Chennai/ });
+    await user.keyboard("{Enter}");
+    await user.selectOptions(screen.getByLabelText("Truck"), "lcv-14ft");
+    await screen.findByText("TB-QT-000001");
+    await user.type(screen.getByLabelText("Call recording reference"), "REC-90");
+
+    // No name yet: confirm asks for it and creates nothing.
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(await screen.findByText("Enter the shipper's name")).toBeInTheDocument();
+    expect(fake.quickCreates).toHaveLength(0);
+
+    await user.type(name, "Lakshmi Traders");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/bookings/booking-new-1"));
+    // City defaults to the pickup city.
+    expect(fake.quickCreates).toEqual([
+      { name: "Lakshmi Traders", phone: "9123456780", city: "Chennai" },
+    ]);
+    expect(fake.desk.bookings[0]).toMatchObject({
+      shipperId: "shipper-1",
+      confirmationRef: "REC-90",
+    });
   });
 
   it("will not confirm a fare below the agent's limit without an approval", async () => {
