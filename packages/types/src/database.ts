@@ -1116,6 +1116,7 @@ export type Database = {
           transporter_id: string
           updated_at: string
           updated_by: string | null
+          whatsapp_opt_in: boolean
         }
         ComputedFields: never
         Insert: {
@@ -1135,6 +1136,7 @@ export type Database = {
           transporter_id: string
           updated_at?: string
           updated_by?: string | null
+          whatsapp_opt_in?: boolean
         }
         Update: {
           app_installed?: boolean
@@ -1153,6 +1155,7 @@ export type Database = {
           transporter_id?: string
           updated_at?: string
           updated_by?: string | null
+          whatsapp_opt_in?: boolean
         }
         Relationships: [
           {
@@ -1461,8 +1464,10 @@ export type Database = {
       }
       interactions: {
         Row: {
+          attempts: number
           booking_id: string | null
           channel: string
+          claimed_at: string | null
           client_account_id: string
           created_at: string
           created_by: string | null
@@ -1472,22 +1477,33 @@ export type Database = {
           duration_seconds: number | null
           enquiry_id: string | null
           id: string
+          language: string | null
+          last_error: string | null
+          media_path: string | null
+          next_attempt_at: string | null
           occurred_at: string
           party_id: string | null
           party_type: string | null
           provider: string | null
           provider_ref: string | null
+          recipient_id: string | null
+          recipient_table: string | null
           recording_path: string | null
+          sent_at: string | null
           staff_id: string | null
           summary: string | null
+          template_key: string | null
           ticket_id: string | null
           updated_at: string
           updated_by: string | null
+          variables: Json | null
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           booking_id?: string | null
           channel: string
+          claimed_at?: string | null
           client_account_id: string
           created_at?: string
           created_by?: string | null
@@ -1497,21 +1513,32 @@ export type Database = {
           duration_seconds?: number | null
           enquiry_id?: string | null
           id?: string
+          language?: string | null
+          last_error?: string | null
+          media_path?: string | null
+          next_attempt_at?: string | null
           occurred_at?: string
           party_id?: string | null
           party_type?: string | null
           provider?: string | null
           provider_ref?: string | null
+          recipient_id?: string | null
+          recipient_table?: string | null
           recording_path?: string | null
+          sent_at?: string | null
           staff_id?: string | null
           summary?: string | null
+          template_key?: string | null
           ticket_id?: string | null
           updated_at?: string
           updated_by?: string | null
+          variables?: Json | null
         }
         Update: {
+          attempts?: number
           booking_id?: string | null
           channel?: string
+          claimed_at?: string | null
           client_account_id?: string
           created_at?: string
           created_by?: string | null
@@ -1521,17 +1548,26 @@ export type Database = {
           duration_seconds?: number | null
           enquiry_id?: string | null
           id?: string
+          language?: string | null
+          last_error?: string | null
+          media_path?: string | null
+          next_attempt_at?: string | null
           occurred_at?: string
           party_id?: string | null
           party_type?: string | null
           provider?: string | null
           provider_ref?: string | null
+          recipient_id?: string | null
+          recipient_table?: string | null
           recording_path?: string | null
+          sent_at?: string | null
           staff_id?: string | null
           summary?: string | null
+          template_key?: string | null
           ticket_id?: string | null
           updated_at?: string
           updated_by?: string | null
+          variables?: Json | null
         }
         Relationships: [
           {
@@ -4846,8 +4882,13 @@ export type Database = {
           title: string
         }[]
       }
+      ops_can_send_message: { Args: { p_id: string }; Returns: boolean }
       ops_cancel_booking: {
         Args: { p_charge_paise?: number; p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      ops_cancel_message: {
+        Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
       ops_change_assignment: {
@@ -5018,6 +5059,33 @@ export type Database = {
         }
         Returns: Json
       }
+      ops_messages: {
+        Args: {
+          p_account: string
+          p_booking?: string
+          p_limit?: number
+          p_party_id?: string
+          p_party_type?: string
+        }
+        Returns: {
+          attempts: number
+          booking_id: string
+          booking_ref: string
+          channel: string
+          delivery_status: string
+          direction: string
+          has_media: boolean
+          id: string
+          language: string
+          last_error: string
+          occurred_at: string
+          recipient_masked: string
+          sent_at: string
+          staff_name: string
+          summary: string
+          template_key: string
+        }[]
+      }
       ops_offer_booking: {
         Args: {
           p_auto_cascade?: boolean
@@ -5142,6 +5210,10 @@ export type Database = {
       ops_resolve_exception: {
         Args: { p_id: string; p_resolution: string }
         Returns: undefined
+      }
+      ops_retry_message: {
+        Args: { p_id: string; p_reason: string }
+        Returns: string
       }
       ops_reveal_lead_contact: {
         Args: { p_id: string; p_reason: string }
@@ -5380,6 +5452,34 @@ export type Database = {
       site_weekly_summary: {
         Args: { p_from: string; p_secret: string; p_to: string }
         Returns: Json
+      }
+      svc_claim_outbox: {
+        Args: { p_id?: string; p_limit?: number }
+        Returns: {
+          attempts: number
+          body: string
+          channel: string
+          client_account_id: string
+          id: string
+          language: string
+          media_path: string
+          params: string[]
+          provider_template: string
+          template_key: string
+          template_status: string
+          to_e164: string
+        }[]
+      }
+      svc_cron_secret_ok: { Args: { p_secret: string }; Returns: boolean }
+      svc_record_send_result: {
+        Args: {
+          p_error?: string
+          p_id: string
+          p_provider: string
+          p_provider_ref?: string
+          p_status: string
+        }
+        Returns: string
       }
     }
     Enums: {

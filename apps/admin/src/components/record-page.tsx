@@ -10,6 +10,7 @@ import {
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { MessagesPanel } from "@/comms/messages-panel";
 import { AuditTimeline } from "@/components/audit-timeline";
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
@@ -153,6 +154,15 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
             <BookingTripPanel bookingId={row.id} />
           ) : null}
           {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
+          {screen === "bookings" ? <MessagesPanel scope={{ bookingId: row.id }} /> : null}
+          {screen === "shippers" || screen === "transporters" ? (
+            <MessagesPanel
+              scope={{
+                partyType: screen === "shippers" ? "shipper" : "transporter",
+                partyId: row.id,
+              }}
+            />
+          ) : null}
           <Panel title="History" id="record-history">
             {history.isError ? (
               <p className="text-sm text-danger">{history.error.message}</p>

@@ -11,6 +11,7 @@ import type {
   SearchResult,
   StaffMember,
 } from "./console-api";
+import { createSupabaseCommsApi } from "./supabase-comms-api";
 import { createSupabaseDeskApi } from "./supabase-desk-api";
 import { createSupabaseDirectoryApi } from "./supabase-directory-api";
 import { createSupabaseDispatchApi } from "./supabase-dispatch-api";
@@ -301,5 +302,6 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
     ...createSupabaseDeskApi(supabase),
     ...createSupabaseDispatchApi(supabase),
     ...createSupabaseTripsApi(supabase),
+    ...createSupabaseCommsApi(supabase),
   };
 }

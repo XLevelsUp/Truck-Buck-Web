@@ -17,6 +17,7 @@ import type {
 } from "@/data/console-api";
 import { OpsError } from "@/lib/errors";
 
+import { createFakeCommsApi } from "./comms-fixtures";
 import { createFakeDispatchApi } from "./dispatch-fixtures";
 import { createFakeTripsApi } from "./trips-fixtures";
 
@@ -374,10 +375,12 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
   };
   const dispatch = createFakeDispatchApi();
   const trips = createFakeTripsApi();
+  const comms = createFakeCommsApi();
   const api: ConsoleApi = {
     ...deskApi,
     ...dispatch.api,
     ...trips.api,
+    ...comms.api,
     decideFareApproval: (id, approve, note) => {
       if (id === "counter-appr-1") {
         for (const o of dispatch.state.offers) {
@@ -570,5 +573,6 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     desk,
     dispatch: dispatch.state,
     trips: trips.state,
+    comms: comms.state,
   };
 }

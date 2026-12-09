@@ -47,6 +47,12 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   not_checked: "neutral",
   pending_approval: "warning",
   replaced: "neutral",
+  // Messages (failed and cancelled above)
+  queued: "info",
+  sent: "info",
+  delivered: "success",
+  read: "success",
+  held: "warning",
 };
 
 /** Status label. The text carries the meaning; colour only reinforces it. */
