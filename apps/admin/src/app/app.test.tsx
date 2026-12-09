@@ -161,24 +161,16 @@ describe("ops console", () => {
     expect(screen.getByRole("group", { name: "Website leads" })).toBeInTheDocument();
   });
 
-  it("offers only the booking moves the role may make, and asks for a reason", async () => {
+  it("sends trip moves to the trip tower instead of the booking page", async () => {
     const user = userEvent.setup();
     const fake = createFakeApi();
     renderApp("/bookings/booking-1", { role: "trip_agent", api: fake.api });
     await signIn(user);
-    const toolbar = await screen.findByRole("toolbar", { name: "Booking actions" });
-    expect(within(toolbar).getByRole("button", { name: "Move to at drop" })).toBeInTheDocument();
-    expect(
-      within(toolbar).queryByRole("button", { name: "Cancel booking" }),
-    ).not.toBeInTheDocument();
-
-    await user.click(within(toolbar).getByRole("button", { name: "Move to exception" }));
-    await user.type(await screen.findByLabelText(/Reason/), "Breakdown near Hosur");
-    await user.click(screen.getByRole("button", { name: "Move booking" }));
-    await screen.findByText("Moved to exception");
-    expect(fake.transitions).toEqual([
-      { id: "booking-1", to: "exception", reason: "Breakdown near Hosur" },
-    ]);
+    const link = await screen.findByRole("link", { name: "Open in trips" });
+    expect(link).toHaveAttribute("href", "/trips?booking=booking-1");
+    expect(screen.queryByRole("button", { name: /Move to/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel booking" })).not.toBeInTheDocument();
+    expect(fake.transitions).toEqual([]);
   });
 
   it("shows Export only to roles that may export, and logs it through the API", async () => {
@@ -209,11 +201,11 @@ describe("ops console", () => {
 
   it("shows modules a role has, with the phase that builds them", async () => {
     const user = userEvent.setup();
-    renderApp("/trips", { role: "dispatch_agent" });
+    renderApp("/finance", { role: "finance" });
     await signIn(user);
-    expect(await screen.findByRole("heading", { name: "Trips" })).toBeInTheDocument();
-    expect(screen.getByText("Arrives in phase 6.")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Finance" })).toBeInTheDocument();
+    expect(screen.getByText("Arrives in phase 9.")).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).queryByRole("link", { name: /Finance/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: /Leads/ })).not.toBeInTheDocument();
   });
 });

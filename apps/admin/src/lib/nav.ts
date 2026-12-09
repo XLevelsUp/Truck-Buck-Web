@@ -41,7 +41,6 @@ export const navItems: readonly NavItem[] = [
     short: "Tr",
     shortcut: "g t",
     anyOf: ["trips.view"],
-    comingIn: 6,
   },
   { to: "/shippers", label: "Shippers", short: "Sh", shortcut: "g s", anyOf: ["shippers.view"] },
   {

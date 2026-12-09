@@ -43,6 +43,11 @@ export const envSchema = z
     VITE_AUTH_EMAIL_OTP: flag,
     /** Email + password sign-in. Development and E2E only: refused in production builds. */
     VITE_AUTH_PASSWORD: flag,
+    /** Trip map provider. `leaflet` uses OpenStreetMap tiles; `none` shows the list only. */
+    VITE_MAP_PROVIDER: z._default(
+      z.enum(["leaflet", "none"], { error: message('Must be "leaflet" or "none"') }),
+      "leaflet",
+    ),
   })
   .check(
     z.refine((env) => !(env.VITE_APP_ENV === "production" && env.VITE_AUTH_PASSWORD === "true"), {

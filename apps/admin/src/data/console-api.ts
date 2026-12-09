@@ -4,10 +4,12 @@ import type { DeskApi } from "./desk-api";
 import type { DirectoryApi } from "./directory-api";
 import type { DispatchApi } from "./dispatch-api";
 import type { FoundationApi } from "./foundation-api";
+import type { TripsApi } from "./trips-api";
 
 export type * from "./desk-api";
 export type * from "./directory-api";
 export type * from "./foundation-api";
+export type * from "./trips-api";
 
 /**
  * Everything the console reads and writes, behind one interface. The Supabase
@@ -143,7 +145,7 @@ export interface Role {
   permissions: readonly string[];
 }
 
-export interface ConsoleApi extends FoundationApi, DirectoryApi, DeskApi, DispatchApi {
+export interface ConsoleApi extends FoundationApi, DirectoryApi, DeskApi, DispatchApi, TripsApi {
   listLeads: (params: LeadListParams) => Promise<{ rows: LeadRow[]; total: number }>;
   getLead: (accountId: string, id: string) => Promise<LeadDetail | null>;
   leadStatusCounts: (accountId: string) => Promise<Record<LeadStatus, number>>;

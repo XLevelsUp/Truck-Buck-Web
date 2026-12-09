@@ -11,6 +11,7 @@ import { useConsoleApi } from "@/data/console-api-context";
 import type { FareApproval } from "@/data/desk-api";
 import type { CounterApproval } from "@/data/dispatch-api";
 import { queryKeys } from "@/data/query-keys";
+import type { PodToVerify } from "@/data/trips-api";
 import { errorMessage } from "@/directory/directory-utils";
 import { usePermission } from "@/hooks/use-permission";
 import { formatAgo, formatRupees } from "@/lib/format";
@@ -19,7 +20,7 @@ import { useActiveMembership } from "@/tenant/tenant-context";
 
 export function FareApprovalsRoute() {
   return (
-    <RequirePermission anyOf={["bookings.approve", "dispatch.approve"]}>
+    <RequirePermission anyOf={["bookings.approve", "dispatch.approve", "trips.approve"]}>
       <Approvals />
     </RequirePermission>
   );
@@ -28,15 +29,17 @@ export function FareApprovalsRoute() {
 function Approvals() {
   const canFare = usePermission("bookings.approve");
   const canCounter = usePermission("dispatch.approve");
+  const canPod = usePermission("trips.approve");
   return (
     <>
       <PageHeader
         title="Approvals"
-        description="Fares below an agent's limit and counter offers below the minimum margin. You can't decide your own request."
+        description="Fares below an agent's limit, counter offers below the minimum margin and PODs to verify. You can't decide your own request."
       />
       <div className="grid gap-5">
         {canFare ? <FareApprovals /> : null}
         {canCounter ? <CounterApprovals /> : null}
+        {canPod ? <PodApprovals /> : null}
       </div>
     </>
   );
@@ -319,6 +322,146 @@ function CounterApprovals() {
         ]}
         onConfirm={async (note) => {
           if (rejecting) await decide.mutateAsync({ id: rejecting.id, approve: false, note });
+        }}
+      />
+    </section>
+  );
+}
+
+/**
+ * PODs waiting for verification (trips.approve). Maker-checker: whoever
+ * submitted a POD can't verify it. Verifying moves the booking to POD verified
+ * and queues the delivery message; rejecting tells the submitter why.
+ */
+function PodApprovals() {
+  const api = useConsoleApi();
+  const membership = useActiveMembership();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [rejecting, setRejecting] = useState<PodToVerify | null>(null);
+
+  const list = useQuery({
+    queryKey: queryKeys.podsToVerify(membership.clientAccountId),
+    queryFn: () => api.podsToVerify(membership.clientAccountId),
+    refetchInterval: 30_000,
+  });
+  const decide = useMutation({
+    mutationFn: ({ id, approve, reason }: { id: string; approve: boolean; reason?: string }) =>
+      api.verifyPod(id, approve, reason),
+    onSuccess: async (_d, { approve }) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.tripsAll(membership.clientAccountId),
+      });
+      toast({
+        title: approve ? "POD verified: delivery message queued" : "POD rejected: submitter told",
+        variant: "success",
+      });
+    },
+    onError: (e) =>
+      toast({ title: "Not decided", description: errorMessage(e), variant: "danger" }),
+  });
+
+  const rows = list.data ?? [];
+  return (
+    <section aria-labelledby="pod-approvals">
+      <h2 id="pod-approvals" className="mb-2 text-sm font-semibold">
+        POD to verify
+      </h2>
+      {list.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          {list.error.message}
+        </p>
+      ) : list.isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nothing waiting.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border bg-surface">
+          <table className="w-full text-sm" aria-label="PODs to verify">
+            <thead className="bg-surface-muted text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-2 py-1.5 font-medium">Booking</th>
+                <th className="px-2 py-1.5 font-medium">Received by</th>
+                <th className="px-2 py-1.5 text-right font-medium">Packages</th>
+                <th className="px-2 py-1.5 font-medium">Notes</th>
+                <th className="px-2 py-1.5 font-medium">Submitted</th>
+                <th className="px-2 py-1.5 font-medium">
+                  <span className="sr-only">Decision</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.podId} className="border-t">
+                  <td className="px-2 py-1.5">
+                    <Link
+                      to={`/trips?booking=${p.bookingId}`}
+                      className="font-mono text-xs underline"
+                    >
+                      {p.ref}
+                    </Link>
+                    <span className="block text-xs text-muted-foreground">
+                      {p.shipperName ?? ""} · {p.files} file{p.files === 1 ? "" : "s"}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1.5">{p.receivedBy ?? "—"}</td>
+                  <td className="px-2 py-1.5 text-right tabular-nums">
+                    {p.packagesReceived ?? "—"}
+                    {p.bookedPackages ? ` / ${p.bookedPackages}` : ""}
+                  </td>
+                  <td className="max-w-64 px-2 py-1.5 break-words">
+                    {[p.shortageNotes, p.damageNotes].filter(Boolean).join(" · ") || "—"}
+                  </td>
+                  <td className="px-2 py-1.5">
+                    {p.submittedBy ?? "—"}
+                    <span className="block text-xs text-muted-foreground">
+                      {formatAgo(p.submittedAt)}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1.5">
+                    {p.submittedByMe ? (
+                      <span className="text-xs text-muted-foreground">
+                        Yours: someone else verifies
+                      </span>
+                    ) : (
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          size="sm"
+                          className="min-h-7 px-2"
+                          disabled={decide.isPending}
+                          onClick={() => decide.mutate({ id: p.podId, approve: true })}
+                        >
+                          Verify
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="min-h-7 px-2"
+                          disabled={decide.isPending}
+                          onClick={() => setRejecting(p)}
+                        >
+                          Reject
+                        </Button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <ReasonDialog
+        open={rejecting !== null}
+        onOpenChange={(open) => {
+          if (!open) setRejecting(null);
+        }}
+        title={`Reject the POD for ${rejecting?.ref ?? "the booking"}`}
+        description="The submitter is told why and asked for a new one."
+        confirmLabel="Reject"
+        suggestions={["Stamp or signature not readable", "Wrong document", "Packages do not match"]}
+        onConfirm={async (reason) => {
+          if (rejecting) await decide.mutateAsync({ id: rejecting.podId, approve: false, reason });
         }}
       />
     </section>

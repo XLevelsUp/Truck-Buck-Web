@@ -12,7 +12,8 @@ import { navItems } from "@/lib/nav";
 export interface Shortcut {
   keys: string;
   label: string;
-  group: "Global" | "Go to" | "Lists" | "Lead" | "Enquiries" | "Booking desk" | "Dispatch";
+  group:
+    "Global" | "Go to" | "Lists" | "Lead" | "Enquiries" | "Booking desk" | "Dispatch" | "Trips";
 }
 
 export const SHORTCUTS = [
@@ -41,6 +42,12 @@ export const SHORTCUTS = [
   { keys: "j", label: "Next booking in the queue", group: "Dispatch" },
   { keys: "k", label: "Previous booking in the queue", group: "Dispatch" },
   { keys: "o", label: "Offer to the ticked transporters", group: "Dispatch" },
+  { keys: "j", label: "Next trip", group: "Trips" },
+  { keys: "k", label: "Previous trip", group: "Trips" },
+  { keys: "Enter", label: "Open the trip's booking", group: "Trips" },
+  { keys: "c", label: "Log a check-call", group: "Trips" },
+  { keys: "e", label: "Raise an exception", group: "Trips" },
+  { keys: "p", label: "Add the POD (once unloaded)", group: "Trips" },
 ] satisfies readonly Shortcut[];
 
 export function isTypingTarget(target: EventTarget | null): boolean {

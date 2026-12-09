@@ -134,7 +134,9 @@ export function createRoutes(): RouteObject[] {
                 },
                 {
                   path: "trips",
-                  lazy: { Component: async () => (await import("@/routes/records")).TripsRoute },
+                  lazy: {
+                    Component: async () => (await import("@/routes/trip-tower")).TripTowerRoute,
+                  },
                 },
                 {
                   path: "verification",

@@ -1632,6 +1632,41 @@ export const en = {
   experiments: {
     ctaBook: "Book a truck",
   },
+  tracking: {
+    metaTitle: "Track your truck",
+    title: "Your truck",
+    booking: "Booking",
+    route: "Route",
+    vehicle: "Truck",
+    driver: "Driver",
+    lastSeen: "Last known location",
+    lastUpdate: "Last update",
+    eta: "Expected arrival",
+    pickup: "Pickup",
+    notYet: "Not yet",
+    delayed: "Running late. Our team is on it and will update you.",
+    linkExpires: "This link works until",
+    steps: {
+      assigned: "Truck on the way to pickup",
+      reached_pickup: "At pickup",
+      loaded: "Loaded",
+      in_transit: "On the way",
+      reached_drop: "At the drop point",
+      unloaded: "Unloaded",
+      delivered: "Delivered",
+    },
+    expiredTitle: "This tracking link has ended",
+    expiredBody:
+      "Tracking links work for a few days and stop once the trip is done. Ask us for a new one.",
+    notFoundTitle: "We could not find this trip",
+    notFoundBody: "Check that the link is complete, or ask us to send it again.",
+    busyTitle: "Too many requests",
+    busyBody: "Please wait a minute and refresh the page.",
+    unavailableTitle: "Tracking is not available right now",
+    unavailableBody: "Please try again in a few minutes.",
+    contact: "Need help? Message us on WhatsApp",
+    loading: "Loading your trip…",
+  },
 } as const;
 
 export type Content = typeof en;

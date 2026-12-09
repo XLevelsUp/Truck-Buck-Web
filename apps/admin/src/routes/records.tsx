@@ -100,18 +100,6 @@ export function TicketRoute() {
   return <ScreenRoute screen="tickets" kind="record" />;
 }
 
-export function TripsRoute() {
-  return (
-    <RequirePermission anyOf={["trips.view"]}>
-      <ComingSoonPage
-        title="Trips"
-        phase={6}
-        summary="The control tower: active trips by state, check-call queue, exceptions with playbooks, and POD collection and verification."
-      />
-    </RequirePermission>
-  );
-}
-
 export function FinanceRoute() {
   return (
     <RequirePermission anyOf={["finance.view"]}>

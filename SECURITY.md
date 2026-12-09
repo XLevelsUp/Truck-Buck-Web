@@ -188,6 +188,14 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Assignment.** The truck must belong to the accepting transporter, match the type and be dispatchable on the pickup date; the driver must be active with a licence valid on that date. Changing truck or driver needs a reason; cancelling frees the truck.
 - **Sweep job.** `app.run_dispatch_sweep` (pg_cron, every minute) is not callable by staff. The ranking (`app.dispatch_candidates`) is only reachable through `ops_dispatch_candidates`, which checks `dispatch.view`.
 
+### Trips (Phase 6)
+
+- **Trip writes only through functions.** Check-calls, moves, ETA, exceptions, POD and tracking links go through `ops_update_trip`, `ops_claim_trip`, `ops_reschedule_check_call`, `ops_raise_exception`, `ops_update_exception`, `ops_resolve_exception`, `ops_submit_pod`, `ops_verify_pod`, `ops_create_tracking_link` and `ops_revoke_tracking_link` (`trips.edit`, or `trips.approve` where noted), each audited. A dispatch agent can view trips but not change them.
+- **Blocking exceptions.** Breakdown, accident and wrong address move the booking to `exception`; only `trips.approve` resolves them and resumes the trip to the state it left.
+- **POD maker-checker.** Files go to the private bucket `pod-files` (staff may upload, never read). Verifying needs `trips.approve` and refuses the person who submitted the POD. Files open through `document-url` (`{pod_file_id}` → `ops_pod_file_access`), which writes a REVEAL audit row and signs a 10-minute link.
+- **Public tracking links.** The token is shown once; only its SHA-256 hash is stored. Links expire (`tracking_link_days`, 7) and can be revoked. `site_tracking_view` needs the site secret and returns ref, cities, state, last city, ETA, vehicle number and the masked driver phone: no shipper or consignee contacts, no prices. The page is `noindex`, `no-store`, `no-referrer` and rate limited.
+- **Ingest and sweep.** `app.ingest_trip_ping`, `app.ingest_driver_message`, `app.parse_driver_reply` and `app.run_trip_sweep` (pg_cron `ops-trip-sweep`, every 5 minutes) are service-role only.
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -198,11 +206,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_directory.sql`: document upload rules, no direct file reads, audited opens, maker-checker review, expiry copy and re-upload outbox, transporter status and activation rules, offer and truck guards, expiry job, quick create, bank masking and finance approval, duplicates and merge (including tickets).
 - `supabase/tests/rls/ops_booking_desk.sql`: server-only quotes, fare floor by role, approval maker-checker and notifications, multi-truck booking and confirmation, enquiry round robin and claims, timeline, cancel with charge.
 - `supabase/tests/rls/ops_dispatch.sql`: candidate eligibility and the explained score, offers only through functions and only to candidates, first acceptance wins and the rest are withdrawn, counter inside and above the margin with maker-checker approval, truck and driver checks, change with a reason, sweep expiry / auto-cascade / escalation, metrics, cancel frees the truck.
-- `apps/admin/e2e/phase1.spec.ts` to `phase5.spec.ts` check the rules through the real UI, in the sandbox account.
+- `supabase/tests/rls/ops_trip_control.sql`: trip role matrix, POD maker-checker, blocking exceptions and resume, sweep idempotency, overdue flag, detention events, tracking link hash / expiry / revoke, no phone or price on the public view.
+- `apps/admin/e2e/phase1.spec.ts` to `phase6.spec.ts` check the rules through the real UI, in the sandbox account.
 
-Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 43 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 58 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261207090000_ops_dispatch.sql`; rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261208090000_ops_trip_control.sql`; rollbacks in `supabase/rollbacks/`.
 
 ---
 

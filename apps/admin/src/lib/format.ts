@@ -91,7 +91,11 @@ export function formatDue(iso: string, now: Date = new Date()): { text: string; 
     const late = -minutes;
     return {
       text:
-        late < 60 ? `${late} min overdue` : `${Math.floor(late / 60)} h ${late % 60} min overdue`,
+        late < 60
+          ? `${late} min overdue`
+          : late < 1440
+            ? `${Math.floor(late / 60)} h ${late % 60} min overdue`
+            : `${Math.floor(late / 1440)} d ${Math.floor((late % 1440) / 60)} h overdue`,
       overdue: true,
     };
   }
@@ -121,4 +125,26 @@ export function timeToPickup(
   const span = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
   if (minutes < 0) return { text: `${span(-minutes)} late`, tone: "late" };
   return { text: `in ${span(minutes)}`, tone: minutes < 240 ? "soon" : "ok" };
+}
+
+/** `last update 2 h ago · call`, or `no update yet`. */
+export function sinceText(
+  iso: string | null,
+  source: string | null,
+  now: Date = new Date(),
+): string {
+  if (!iso) return "no update yet";
+  const ago = formatAgo(iso, now);
+  return source
+    ? `${ago} · ${source === "whatsapp" ? "WhatsApp" : source.replaceAll("_", " ")}`
+    : ago;
+}
+
+/** Detention as `1 h 20 min` (or `none`), with the free time it is counted after. */
+export function detentionText(minutes: number): string {
+  if (minutes <= 0) return "none";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }

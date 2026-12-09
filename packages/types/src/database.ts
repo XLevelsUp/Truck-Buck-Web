@@ -690,6 +690,7 @@ export type Database = {
           created_by: string | null
           done_at: string | null
           due_at: string
+          escalated_at: string | null
           id: string
           notes: string | null
           outcome: string | null
@@ -706,6 +707,7 @@ export type Database = {
           created_by?: string | null
           done_at?: string | null
           due_at: string
+          escalated_at?: string | null
           id?: string
           notes?: string | null
           outcome?: string | null
@@ -721,6 +723,7 @@ export type Database = {
           created_by?: string | null
           done_at?: string | null
           due_at?: string
+          escalated_at?: string | null
           id?: string
           notes?: string | null
           outcome?: string | null
@@ -1340,6 +1343,37 @@ export type Database = {
           utm_campaign?: string | null
           utm_medium?: string | null
           utm_source?: string | null
+        }
+        Relationships: []
+      }
+      exception_playbooks: {
+        Row: {
+          blocks_trip: boolean
+          checklist: string[]
+          default_severity: string
+          exception_type: string
+          label: string
+          notify_template: string | null
+          sla_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          blocks_trip?: boolean
+          checklist: string[]
+          default_severity: string
+          exception_type: string
+          label: string
+          notify_template?: string | null
+          sla_minutes: number
+        }
+        Update: {
+          blocks_trip?: boolean
+          checklist?: string[]
+          default_severity?: string
+          exception_type?: string
+          label?: string
+          notify_template?: string | null
+          sla_minutes?: number
         }
         Relationships: []
       }
@@ -2216,6 +2250,64 @@ export type Database = {
         }
         Relationships: []
       }
+      pod_files: {
+        Row: {
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          file_name: string | null
+          id: string
+          mime_type: string | null
+          pod_id: string
+          storage_path: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          pod_id: string
+          storage_path: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          pod_id?: string
+          storage_path?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pod_files_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "pod_files_pod_id_fkey"
+            columns: ["pod_id"]
+            isOneToOne: false
+            referencedRelation: "pods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pods: {
         Row: {
           attachment_ids: string[]
@@ -2230,6 +2322,7 @@ export type Database = {
           received_by: string | null
           rejection_reason: string | null
           shortage_notes: string | null
+          source: string
           status: string
           updated_at: string
           updated_by: string | null
@@ -2250,6 +2343,7 @@ export type Database = {
           received_by?: string | null
           rejection_reason?: string | null
           shortage_notes?: string | null
+          source?: string
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -2269,6 +2363,7 @@ export type Database = {
           received_by?: string | null
           rejection_reason?: string | null
           shortage_notes?: string | null
+          source?: string
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -3757,6 +3852,60 @@ export type Database = {
           },
         ]
       }
+      tracking_links: {
+        Row: {
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          revoked_at: string | null
+          token_hash: string
+          updated_at: string
+          updated_by: string | null
+          views: number
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          id?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token_hash: string
+          updated_at?: string
+          updated_by?: string | null
+          views?: number
+        }
+        Update: {
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+          updated_at?: string
+          updated_by?: string | null
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_links_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       transporter_bank_accounts: {
         Row: {
           account_masked: string | null
@@ -4012,6 +4161,8 @@ export type Database = {
           location_text: string | null
           occurred_at: string
           payload: NonNullable<Json>
+          reviewed_at: string | null
+          reviewed_by: string | null
           severity: string | null
           source: string
           state: string | null
@@ -4034,6 +4185,8 @@ export type Database = {
           location_text?: string | null
           occurred_at?: string
           payload?: NonNullable<Json>
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           severity?: string | null
           source?: string
           state?: string | null
@@ -4055,6 +4208,8 @@ export type Database = {
           location_text?: string | null
           occurred_at?: string
           payload?: NonNullable<Json>
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           severity?: string | null
           source?: string
           state?: string | null
@@ -4063,6 +4218,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "trip_events_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "trip_events_state_fkey"
             columns: ["state"]
@@ -4079,6 +4241,125 @@ export type Database = {
           },
         ]
       }
+      trip_exceptions: {
+        Row: {
+          blocks_trip: boolean
+          booking_id: string
+          checklist: NonNullable<Json>
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          due_at: string
+          event_id: string | null
+          exception_type: string
+          id: string
+          notes: string | null
+          owner_id: string | null
+          raised_by_system: boolean
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          status: string
+          ticket_id: string | null
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocks_trip?: boolean
+          booking_id: string
+          checklist?: NonNullable<Json>
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          due_at: string
+          event_id?: string | null
+          exception_type: string
+          id?: string
+          notes?: string | null
+          owner_id?: string | null
+          raised_by_system?: boolean
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          status?: string
+          ticket_id?: string | null
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          blocks_trip?: boolean
+          booking_id?: string
+          checklist?: NonNullable<Json>
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          due_at?: string
+          event_id?: string | null
+          exception_type?: string
+          id?: string
+          notes?: string | null
+          owner_id?: string | null
+          raised_by_system?: boolean
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          status?: string
+          ticket_id?: string | null
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_exceptions_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "trip_exceptions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "trip_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_exceptions_exception_type_fkey"
+            columns: ["exception_type"]
+            isOneToOne: false
+            referencedRelation: "exception_playbooks"
+            referencedColumns: ["exception_type"]
+          },
+          {
+            foreignKeyName: "trip_exceptions_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_exceptions_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_exceptions_trip_id_client_account_id_fkey"
+            columns: ["trip_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       trips: {
         Row: {
           booking_id: string
@@ -4086,6 +4367,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           delay_risk: string
+          detention_drop_minutes: number
+          detention_pickup_minutes: number
           driver_id: string
           ended_at: string | null
           eta: string | null
@@ -4094,8 +4377,15 @@ export type Database = {
           last_lat: number | null
           last_lng: number | null
           last_location_text: string | null
+          last_source: string | null
+          last_transit_notice_on: string | null
+          loaded_at: string | null
+          owner_id: string | null
+          reached_drop_at: string | null
+          reached_pickup_at: string | null
           started_at: string | null
           truck_id: string
+          unloaded_at: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -4106,6 +4396,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           delay_risk?: string
+          detention_drop_minutes?: number
+          detention_pickup_minutes?: number
           driver_id: string
           ended_at?: string | null
           eta?: string | null
@@ -4114,8 +4406,15 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_location_text?: string | null
+          last_source?: string | null
+          last_transit_notice_on?: string | null
+          loaded_at?: string | null
+          owner_id?: string | null
+          reached_drop_at?: string | null
+          reached_pickup_at?: string | null
           started_at?: string | null
           truck_id: string
+          unloaded_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -4125,6 +4424,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           delay_risk?: string
+          detention_drop_minutes?: number
+          detention_pickup_minutes?: number
           driver_id?: string
           ended_at?: string | null
           eta?: string | null
@@ -4133,8 +4434,15 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           last_location_text?: string | null
+          last_source?: string | null
+          last_transit_notice_on?: string | null
+          loaded_at?: string | null
+          owner_id?: string | null
+          reached_drop_at?: string | null
+          reached_pickup_at?: string | null
           started_at?: string | null
           truck_id?: string
+          unloaded_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -4152,6 +4460,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "drivers"
             referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "trips_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "trips_truck_id_client_account_id_fkey"
@@ -4548,7 +4863,15 @@ export type Database = {
         Args: { p_claim: boolean; p_id: string }
         Returns: undefined
       }
+      ops_claim_trip: {
+        Args: { p_booking: string; p_claim?: boolean }
+        Returns: undefined
+      }
       ops_create_booking: { Args: { p: Json }; Returns: string[] }
+      ops_create_tracking_link: {
+        Args: { p_booking: string; p_send?: boolean }
+        Returns: Json
+      }
       ops_decide_bank_change: {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
@@ -4705,6 +5028,34 @@ export type Database = {
         }
         Returns: number
       }
+      ops_pod_file_access: {
+        Args: { p_file: string }
+        Returns: {
+          bucket: string
+          file_name: string
+          mime_type: string
+          storage_path: string
+        }[]
+      }
+      ops_pods_to_verify: {
+        Args: { p_account: string }
+        Returns: {
+          booked_packages: number
+          booking_id: string
+          damage_notes: string
+          files: number
+          packages_received: number
+          pod_id: string
+          received_at: string
+          received_by: string
+          ref: string
+          shipper_name: string
+          shortage_notes: string
+          submitted_at: string
+          submitted_by: string
+          submitted_by_me: boolean
+        }[]
+      }
       ops_prepare_quote_send: {
         Args: { p_fare: number; p_quote: string }
         Returns: Json
@@ -4730,6 +5081,15 @@ export type Database = {
           p_truck_type: string
         }
         Returns: Json
+      }
+      ops_raise_exception: {
+        Args: {
+          p_booking: string
+          p_notes?: string
+          p_severity?: string
+          p_type: string
+        }
+        Returns: string
       }
       ops_record_kyc_check: {
         Args: {
@@ -4775,6 +5135,14 @@ export type Database = {
         Args: { p_fare: number; p_quote: string; p_reason: string }
         Returns: string
       }
+      ops_reschedule_check_call: {
+        Args: { p_due_at: string; p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      ops_resolve_exception: {
+        Args: { p_id: string; p_resolution: string }
+        Returns: undefined
+      }
       ops_reveal_lead_contact: {
         Args: { p_id: string; p_reason: string }
         Returns: {
@@ -4795,6 +5163,10 @@ export type Database = {
           p_number?: string
           p_reason?: string
         }
+        Returns: undefined
+      }
+      ops_revoke_tracking_link: {
+        Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
       ops_save_holiday: {
@@ -4853,6 +5225,7 @@ export type Database = {
         Returns: undefined
       }
       ops_shipper_context: { Args: { p_shipper: string }; Returns: Json }
+      ops_submit_pod: { Args: { p: Json; p_booking: string }; Returns: string }
       ops_transition_booking: {
         Args: {
           p_booking_id: string
@@ -4874,6 +5247,52 @@ export type Database = {
           trucks: number
         }[]
       }
+      ops_trip_board: {
+        Args: { p_account: string }
+        Returns: {
+          booking_id: string
+          delay_risk: string
+          detention_minutes: number
+          driver_name: string
+          driver_phone_masked: string
+          driver_updates_to_review: number
+          eta: string
+          exception_from_state: string
+          from_city: string
+          last_event_at: string
+          last_lat: number
+          last_lng: number
+          last_location_text: string
+          last_source: string
+          next_check_due_at: string
+          next_check_id: string
+          next_check_rule: string
+          open_exceptions: number
+          overdue: boolean
+          owner_id: string
+          owner_name: string
+          pickup_window_start: string
+          pod_status: string
+          ref: string
+          shipper_name: string
+          status: string
+          to_city: string
+          transporter_name: string
+          trip_id: string
+          vehicle_number: string
+        }[]
+      }
+      ops_trip_detail: { Args: { p_booking: string }; Returns: Json }
+      ops_update_exception: {
+        Args: {
+          p_checklist?: Json
+          p_id: string
+          p_notes?: string
+          p_owner?: string
+          p_severity?: string
+        }
+        Returns: undefined
+      }
       ops_update_lead: {
         Args: {
           p_assigned_to?: string
@@ -4882,6 +5301,11 @@ export type Database = {
           p_status?: string
           p_unassign?: boolean
         }
+        Returns: undefined
+      }
+      ops_update_trip: { Args: { p: Json; p_booking: string }; Returns: Json }
+      ops_verify_pod: {
+        Args: { p_approve: boolean; p_pod: string; p_reason?: string }
         Returns: undefined
       }
       ops_withdraw_offer: {
@@ -4939,6 +5363,10 @@ export type Database = {
       site_submit_lead: {
         Args: { p_lead: Json; p_secret: string }
         Returns: string
+      }
+      site_tracking_view: {
+        Args: { p_secret: string; p_token: string }
+        Returns: Json
       }
       site_vitals_p75: {
         Args: { p_days?: number; p_secret: string }

@@ -17,6 +17,7 @@ const GROUPS = [
   "Enquiries",
   "Booking desk",
   "Dispatch",
+  "Trips",
 ] as const;
 
 /** `?`: every shortcut, generated from the same table the handlers use. */

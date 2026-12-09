@@ -15,6 +15,7 @@ import { createSupabaseDeskApi } from "./supabase-desk-api";
 import { createSupabaseDirectoryApi } from "./supabase-directory-api";
 import { createSupabaseDispatchApi } from "./supabase-dispatch-api";
 import { createSupabaseFoundationApi } from "./supabase-foundation-api";
+import { createSupabaseTripsApi } from "./supabase-trips-api";
 
 // Staff may not select phone_e164/email (column grants): always list columns.
 const LEAD_ROW_COLUMNS =
@@ -299,5 +300,6 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
     ...createSupabaseDirectoryApi(supabase),
     ...createSupabaseDeskApi(supabase),
     ...createSupabaseDispatchApi(supabase),
+    ...createSupabaseTripsApi(supabase),
   };
 }

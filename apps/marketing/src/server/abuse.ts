@@ -30,6 +30,7 @@ export const limits = {
   vitals: { limit: 30, windowSeconds: 60 },
   clientErrors: { limit: 10, windowSeconds: 60 },
   events: { limit: 30, windowSeconds: 60 },
+  track: { limit: 30, windowSeconds: 60 },
 } as const;
 
 const memory = new Map<string, { windowStart: number; hits: number }>();

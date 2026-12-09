@@ -31,11 +31,13 @@ type SiteFunction =
   | "site_distance_put"
   | "site_record_vitals"
   | "site_record_estimate"
-  | "site_weekly_summary";
+  | "site_weekly_summary"
+  | "site_tracking_view";
 
 /**
  * Calls one of the secret-gated site_* database functions — the site's only
- * write path (leads, rate limits, distance cache, web vitals). Null when
+ * write path (leads, rate limits, distance cache, web vitals) and the
+ * shipper tracking view. Null when
  * Supabase isn't configured.
  */
 export async function siteRpc<T>(

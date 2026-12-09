@@ -71,4 +71,11 @@ export const queryKeys = {
   counterApprovals: (accountId: string) => [accountId, "dispatch", "counter-approvals"] as const,
   dispatchMetrics: (accountId: string, from: string, to: string) =>
     [accountId, "dispatch", "metrics", from, to] as const,
+  // Phase 6: trips
+  tripsAll: (accountId: string) => [accountId, "trips"] as const,
+  tripBoard: (accountId: string) => [accountId, "trips", "board"] as const,
+  tripDetail: (accountId: string, bookingId: string) =>
+    [accountId, "trips", "detail", bookingId] as const,
+  podsToVerify: (accountId: string) => [accountId, "trips", "pods-to-verify"] as const,
+  exceptionPlaybooks: () => ["exception-playbooks"] as const,
 };

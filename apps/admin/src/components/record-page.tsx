@@ -25,6 +25,8 @@ import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
+import { BookingTripPanel } from "@/trips/booking-trip-panel";
+import { TRIP_MOVES, TRIP_STATES } from "@/trips/trip-utils";
 
 const DISPATCH_MOVES = new Set(["offered", "accepted", "assigned"]);
 const DISPATCH_STATES = new Set(["confirmed", "offered", "accepted", "assigned", "reached_pickup"]);
@@ -147,6 +149,9 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
           )}
         </div>
         <div className="grid min-w-0 content-start gap-3">
+          {screen === "bookings" && status && TRIP_STATES.has(status) ? (
+            <BookingTripPanel bookingId={row.id} />
+          ) : null}
           {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
           <Panel title="History" id="record-history">
             {history.isError ? (
@@ -171,13 +176,15 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
   const [cancelOpen, setCancelOpen] = useState(false);
   const canBook = usePermission("bookings.create");
   const canDispatch = usePermission("dispatch.view");
+  const canTrips = usePermission("trips.view");
   const exceptionFrom =
     typeof row.exception_from_state === "string"
       ? (row.exception_from_state as BookingState)
       : null;
   // Offering, accepting and assigning happen on the dispatch desk, which records the offer, the rate and the truck.
+  // Trip moves happen in the trip tower, which logs the event, closes the check-call and tells the shipper.
   const moves = allowedTransitions(state, membership.permissions, exceptionFrom).filter(
-    (t) => !DISPATCH_MOVES.has(t.to),
+    (t) => !DISPATCH_MOVES.has(t.to) && !TRIP_MOVES.has(t.to),
   );
 
   const move = useMutation({
@@ -208,6 +215,17 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
           : "Open in dispatch"}
       </Link>
     ) : null;
+  const tripLink =
+    canTrips &&
+    TRIP_STATES.has(state) &&
+    !["invoiced", "paid", "settled", "closed"].includes(state) ? (
+      <Link
+        to={`/trips?booking=${row.id}`}
+        className="inline-flex min-h-8 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground focus-ring hover:bg-primary-hover"
+      >
+        Open in trips
+      </Link>
+    ) : null;
   const bookAgain = canBook ? (
     <Link
       to={`/bookings/new?from=${row.id}`}
@@ -220,6 +238,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
     return (
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {dispatchLink}
+        {tripLink}
         {bookAgain}
         <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-muted-foreground">
           No state moves for your role at this stage.
@@ -263,6 +282,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
         );
       })}
       {dispatchLink}
+      {tripLink}
       {bookAgain}
       <CancelBookingDialog bookingId={row.id} open={cancelOpen} onOpenChange={setCancelOpen} />
       <ReasonDialog

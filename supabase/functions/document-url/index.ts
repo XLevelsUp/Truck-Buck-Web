@@ -1,14 +1,15 @@
-// Returns a 10-minute signed URL for a KYC document file.
+// Returns a 10-minute signed URL for a KYC document file or a POD file.
 //
 // Security:
-//   * ops_document_access runs with the caller's token: it checks that the
-//     caller may see the document (verification.view or the owner module's
-//     .view), writes a REVEAL row to the audit log, and returns the path.
-//   * Only then is the URL signed with the service-role key (server side).
-//     Staff have no read policy on the private `kyc-documents` bucket, so a
-//     signed URL from here is the only way to open a file.
+//   * ops_document_access / ops_pod_file_access run with the caller's token:
+//     they check that the caller may see the file (verification.view or the
+//     owner module's .view; trips.view for POD), write a REVEAL row to the
+//     audit log, and return the path.
+//   * Only then is the URL signed with the service-role key (server side),
+//     and only for the two private buckets below. Staff have no read policy
+//     on them, so a signed URL from here is the only way to open a file.
 //
-// POST { document_id } with Authorization: Bearer <user JWT>.
+// POST { document_id } or { pod_file_id } with Authorization: Bearer <user JWT>.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const EXPIRES_IN_SECONDS = 600;
@@ -27,6 +28,8 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+const BUCKETS = new Set(["kyc-documents", "pod-files"]);
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
@@ -36,14 +39,16 @@ Deno.serve(async (req) => {
   const authorization = req.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) return json({ error: "Sign in first" }, 401);
 
-  let body: { document_id?: string };
+  let body: { document_id?: string; pod_file_id?: string };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
-  if (!body.document_id || !UUID.test(body.document_id)) {
-    return json({ error: "document_id is required" }, 400);
+  const isPod = body.pod_file_id !== undefined;
+  const id = isPod ? body.pod_file_id : body.document_id;
+  if (!id || !UUID.test(id)) {
+    return json({ error: "document_id or pod_file_id is required" }, 400);
   }
 
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -57,17 +62,19 @@ Deno.serve(async (req) => {
     global: { headers },
     auth: { persistSession: false },
   });
-  const { data, error } = await asCaller
-    .rpc("ops_document_access", { p_document_id: body.document_id })
-    .maybeSingle<{
-      bucket: string;
-      storage_path: string;
-      file_name: string | null;
-      mime_type: string | null;
-    }>();
+  const access = isPod
+    ? asCaller.rpc("ops_pod_file_access", { p_file: id })
+    : asCaller.rpc("ops_document_access", { p_document_id: id });
+  const { data, error } = await access.maybeSingle<{
+    bucket: string;
+    storage_path: string;
+    file_name: string | null;
+    mime_type: string | null;
+  }>();
   if (error || !data) {
-    return json({ error: error?.message ?? "Not found or you cannot open this document" }, 403);
+    return json({ error: error?.message ?? "Not found or you cannot open this file" }, 403);
   }
+  if (!BUCKETS.has(data.bucket)) return json({ error: "Not found" }, 404);
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
