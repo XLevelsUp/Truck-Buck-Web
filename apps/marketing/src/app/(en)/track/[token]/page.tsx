@@ -13,6 +13,14 @@ import { currentStep, getTracking, TRACKING_STEPS, type TrackingView } from "@/s
 
 const { tracking: en } = getContent();
 
+/**
+ * Every token is a private, per-request page: nothing to prerender. Without
+ * this, the build tries a static shell for `/track/[token]` and the shared
+ * header's `usePathname()` blocks it (the other `[slug]` routes avoid that
+ * with `generateStaticParams`, which can't list tokens).
+ */
+export const instant = false;
+
 /** Private to whoever holds the link: never indexed, never cached, no referrer leaks the token. */
 export const metadata: Metadata = {
   title: en.metaTitle,
