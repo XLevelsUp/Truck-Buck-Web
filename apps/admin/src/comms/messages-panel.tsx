@@ -69,6 +69,19 @@ export function MessagesPanel({
     onError: (e) => toast({ title: errorMessage(e), variant: "danger" }),
   });
 
+  // Opened as a blob in a new tab, so the page never frames storage; each open is audited.
+  const openMedia = useMutation({
+    mutationFn: async (id: string) => {
+      const { url } = await api.messageMediaUrl(id);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("The attachment could not be downloaded");
+      const href = URL.createObjectURL(await response.blob());
+      window.open(href, "_blank", "noopener");
+      setTimeout(() => URL.revokeObjectURL(href), 60_000);
+    },
+    onError: (e) => toast({ title: errorMessage(e), variant: "danger" }),
+  });
+
   if (!canView) return null;
   const rows = query.data ?? [];
 
@@ -96,7 +109,7 @@ export function MessagesPanel({
                 <span className="text-muted-foreground">
                   {m.channel === "sms" ? "SMS" : "WhatsApp"}
                   {m.language ? ` · ${LANGUAGE[m.language] ?? m.language}` : ""}
-                  {m.hasMedia ? " · with PDF" : ""}
+                  {m.hasMedia && m.direction === "outbound" ? " · with PDF" : ""}
                 </span>
               </div>
               <p className="text-muted-foreground">
@@ -111,6 +124,18 @@ export function MessagesPanel({
                 <p className={m.status === "queued" ? "text-muted-foreground" : "text-danger"}>
                   {m.status === "queued" ? `Will try again: ${m.lastError}` : m.lastError}
                 </p>
+              ) : null}
+              {m.direction === "inbound" && m.hasMedia ? (
+                <div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    loading={openMedia.isPending && openMedia.variables === m.id}
+                    onClick={() => openMedia.mutate(m.id)}
+                  >
+                    Open attachment
+                  </Button>
+                </div>
               ) : null}
               {canSend && m.direction === "outbound" ? (
                 <div className="flex flex-wrap gap-2">

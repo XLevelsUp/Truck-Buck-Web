@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StaffRole } from "@truckbuck/types/ops";
 
@@ -56,7 +56,7 @@ describe("phase 7 messages panel", () => {
 
     const list = await screen.findByRole("list", { name: "Messages" });
     const items = within(list).getAllByRole("listitem");
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(3);
     expect(within(items[0]!).getByText("Needs you")).toBeInTheDocument();
     expect(
       within(items[0]!).getByText("No WhatsApp consent from this contact"),
@@ -114,6 +114,40 @@ describe("phase 7 messages panel", () => {
     await signIn(user);
 
     const list = await screen.findByRole("list", { name: "Messages" });
-    expect(within(list).queryByRole("button")).toBeNull();
+    // Only the audited attachment opener: nothing that sends or cancels.
+    expect(
+      within(list)
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["Open attachment"]);
+  });
+
+  it("shows a reply as received and opens its attachment through the audited link", async () => {
+    const user = userEvent.setup();
+    const fake = createFakeApi();
+    fake.comms.messages.forEach((m) => {
+      if (m.bookingId) m.bookingId = "booking-1";
+    });
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(new Blob(["x"]))));
+    const createUrl = vi.fn(() => "blob:local");
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() }),
+    );
+    try {
+      renderApp("/bookings/booking-1", "trip_agent", fake.api);
+      await signIn(user);
+      const list = await screen.findByRole("list", { name: "Messages" });
+      const reply = within(list).getAllByRole("listitem")[2]!;
+      expect(within(reply).getByText("Received")).toBeInTheDocument();
+      expect(reply).toHaveTextContent("From +91 •••••• 3210");
+      await user.click(within(reply).getByRole("button", { name: "Open attachment" }));
+      await waitFor(() => expect(fake.comms.mediaOpened).toEqual(["msg-reply"]));
+      await waitFor(() => expect(open).toHaveBeenCalledWith("blob:local", "_blank", "noopener"));
+    } finally {
+      open.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

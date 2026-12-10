@@ -40,6 +40,17 @@ export function createFakeCommsApi() {
         sentAt: null,
       }),
       message("msg-sent", { status: "delivered" }),
+      message("msg-reply", {
+        occurredAt: ago(2),
+        direction: "inbound",
+        templateKey: null,
+        summary: "Photo of the loaded truck",
+        status: null,
+        sentAt: null,
+        attempts: 0,
+        hasMedia: true,
+        staffName: null,
+      }),
       message("msg-quote", {
         occurredAt: ago(120),
         templateKey: "quote_sent",
@@ -53,6 +64,7 @@ export function createFakeCommsApi() {
     retries: [] as { id: string; reason: string }[],
     cancels: [] as { id: string; reason: string }[],
     sentNow: [] as string[],
+    mediaOpened: [] as string[],
   };
 
   const find = (id: string) => {
@@ -82,6 +94,11 @@ export function createFakeCommsApi() {
       m.status = "cancelled";
       m.lastError = `Cancelled: ${reason}`;
       return Promise.resolve();
+    },
+    messageMediaUrl: (id) => {
+      find(id);
+      state.mediaOpened.push(id);
+      return Promise.resolve({ url: "blob:attachment", mimeType: "image/jpeg" });
     },
     sendMessageNow: (id) => {
       const m = find(id);

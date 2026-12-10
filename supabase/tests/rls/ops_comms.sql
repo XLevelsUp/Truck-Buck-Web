@@ -4,6 +4,11 @@
 --       values, consent hold, claim twice (no double send), retry backoff to
 --       failed plus one task, staff cannot reach the sender functions, console
 --       retry and cancel need a reason, QA reads but cannot act.
+--   F2: duplicate message ignored, sender matching, ACCEPT by reply goes
+--       through the same accept as an agent (the first accept wins, the
+--       second hears the load is taken), DECLINE, unclear words wait for a
+--       person, a driver's reply moves the trip, unknown senders' numbers
+--       stay hidden, delivery statuses never go backwards.
 
 begin;
 
@@ -245,6 +250,179 @@ begin
   exception when others then v_denied := true;
   end;
   assert v_denied, 'QA cannot retry';
+  execute 'reset role';
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- F2 Inbound WhatsApp and delivery statuses.
+-- ---------------------------------------------------------------------------
+select set_config('app.reason', 'comms test data', true);
+select set_config('app.transporter_status', 'on', true);
+insert into public.transporters (id, client_account_id, name, home_city, status, service_lanes) values
+  ('0000007e-0000-4000-a000-000000000002', '0000007a-0000-4000-a000-000000000001', 'Erode Fleet', 'Salem', 'active', '[]');
+insert into public.transporter_contacts (client_account_id, transporter_id, name, phone_e164, whatsapp_opt_in, is_primary) values
+  ('0000007a-0000-4000-a000-000000000001', '0000007e-0000-4000-a000-000000000002', 'Kumar', '+919000070004', true, true);
+select set_config('app.transporter_status', 'off', true);
+insert into public.trucks (id, client_account_id, transporter_id, vehicle_number, truck_type_slug, status,
+  rc_expiry, insurance_expiry, permit_expiry, fitness_expiry) values
+  ('0000007f-0000-4000-a000-000000000002', '0000007a-0000-4000-a000-000000000001', '0000007e-0000-4000-a000-000000000001',
+   'TN30AB7002', 'lcv-14ft', 'available', current_date + 365, current_date + 365, current_date + 365, current_date + 365),
+  ('0000007f-0000-4000-a000-000000000003', '0000007a-0000-4000-a000-000000000001', '0000007e-0000-4000-a000-000000000002',
+   'TN30AB7003', 'lcv-14ft', 'available', current_date + 365, current_date + 365, current_date + 365, current_date + 365);
+
+do $$
+declare
+  v_ids uuid[];
+  v_r jsonb;
+  v_offer_ref text;
+  v_b uuid;
+begin
+  assert app.parse_offer_reply(' Accept! ') = 'accepted', 'ACCEPT with punctuation';
+  assert app.parse_offer_reply('DECLINE') = 'declined', 'DECLINE';
+  assert app.parse_offer_reply('ok') is null, 'ok is not clear enough';
+  assert app.normalise_e164('919000070002') = '+919000070002', 'Meta number format';
+  assert app.normalise_e164('9000070002') = '+919000070002', 'ten digits';
+
+  -- A second booking offered to both transporters.
+  perform pg_temp.cm_as('2');
+  v_ids := public.ops_create_booking(jsonb_build_object(
+    'client_account_id', '0000007a-0000-4000-a000-000000000001', 'quote_id', (select id from cm_ids where k = 'quote'),
+    'shipper_id', '0000007d-0000-4000-a000-000000000001', 'truck_type_slug', 'lcv-14ft',
+    'pickup_window_start', now() + interval '2 days', 'shipper_fare_paise', 2000000, 'quantity', 1, 'packages', 10,
+    'pickup', jsonb_build_object('address', 'Gate 1', 'city', 'Salem'),
+    'drop', jsonb_build_object('address', 'Guindy', 'city', 'Chennai'),
+    'confirmed_via', 'call', 'confirmation_ref', 'REC-C2'));
+  execute 'reset role';
+  v_b := v_ids[1];
+  insert into cm_ids values ('b2', v_b);
+  perform pg_temp.cm_as('1');
+  perform public.ops_offer_booking(v_b, array['0000007e-0000-4000-a000-000000000001'::uuid,
+    '0000007e-0000-4000-a000-000000000002'::uuid], 1513600);
+  execute 'reset role';
+
+  -- The offer to Salem Carriers goes out with a provider id they can quote.
+  select id into v_r from (select to_jsonb(i.id) as id from public.interactions i where i.booking_id = v_b
+    and i.template_key = 'load_offer' and i.recipient_table = 'transporter_contacts'
+    and i.party_id = '0000007e-0000-4000-a000-000000000001') x;
+  perform public.svc_claim_outbox(1, (v_r #>> '{}')::uuid);
+  perform public.svc_record_send_result((v_r #>> '{}')::uuid, 'sent', 'mock', 'wamid.offer-1', null);
+
+  -- Unclear words: kept for a person, offer untouched.
+  v_r := public.svc_ingest_whatsapp('mock', null, '919000070002', 'wamid.in-1', 'ok', null, 'wamid.offer-1');
+  assert v_r ->> 'routed' = 'inbox', 'unclear reply waits in the inbox';
+  assert (select status from public.booking_offers where booking_id = v_b
+    and transporter_id = '0000007e-0000-4000-a000-000000000001') = 'pending', 'offer still pending';
+
+  -- ACCEPT quoting the offer: accepted through the same path as an agent.
+  v_r := public.svc_ingest_whatsapp('mock', null, '919000070002', 'wamid.in-2', 'ACCEPT', null, 'wamid.offer-1');
+  assert v_r ->> 'routed' = 'offer_accepted', 'accepted by reply, got ' || (v_r ->> 'routed');
+  assert (select status from public.bookings where id = v_b) = 'accepted', 'booking accepted';
+  assert (select transporter_id from public.bookings where id = v_b) = '0000007e-0000-4000-a000-000000000001',
+    'the replying transporter';
+  assert (select responded_via from public.booking_offers where booking_id = v_b and status = 'accepted') = 'whatsapp',
+    'answered on WhatsApp';
+  assert (select status from public.booking_offers where booking_id = v_b
+    and transporter_id = '0000007e-0000-4000-a000-000000000002') = 'withdrawn', 'the other offer withdrawn';
+
+  -- The same message again: ignored.
+  v_r := public.svc_ingest_whatsapp('mock', null, '919000070002', 'wamid.in-2', 'ACCEPT', null, 'wamid.offer-1');
+  assert v_r ->> 'routed' = 'duplicate', 'duplicate ignored';
+  assert (select count(*) from public.interactions where provider_ref = 'wamid.in-2') = 1, 'recorded once';
+
+  -- The other transporter accepts too late: told the load is taken, nothing changes.
+  v_r := public.svc_ingest_whatsapp('mock', null, '919000070004', 'wamid.in-3', 'accept', null, null);
+  assert v_r ->> 'routed' = 'inbox', 'no open offer left for Kumar: inbox';
+  assert (select transporter_id from public.bookings where id = v_b) = '0000007e-0000-4000-a000-000000000001',
+    'first accept wins';
+
+  -- The conversation: one per contact, unread counts only what needs a person.
+  assert (select unread_count from public.conversations where contact_key like 'transporter_contacts:%'
+    and party_id = '0000007e-0000-4000-a000-000000000001') = 1, 'one unread (the unclear ok)';
+  assert (select booking_id from public.conversations where party_id = '0000007e-0000-4000-a000-000000000001') = v_b,
+    'linked to the booking';
+end $$;
+
+-- Decline, when exactly one offer is open.
+do $$
+declare
+  v_ids uuid[];
+  v_r jsonb;
+begin
+  perform pg_temp.cm_as('2');
+  v_ids := public.ops_create_booking(jsonb_build_object(
+    'client_account_id', '0000007a-0000-4000-a000-000000000001', 'quote_id', (select id from cm_ids where k = 'quote'),
+    'shipper_id', '0000007d-0000-4000-a000-000000000001', 'truck_type_slug', 'lcv-14ft',
+    'pickup_window_start', now() + interval '3 days', 'shipper_fare_paise', 2000000, 'quantity', 1, 'packages', 10,
+    'pickup', jsonb_build_object('address', 'Gate 1', 'city', 'Salem'),
+    'drop', jsonb_build_object('address', 'Guindy', 'city', 'Chennai'),
+    'confirmed_via', 'call', 'confirmation_ref', 'REC-C3'));
+  execute 'reset role';
+  perform pg_temp.cm_as('1');
+  perform public.ops_offer_booking(v_ids[1], array['0000007e-0000-4000-a000-000000000002'::uuid], 1513600);
+  execute 'reset role';
+  v_r := public.svc_ingest_whatsapp('mock', null, '+91 90000 70004', 'wamid.in-4', 'Decline.', null, null);
+  assert v_r ->> 'routed' = 'offer_declined', 'declined by reply';
+  assert (select status from public.booking_offers where booking_id = v_ids[1]) = 'declined', 'offer declined';
+end $$;
+
+-- A driver's reply moves the trip; delivery statuses only go forward.
+do $$
+declare
+  v_b1 uuid := (select id from cm_ids where k = 'b1');
+  v_r jsonb;
+  v_msg uuid;
+begin
+  -- b1 is assigned to Murugan (F1). "1" = reached pickup.
+  v_r := public.svc_ingest_whatsapp('mock', null, '919000070003', 'wamid.in-5', '1', null, null);
+  assert v_r ->> 'routed' = 'driver', 'driver routed, got ' || (v_r ->> 'routed');
+  assert (select status from public.bookings where id = v_b1) = 'reached_pickup', 'the trip moved';
+
+  select id into v_msg from public.interactions where booking_id = v_b1 and template_key = 'driver_assigned' limit 1;
+  update public.interactions set delivery_status = 'queued', next_attempt_at = now(), claimed_at = null where id = v_msg;
+  perform public.svc_claim_outbox(1, v_msg);
+  perform public.svc_record_send_result(v_msg, 'sent', 'mock', 'wamid.drv-1', null);
+  assert public.svc_update_delivery_status('mock', 'wamid.drv-1', 'read') = 'read', 'read';
+  assert public.svc_update_delivery_status('mock', 'wamid.drv-1', 'delivered') = 'read', 'never back to delivered';
+  assert public.svc_update_delivery_status('mock', 'wamid.drv-1', 'failed') = 'read', 'a late failure after read is ignored';
+  assert public.svc_update_delivery_status('mock', 'wamid.unknown', 'read') is null, 'unknown message';
+
+  -- Sent, then the provider says it failed: failed and a task.
+  update public.interactions set delivery_status = 'sent' where id = v_msg;
+  assert public.svc_update_delivery_status('mock', 'wamid.drv-1', 'failed', '131026: undeliverable') = 'failed', 'failed';
+  assert (select count(*) from public.tasks where related_id = v_msg) = 1, 'task for the desk';
+end $$;
+
+-- Unknown senders: in the inbox with a masked number; staff cannot read the real one.
+do $$
+declare
+  v_r jsonb;
+  v_denied boolean := false;
+begin
+  insert into private.whatsapp_numbers values ('pn-comms', '0000007a-0000-4000-a000-000000000001', 'test');
+  v_r := public.svc_ingest_whatsapp('mock', 'pn-comms', '919811122233', 'wamid.in-6', 'Need a truck to Madurai', null, null);
+  assert v_r ->> 'routed' = 'inbox', 'unknown sender: inbox';
+  assert (select party_type from public.conversations where id = (v_r ->> 'conversation_id')::uuid) = 'unknown', 'unknown';
+
+  perform pg_temp.cm_as('1');
+  assert (select from_masked from public.conversations where id = (v_r ->> 'conversation_id')::uuid)
+    = '+91 •••••• 2233', 'masked for staff';
+  begin
+    perform from_e164 from public.conversations limit 1;
+  exception when insufficient_privilege then v_denied := true;
+  end;
+  assert v_denied, 'staff cannot read the sender''s number';
+  v_denied := false;
+  begin
+    perform public.svc_ingest_whatsapp('mock', null, '919811122233', 'wamid.fake', 'ACCEPT', null, null);
+  exception when insufficient_privilege then v_denied := true;
+  end;
+  assert v_denied, 'staff cannot fake an inbound message';
+  v_denied := false;
+  begin
+    perform public.svc_webhook_secret();
+  exception when insufficient_privilege then v_denied := true;
+  end;
+  assert v_denied, 'staff cannot read the webhook key';
   execute 'reset role';
 end $$;
 

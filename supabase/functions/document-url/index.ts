@@ -1,15 +1,18 @@
-// Returns a 10-minute signed URL for a KYC document file or a POD file.
+// Returns a 10-minute signed URL for a KYC document file, a POD file or a
+// WhatsApp attachment a customer sent (phase 7).
 //
 // Security:
-//   * ops_document_access / ops_pod_file_access run with the caller's token:
+//   * ops_document_access / ops_pod_file_access / ops_message_media_access run
+//     with the caller's token:
 //     they check that the caller may see the file (verification.view or the
 //     owner module's .view; trips.view for POD), write a REVEAL row to the
 //     audit log, and return the path.
 //   * Only then is the URL signed with the service-role key (server side),
-//     and only for the two private buckets below. Staff have no read policy
+//     and only for the private buckets below. Staff have no read policy
 //     on them, so a signed URL from here is the only way to open a file.
 //
-// POST { document_id } or { pod_file_id } with Authorization: Bearer <user JWT>.
+// POST { document_id }, { pod_file_id } or { interaction_id } with
+// Authorization: Bearer <user JWT>.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const EXPIRES_IN_SECONDS = 600;
@@ -28,7 +31,7 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const BUCKETS = new Set(["kyc-documents", "pod-files"]);
+const BUCKETS = new Set(["kyc-documents", "pod-files", "inbound-media"]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,16 +42,17 @@ Deno.serve(async (req) => {
   const authorization = req.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) return json({ error: "Sign in first" }, 401);
 
-  let body: { document_id?: string; pod_file_id?: string };
+  let body: { document_id?: string; pod_file_id?: string; interaction_id?: string };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Invalid JSON" }, 400);
   }
   const isPod = body.pod_file_id !== undefined;
-  const id = isPod ? body.pod_file_id : body.document_id;
+  const isMessage = body.interaction_id !== undefined;
+  const id = isMessage ? body.interaction_id : isPod ? body.pod_file_id : body.document_id;
   if (!id || !UUID.test(id)) {
-    return json({ error: "document_id or pod_file_id is required" }, 400);
+    return json({ error: "document_id, pod_file_id or interaction_id is required" }, 400);
   }
 
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -62,9 +66,11 @@ Deno.serve(async (req) => {
     global: { headers },
     auth: { persistSession: false },
   });
-  const access = isPod
-    ? asCaller.rpc("ops_pod_file_access", { p_file: id })
-    : asCaller.rpc("ops_document_access", { p_document_id: id });
+  const access = isMessage
+    ? asCaller.rpc("ops_message_media_access", { p_id: id })
+    : isPod
+      ? asCaller.rpc("ops_pod_file_access", { p_file: id })
+      : asCaller.rpc("ops_document_access", { p_document_id: id });
   const { data, error } = await access.maybeSingle<{
     bucket: string;
     storage_path: string;

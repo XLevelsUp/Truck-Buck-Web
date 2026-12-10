@@ -34,4 +34,6 @@ export interface CommsApi {
   cancelMessage(id: string, reason: string): Promise<void>;
   /** Asks the sender to send one queued message now instead of at the next minute. */
   sendMessageNow(id: string): Promise<MessageStatus | null>;
+  /** A 10-minute link to an attachment a customer sent (each open is audited). */
+  messageMediaUrl(id: string): Promise<{ url: string; mimeType: string | null }>;
 }

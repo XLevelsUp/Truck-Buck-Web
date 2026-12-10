@@ -54,5 +54,18 @@ export function createSupabaseCommsApi(supabase: OpsSupabase): CommsApi {
       }
       return (result.data?.results?.[0]?.status as MessageStatus | undefined) ?? null;
     },
+
+    async messageMediaUrl(id) {
+      const result = await supabase.functions.invoke<{
+        url?: string;
+        mime_type?: string | null;
+        error?: string;
+      }>("document-url", { body: { interaction_id: id } });
+      const data = result.data;
+      if (result.error || !data?.url) {
+        throw toOpsError({ message: data?.error ?? "Could not open the attachment." });
+      }
+      return { url: data.url, mimeType: data.mime_type ?? null };
+    },
   };
 }

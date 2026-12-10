@@ -941,6 +941,101 @@ export type Database = {
           },
         ]
       }
+      conversations: {
+        Row: {
+          assigned_to: string | null
+          booking_id: string | null
+          channel: string
+          client_account_id: string
+          closed_reason: string | null
+          contact_id: string | null
+          contact_key: string
+          contact_table: string | null
+          created_at: string
+          created_by: string | null
+          from_e164: string | null
+          from_masked: string | null
+          id: string
+          last_inbound_at: string | null
+          last_message_at: string | null
+          party_id: string | null
+          party_type: string
+          status: string
+          unread_count: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          booking_id?: string | null
+          channel?: string
+          client_account_id: string
+          closed_reason?: string | null
+          contact_id?: string | null
+          contact_key: string
+          contact_table?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_e164?: string | null
+          from_masked?: string | null
+          id?: string
+          last_inbound_at?: string | null
+          last_message_at?: string | null
+          party_id?: string | null
+          party_type: string
+          status?: string
+          unread_count?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          booking_id?: string | null
+          channel?: string
+          client_account_id?: string
+          closed_reason?: string | null
+          contact_id?: string | null
+          contact_key?: string
+          contact_table?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_e164?: string | null
+          from_masked?: string | null
+          id?: string
+          last_inbound_at?: string | null
+          last_message_at?: string | null
+          party_id?: string | null
+          party_type?: string
+          status?: string
+          unread_count?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "conversations_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       distance_cache: {
         Row: {
           destination_id: string
@@ -1469,6 +1564,7 @@ export type Database = {
           channel: string
           claimed_at: string | null
           client_account_id: string
+          conversation_id: string | null
           created_at: string
           created_by: string | null
           delivery_status: string | null
@@ -1505,6 +1601,7 @@ export type Database = {
           channel: string
           claimed_at?: string | null
           client_account_id: string
+          conversation_id?: string | null
           created_at?: string
           created_by?: string | null
           delivery_status?: string | null
@@ -1540,6 +1637,7 @@ export type Database = {
           channel?: string
           claimed_at?: string | null
           client_account_id?: string
+          conversation_id?: string | null
           created_at?: string
           created_by?: string | null
           delivery_status?: string | null
@@ -1582,6 +1680,13 @@ export type Database = {
             columns: ["client_account_id"]
             isOneToOne: false
             referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interactions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
             referencedColumns: ["id"]
           },
           {
@@ -5059,6 +5164,15 @@ export type Database = {
         }
         Returns: Json
       }
+      ops_message_media_access: {
+        Args: { p_id: string }
+        Returns: {
+          bucket: string
+          file_name: string
+          mime_type: string
+          storage_path: string
+        }[]
+      }
       ops_messages: {
         Args: {
           p_account: string
@@ -5471,6 +5585,19 @@ export type Database = {
         }[]
       }
       svc_cron_secret_ok: { Args: { p_secret: string }; Returns: boolean }
+      svc_ingest_whatsapp: {
+        Args: {
+          p_at?: string
+          p_context_id?: string
+          p_from: string
+          p_media?: Json
+          p_msg_id: string
+          p_phone_number_id: string
+          p_provider: string
+          p_text?: string
+        }
+        Returns: Json
+      }
       svc_record_send_result: {
         Args: {
           p_error?: string
@@ -5481,6 +5608,17 @@ export type Database = {
         }
         Returns: string
       }
+      svc_update_delivery_status: {
+        Args: {
+          p_at?: string
+          p_error?: string
+          p_provider: string
+          p_ref: string
+          p_status: string
+        }
+        Returns: string
+      }
+      svc_webhook_secret: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never
