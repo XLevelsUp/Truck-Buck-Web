@@ -14,6 +14,7 @@ import { type Browser, expect, type Locator, type Page, test } from "@playwright
  *    offer is sent (Send now, or cron if it got there first).
  * 3. The held message shows why; the agent cancels it with a reason.
  * 4. QA reads the messages but has no buttons.
+ * Afterwards a team lead cancels the booking, which frees the truck.
  */
 
 const PASSWORD = process.env.E2E_STAFF_PASSWORD ?? "";
@@ -37,6 +38,34 @@ async function newPage(browser: Browser, role: string) {
   await signInAs(page, role);
   return page;
 }
+
+/**
+ * Frees the sandbox truck however the run ended: a team lead cancels the test
+ * booking if it can still be cancelled (a delivered trip cannot, and has
+ * already freed its truck). Without this, each run holds one of the few trucks
+ * that serve Erode and later runs find no transporter.
+ */
+test.afterAll(async ({ browser }) => {
+  if (!bookingId) return;
+  const lead = await newPage(browser, "team-lead");
+  try {
+    await lead.goto(`/bookings/${bookingId}`);
+    const cancel = lead.getByRole("button", { name: "Cancel booking" });
+    await expect(lead.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+    const canCancel = await cancel
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!canCancel) return;
+    await cancel.click();
+    const dialog = lead.getByRole("dialog");
+    await dialog.getByLabel("Reason").fill(`E2E ${RUN}: test booking, release the truck`);
+    await dialog.getByRole("button", { name: "Cancel booking" }).click();
+    await expect(lead.getByText("Booking cancelled", { exact: true })).toBeVisible();
+  } finally {
+    await lead.close();
+  }
+});
 
 async function pickPlace(page: Page, label: string, text: string) {
   await page.getByRole("combobox", { name: label }).focus();
