@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
-    "@lhci/cli": "^0.16.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@truckbuck/config-eslint": "workspace:*",
