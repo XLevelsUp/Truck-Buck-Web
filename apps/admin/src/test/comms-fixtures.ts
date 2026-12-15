@@ -1,4 +1,12 @@
-import type { CommsApi, MessageRow, MessageStatus } from "@/data/comms-api";
+import type {
+  CommsApi,
+  Conversation,
+  ConversationMessage,
+  InboxTemplate,
+  MessageRow,
+  MessageStatus,
+  Reply,
+} from "@/data/comms-api";
 import { OpsError } from "@/lib/errors";
 
 const MIN = 60_000;
@@ -22,6 +30,51 @@ function message(id: string, overrides: Partial<MessageRow>): MessageRow {
     bookingRef: "TB-BK-000101",
     staffName: "Asha Rao",
     hasMedia: false,
+    ...overrides,
+  };
+}
+
+function conversation(id: string, overrides: Partial<Conversation>): Conversation {
+  return {
+    id,
+    partyType: "shipper",
+    partyId: "shipper-1",
+    partyName: "Cauvery Mills",
+    contactName: "Priya",
+    fromMasked: "+91 •••••• 3210",
+    language: "en",
+    status: "open",
+    assignedTo: null,
+    assigneeName: null,
+    lastInboundAt: ago(20),
+    lastMessageAt: ago(20),
+    windowOpen: true,
+    unreadCount: 1,
+    waitingSince: ago(20),
+    replyDueAt: ago(5),
+    bookingId: null,
+    bookingRef: null,
+    lastText: "Where is my truck?",
+    lastDirection: "inbound",
+    closedReason: null,
+    ...overrides,
+  };
+}
+
+function threadMessage(id: string, overrides: Partial<ConversationMessage>): ConversationMessage {
+  return {
+    id,
+    occurredAt: ago(20),
+    channel: "whatsapp",
+    direction: "inbound",
+    templateKey: null,
+    body: "Where is my truck?",
+    status: null,
+    lastError: null,
+    staffName: null,
+    bookingRef: null,
+    hasMedia: false,
+    canOpenMedia: false,
     ...overrides,
   };
 }
@@ -61,6 +114,61 @@ export function createFakeCommsApi() {
         bookingRef: null,
       }),
     ] as MessageRow[],
+    conversations: [
+      conversation("conv-1", {}),
+      conversation("conv-2", {
+        partyType: "unknown",
+        partyId: null,
+        partyName: null,
+        contactName: null,
+        fromMasked: "+91 •••••• 5566",
+        lastInboundAt: ago(26 * 60),
+        lastMessageAt: ago(26 * 60),
+        windowOpen: false,
+        unreadCount: 0,
+        waitingSince: ago(26 * 60),
+        replyDueAt: ago(26 * 60 - 15),
+        lastText: "Need a truck",
+      }),
+      conversation("conv-3", {
+        partyType: "transporter",
+        partyName: "Salem Roadlines",
+        assignedTo: "staff-other",
+        assigneeName: "Ravi Kumar",
+        status: "pending",
+        unreadCount: 0,
+        waitingSince: null,
+        replyDueAt: null,
+        lastText: "Reaching by 6 pm",
+        lastDirection: "outbound",
+      }),
+    ] as Conversation[],
+    thread: {
+      "conv-1": [threadMessage("t-1", {})],
+      "conv-2": [threadMessage("t-2", { body: "Need a truck", occurredAt: ago(26 * 60) })],
+      "conv-3": [
+        threadMessage("t-3", { direction: "outbound", body: "Reaching by 6 pm", status: "read" }),
+      ],
+    } as Record<string, ConversationMessage[]>,
+    templates: [
+      {
+        key: "trip_loaded",
+        language: "en",
+        body: "{{ref}}: loaded on {{vehicle}}.",
+        variables: ["ref", "vehicle"],
+        status: "approved",
+      },
+      {
+        key: "load_offer",
+        language: "en",
+        body: "Load {{ref}}",
+        variables: ["ref"],
+        status: "rejected",
+      },
+    ] as InboxTemplate[],
+    replies: [] as { id: string; reply: Reply }[],
+    assigned: [] as { id: string; staffId: string | null; reason: string | undefined }[],
+    closed: [] as { id: string; reason: string }[],
     retries: [] as { id: string; reason: string }[],
     cancels: [] as { id: string; reason: string }[],
     sentNow: [] as string[],
@@ -73,7 +181,76 @@ export function createFakeCommsApi() {
     return m;
   };
 
+  const conv = (id: string) => {
+    const c = state.conversations.find((x) => x.id === id);
+    if (!c) throw new OpsError("forbidden", "Conversation not found");
+    return c;
+  };
+
   const api: CommsApi = {
+    listConversations: (_account, { scope, partyType, language }) =>
+      Promise.resolve(
+        state.conversations.filter(
+          (c) =>
+            (scope === "closed" ? c.status === "closed" : c.status !== "closed") &&
+            (scope !== "unassigned" || c.assignedTo === null) &&
+            (scope !== "mine" || (c.assignedTo !== null && c.assignedTo !== "staff-other")) &&
+            (!partyType || c.partyType === partyType) &&
+            (!language || c.language === language),
+        ),
+      ),
+    getConversation: (_account, id) =>
+      Promise.resolve(state.conversations.find((c) => c.id === id) ?? null),
+    conversationMessages: (id) => Promise.resolve([...(state.thread[id] ?? [])]),
+    conversationContext: () =>
+      Promise.resolve({
+        bookings: [
+          {
+            id: "booking-1",
+            ref: "TB-BK-000101",
+            status: "in_transit",
+            fromCity: "Erode",
+            toCity: "Chennai",
+            pickup: ago(300),
+          },
+        ],
+        calls: [],
+      }),
+    markConversationRead: (id) => {
+      conv(id).unreadCount = 0;
+      return Promise.resolve();
+    },
+    assignConversation: (id, staffId, reason) => {
+      state.assigned.push({ id, staffId, reason });
+      Object.assign(conv(id), { assignedTo: staffId, assigneeName: staffId ? "Asha Rao" : null });
+      return Promise.resolve();
+    },
+    closeConversation: (id, reason) => {
+      state.closed.push({ id, reason });
+      conv(id).status = "closed";
+      return Promise.resolve();
+    },
+    linkConversation: (id, bookingId) => {
+      Object.assign(conv(id), { bookingId, bookingRef: bookingId ? "TB-BK-000101" : null });
+      return Promise.resolve();
+    },
+    listInboxTemplates: () => Promise.resolve(state.templates),
+    templateValues: (id) =>
+      Promise.resolve<Record<string, string>>(conv(id).bookingId ? { ref: "TB-BK-000101" } : {}),
+    sendReply: (_account, id, reply) => {
+      state.replies.push({ id, reply });
+      const messageId = `reply-${state.replies.length}`;
+      const body = "text" in reply ? (reply.text ?? "(attachment)") : reply.templateKey;
+      const base = message(messageId, { status: "queued", summary: body, bookingId: null });
+      state.messages.push(base);
+      state.thread[id] = [
+        threadMessage(messageId, { direction: "outbound", body, status: "queued" }),
+        ...(state.thread[id] ?? []),
+      ];
+      Object.assign(conv(id), { status: "pending", waitingSince: null, replyDueAt: null });
+      return Promise.resolve({ id: messageId, status: "queued" as const, error: null });
+    },
+    subscribeConversations: () => () => undefined,
     listMessages: (_account, scope) =>
       Promise.resolve(
         state.messages.filter((m) =>

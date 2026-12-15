@@ -269,7 +269,7 @@ function mapDetail(raw: DetailJson): TripDetail {
 }
 
 /** Keeps the name readable but safe as a storage key. */
-function safeName(name: string): string {
+export function safeName(name: string): string {
   const cleaned = name.replace(/[^\w.-]+/g, "-").replace(/-+/g, "-");
   return cleaned.slice(-80) || "file";
 }

@@ -15,9 +15,8 @@ import { usePermission } from "@/hooks/use-permission";
 import { formatShortIST, humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
-import { messageStatusLabel } from "./comms-utils";
-
-const LANGUAGE: Record<string, string> = { en: "English", hi: "Hindi", ta: "Tamil" };
+import { LANGUAGE, messageStatusLabel } from "./comms-utils";
+import { useOpenMedia } from "./use-open-media";
 
 const scopeKey = (scope: MessageScope) =>
   "bookingId" in scope ? `booking:${scope.bookingId}` : `${scope.partyType}:${scope.partyId}`;
@@ -69,18 +68,7 @@ export function MessagesPanel({
     onError: (e) => toast({ title: errorMessage(e), variant: "danger" }),
   });
 
-  // Opened as a blob in a new tab, so the page never frames storage; each open is audited.
-  const openMedia = useMutation({
-    mutationFn: async (id: string) => {
-      const { url } = await api.messageMediaUrl(id);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("The attachment could not be downloaded");
-      const href = URL.createObjectURL(await response.blob());
-      window.open(href, "_blank", "noopener");
-      setTimeout(() => URL.revokeObjectURL(href), 60_000);
-    },
-    onError: (e) => toast({ title: errorMessage(e), variant: "danger" }),
-  });
+  const openMedia = useOpenMedia();
 
   if (!canView) return null;
   const rows = query.data ?? [];

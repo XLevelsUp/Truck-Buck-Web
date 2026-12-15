@@ -17,6 +17,12 @@ export interface SendResult {
   error?: string;
 }
 
+/** A short-lived link to a file the provider fetches. */
+export interface Media {
+  url: string;
+  fileName: string;
+}
+
 export interface TemplateMessage {
   to: string; // E.164
   /** The provider's approved template name (message_templates.provider_template). */
@@ -27,15 +33,15 @@ export interface TemplateMessage {
   params: string[];
   /** Rendered text, for providers without templates (mock, SMS) and logs. */
   body: string;
-  /** A short-lived link to a PDF or image to attach. */
-  media?: { url: string; fileName: string } | null;
+  /** A PDF or image to attach. */
+  media?: Media | null;
 }
 
 export interface WhatsappProvider {
   name: string;
   sendTemplate(message: TemplateMessage): Promise<SendResult>;
-  /** Free text inside the 24-hour window after the customer's last message. */
-  sendText(to: string, text: string): Promise<SendResult>;
+  /** Free text and / or one file, inside the 24-hour window after the customer's last message. */
+  sendText(to: string, text: string | null, media?: Media | null): Promise<SendResult>;
 }
 
 export interface SmsProvider {
@@ -119,12 +125,25 @@ export function metaWhatsapp(token: string, phoneNumberId: string): WhatsappProv
         template: { name: m.template, language: { code: m.language }, components },
       });
     },
-    sendText: (to, text) =>
-      post({
-        to: to.replace(/^\+/, ""),
+    sendText: (to, text, media) => {
+      const recipient = to.replace(/^\+/, "");
+      if (media) {
+        // Captions are limited to 1024 characters.
+        const caption = text ? { caption: text.slice(0, 1024) } : {};
+        return /\.(jpe?g|png)$/i.test(media.fileName)
+          ? post({ to: recipient, type: "image", image: { link: media.url, ...caption } })
+          : post({
+              to: recipient,
+              type: "document",
+              document: { link: media.url, filename: media.fileName, ...caption },
+            });
+      }
+      return post({
+        to: recipient,
         type: "text",
-        text: { preview_url: false, body: text.slice(0, 4096) },
-      }),
+        text: { preview_url: false, body: (text ?? "").slice(0, 4096) },
+      });
+    },
   };
 }
 

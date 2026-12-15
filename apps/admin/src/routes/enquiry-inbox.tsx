@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 
@@ -17,6 +17,7 @@ import { queryKeys } from "@/data/query-keys";
 import { errorMessage, normalisePhone } from "@/directory/directory-utils";
 import { TextField } from "@/directory/form-bits";
 import { FormDialog } from "@/directory/form-dialog";
+import { useNow } from "@/hooks/use-now";
 import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatAgo, formatDue, humanize } from "@/lib/format";
@@ -35,16 +36,6 @@ export function EnquiryInboxRoute() {
       <EnquiryInbox />
     </RequirePermission>
   );
-}
-
-/** Ticks once a minute so SLA countdowns stay current without a refetch. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }
 
 /**

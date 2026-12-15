@@ -27,13 +27,114 @@ export interface MessageRow {
 /** Either a booking's messages or a party's. */
 export type MessageScope = { bookingId: string } | { partyType: PartyType; partyId: string };
 
+export type ConversationScope = "mine" | "unassigned" | "open" | "closed";
+export type Language = "en" | "hi" | "ta";
+
+/** One WhatsApp thread in the shared inbox. */
+export interface Conversation {
+  id: string;
+  partyType: PartyType | "unknown";
+  partyId: string | null;
+  partyName: string | null;
+  contactName: string | null;
+  fromMasked: string;
+  language: Language;
+  /** open: waiting for us. pending: we replied. */
+  status: "open" | "pending" | "closed";
+  assignedTo: string | null;
+  assigneeName: string | null;
+  lastInboundAt: string | null;
+  lastMessageAt: string | null;
+  /** Free text is allowed only within 24 hours of their last message. */
+  windowOpen: boolean;
+  unreadCount: number;
+  waitingSince: string | null;
+  replyDueAt: string | null;
+  bookingId: string | null;
+  bookingRef: string | null;
+  lastText: string | null;
+  lastDirection: "inbound" | "outbound" | null;
+  closedReason: string | null;
+}
+
+export interface ConversationMessage {
+  id: string;
+  occurredAt: string;
+  channel: MessageChannel;
+  direction: "inbound" | "outbound";
+  templateKey: string | null;
+  body: string | null;
+  status: MessageStatus | null;
+  lastError: string | null;
+  staffName: string | null;
+  bookingRef: string | null;
+  hasMedia: boolean;
+  canOpenMedia: boolean;
+}
+
+export interface ConversationContext {
+  bookings: {
+    id: string;
+    ref: string;
+    status: string;
+    fromCity: string | null;
+    toCity: string | null;
+    pickup: string | null;
+  }[];
+  calls: {
+    id: string;
+    at: string;
+    direction: string;
+    disposition: string | null;
+    summary: string | null;
+    staff: string | null;
+  }[];
+}
+
+export interface InboxTemplate {
+  key: string;
+  language: Language;
+  body: string;
+  variables: string[];
+  status: "draft" | "submitted" | "approved" | "rejected" | "disabled";
+}
+
+export type Reply =
+  | { text: string | null; file: File | null }
+  | { templateKey: string; language: Language; values: Record<string, string> };
+
 export interface CommsApi {
+  listConversations(
+    accountId: string,
+    filter: { scope: ConversationScope; partyType?: string | null; language?: string | null },
+  ): Promise<Conversation[]>;
+  getConversation(accountId: string, id: string): Promise<Conversation | null>;
+  /** Newest first. Includes automatic messages to the same contact. */
+  conversationMessages(id: string): Promise<ConversationMessage[]>;
+  conversationContext(id: string): Promise<ConversationContext>;
+  markConversationRead(id: string): Promise<void>;
+  /** staffId null releases it to everyone. A reason is needed to give it to someone else. */
+  assignConversation(id: string, staffId: string | null, reason?: string): Promise<void>;
+  closeConversation(id: string, reason: string): Promise<void>;
+  linkConversation(id: string, bookingId: string | null): Promise<void>;
+  /** WhatsApp templates the account has, all languages. */
+  listInboxTemplates(accountId: string): Promise<InboxTemplate[]>;
+  /** Values for a template, filled from the linked booking where known. */
+  templateValues(conversationId: string, key: string): Promise<Record<string, string>>;
+  /** Queues the reply and returns its id, or why it is held. */
+  sendReply(
+    accountId: string,
+    conversationId: string,
+    reply: Reply,
+  ): Promise<{ id: string; status: MessageStatus; error: string | null }>;
+  /** Calls back when any conversation in the account changes. Returns an unsubscribe. */
+  subscribeConversations(accountId: string, onChange: () => void): () => void;
   listMessages(accountId: string, scope: MessageScope): Promise<MessageRow[]>;
   /** Re-checks the contact, consent and values, then queues it again. Returns the new status. */
   retryMessage(id: string, reason: string): Promise<MessageStatus>;
   cancelMessage(id: string, reason: string): Promise<void>;
   /** Asks the sender to send one queued message now instead of at the next minute. */
   sendMessageNow(id: string): Promise<MessageStatus | null>;
-  /** A 10-minute link to an attachment a customer sent (each open is audited). */
+  /** A 10-minute link to an attachment they or an agent sent (each open is audited). */
   messageMediaUrl(id: string): Promise<{ url: string; mimeType: string | null }>;
 }

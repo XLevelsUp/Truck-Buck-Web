@@ -1576,6 +1576,7 @@ export type Database = {
           language: string | null
           last_error: string | null
           media_path: string | null
+          message_body: string | null
           next_attempt_at: string | null
           occurred_at: string
           party_id: string | null
@@ -1613,6 +1614,7 @@ export type Database = {
           language?: string | null
           last_error?: string | null
           media_path?: string | null
+          message_body?: string | null
           next_attempt_at?: string | null
           occurred_at?: string
           party_id?: string | null
@@ -1649,6 +1651,7 @@ export type Database = {
           language?: string | null
           last_error?: string | null
           media_path?: string | null
+          message_body?: string | null
           next_attempt_at?: string | null
           occurred_at?: string
           party_id?: string | null
@@ -4920,6 +4923,10 @@ export type Database = {
     }
     Functions: {
       ops_accept_counter: { Args: { p_offer: string }; Returns: undefined }
+      ops_assign_conversation: {
+        Args: { p_id: string; p_reason?: string; p_staff: string }
+        Returns: undefined
+      }
       ops_assign_truck: {
         Args: {
           p_booking: string
@@ -5012,6 +5019,29 @@ export type Database = {
       ops_claim_trip: {
         Args: { p_booking: string; p_claim?: boolean }
         Returns: undefined
+      }
+      ops_close_conversation: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      ops_conversation_context: { Args: { p_id: string }; Returns: Json }
+      ops_conversation_messages: {
+        Args: { p_id: string; p_limit?: number }
+        Returns: {
+          body: string
+          booking_ref: string
+          can_open_media: boolean
+          channel: string
+          delivery_status: string
+          direction: string
+          has_media: boolean
+          id: string
+          language: string
+          last_error: string
+          occurred_at: string
+          staff_name: string
+          template_key: string
+        }[]
       }
       ops_create_booking: { Args: { p: Json }; Returns: string[] }
       ops_create_tracking_link: {
@@ -5127,6 +5157,43 @@ export type Database = {
         Args: { p_account: string; p_permission: string }
         Returns: boolean
       }
+      ops_inbox: {
+        Args: {
+          p_account: string
+          p_id?: string
+          p_language?: string
+          p_limit?: number
+          p_party_type?: string
+          p_scope?: string
+        }
+        Returns: {
+          assigned_to: string
+          assignee_name: string
+          booking_id: string
+          booking_ref: string
+          closed_reason: string
+          contact_name: string
+          from_masked: string
+          id: string
+          language: string
+          last_direction: string
+          last_inbound_at: string
+          last_message_at: string
+          last_text: string
+          party_id: string
+          party_name: string
+          party_type: string
+          reply_due_at: string
+          status: string
+          unread_count: number
+          waiting_since: string
+          window_open: boolean
+        }[]
+      }
+      ops_link_conversation: {
+        Args: { p_booking: string; p_id: string }
+        Returns: undefined
+      }
       ops_log_export: {
         Args: {
           p_account: string
@@ -5137,6 +5204,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      ops_mark_conversation_read: { Args: { p_id: string }; Returns: undefined }
       ops_me: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5405,6 +5473,17 @@ export type Database = {
         }
         Returns: string
       }
+      ops_send_message: {
+        Args: {
+          p_conversation: string
+          p_language?: string
+          p_media_path?: string
+          p_template_key?: string
+          p_text?: string
+          p_vars?: Json
+        }
+        Returns: Json
+      }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
       ops_set_transporter_status: {
         Args: { p_id: string; p_reason?: string; p_status: string }
@@ -5412,6 +5491,10 @@ export type Database = {
       }
       ops_shipper_context: { Args: { p_shipper: string }; Returns: Json }
       ops_submit_pod: { Args: { p: Json; p_booking: string }; Returns: string }
+      ops_template_values: {
+        Args: { p_conversation: string; p_key: string }
+        Returns: Json
+      }
       ops_transition_booking: {
         Args: {
           p_booking_id: string
@@ -5574,6 +5657,7 @@ export type Database = {
           body: string
           channel: string
           client_account_id: string
+          free_text: boolean
           id: string
           language: string
           media_path: string

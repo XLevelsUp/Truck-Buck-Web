@@ -80,5 +80,16 @@ export const queryKeys = {
   /** Messages for a booking or a party (phase 7). */
   messages: (accountId: string, scope: string) => [accountId, "messages", scope] as const,
   messagesAll: (accountId: string) => [accountId, "messages"] as const,
+  /** Shared inbox (phase 7). */
+  inboxAll: (accountId: string) => [accountId, "inbox"] as const,
+  inbox: (accountId: string, filters: object) => [accountId, "inbox", "list", filters] as const,
+  conversation: (accountId: string, id: string) => [accountId, "inbox", "one", id] as const,
+  conversationMessages: (accountId: string, id: string) =>
+    [accountId, "inbox", "messages", id] as const,
+  conversationContext: (accountId: string, id: string) =>
+    [accountId, "inbox", "context", id] as const,
+  inboxTemplates: (accountId: string) => [accountId, "templates", "inbox"] as const,
+  templateValues: (accountId: string, id: string, key: string, bookingId: string | null) =>
+    [accountId, "template-values", id, key, bookingId] as const,
   exceptionPlaybooks: () => ["exception-playbooks"] as const,
 };

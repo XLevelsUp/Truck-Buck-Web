@@ -36,6 +36,7 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
       "offer_timeout_minutes",
       "escalate_unassigned_hours",
       "check_call_interval_hours",
+      "inbox_reply_minutes",
       "advance_pct",
     ],
   },

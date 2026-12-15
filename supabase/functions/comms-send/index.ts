@@ -54,7 +54,12 @@ interface Claimed {
   to_e164: string | null;
   media_path: string | null;
   attempts: number;
+  /** Written by an agent in the inbox (no template); `body` is the text itself. */
+  free_text: boolean;
 }
+
+/** What ops_send_message stores when only a file was sent. */
+const ATTACHMENT_ONLY = "(attachment)";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -126,17 +131,24 @@ Deno.serve(async (req) => {
         if (signed)
           media = { url: signed.signedUrl, fileName: path.split("/").pop() ?? "document.pdf" };
       }
-      const message = {
-        to: row.to_e164,
-        template: row.provider_template,
-        templateApproved: row.template_status === "approved",
-        language: row.language ?? "en",
-        params: row.params ?? [],
-        body: row.body,
-        media,
-      };
-      result =
-        row.channel === "sms" ? await sms.send(message) : await whatsapp.sendTemplate(message);
+      if (row.media_path && !media) {
+        result = { status: "held", error: "The attachment could not be found" };
+      } else if (row.free_text) {
+        const text = row.body === ATTACHMENT_ONLY ? null : row.body;
+        result = await whatsapp.sendText(row.to_e164, text, media);
+      } else {
+        const message = {
+          to: row.to_e164,
+          template: row.provider_template,
+          templateApproved: row.template_status === "approved",
+          language: row.language ?? "en",
+          params: row.params ?? [],
+          body: row.body,
+          media,
+        };
+        result =
+          row.channel === "sms" ? await sms.send(message) : await whatsapp.sendTemplate(message);
+      }
     }
 
     const { data: finalStatus, error: recordError } = await admin.rpc("svc_record_send_result", {

@@ -13,7 +13,15 @@ export interface Shortcut {
   keys: string;
   label: string;
   group:
-    "Global" | "Go to" | "Lists" | "Lead" | "Enquiries" | "Booking desk" | "Dispatch" | "Trips";
+    | "Global"
+    | "Go to"
+    | "Lists"
+    | "Lead"
+    | "Enquiries"
+    | "Booking desk"
+    | "Dispatch"
+    | "Trips"
+    | "Inbox";
 }
 
 export const SHORTCUTS = [
@@ -48,6 +56,14 @@ export const SHORTCUTS = [
   { keys: "c", label: "Log a check-call", group: "Trips" },
   { keys: "e", label: "Raise an exception", group: "Trips" },
   { keys: "p", label: "Add the POD (once unloaded)", group: "Trips" },
+  { keys: "j", label: "Next conversation", group: "Inbox" },
+  { keys: "k", label: "Previous conversation", group: "Inbox" },
+  { keys: "Enter", label: "Open the conversation", group: "Inbox" },
+  { keys: "r", label: "Reply", group: "Inbox" },
+  { keys: "t", label: "Use a template", group: "Inbox" },
+  { keys: "a", label: "Take or hand over", group: "Inbox" },
+  { keys: "e", label: "Close the conversation", group: "Inbox" },
+  { keys: "mod+Enter", label: "Send the reply", group: "Inbox" },
 ] satisfies readonly Shortcut[];
 
 export function isTypingTarget(target: EventTarget | null): boolean {

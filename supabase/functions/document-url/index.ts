@@ -31,7 +31,7 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const BUCKETS = new Set(["kyc-documents", "pod-files", "inbound-media"]);
+const BUCKETS = new Set(["kyc-documents", "pod-files", "inbound-media", "outbound-media"]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
