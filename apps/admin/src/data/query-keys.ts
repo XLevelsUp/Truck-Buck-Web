@@ -88,6 +88,8 @@ export const queryKeys = {
     [accountId, "inbox", "messages", id] as const,
   conversationContext: (accountId: string, id: string) =>
     [accountId, "inbox", "context", id] as const,
+  templatesAll: (accountId: string) => [accountId, "templates"] as const,
+  templates: (accountId: string) => [accountId, "templates", "all"] as const,
   inboxTemplates: (accountId: string) => [accountId, "templates", "inbox"] as const,
   templateValues: (accountId: string, id: string, key: string, bookingId: string | null) =>
     [accountId, "template-values", id, key, bookingId] as const,

@@ -1,6 +1,6 @@
 import type { Database } from "@truckbuck/types/database";
 
-import { toOpsError, unwrap, unwrapRows } from "@/lib/errors";
+import { toOpsError, unwrap, unwrapRequired, unwrapRows } from "@/lib/errors";
 import type { OpsSupabase } from "@/lib/supabase";
 
 import type {
@@ -11,6 +11,7 @@ import type {
   InboxTemplate,
   MessageRow,
   MessageStatus,
+  Template,
 } from "./comms-api";
 import { safeName } from "./supabase-trips-api";
 
@@ -138,6 +139,74 @@ export function createSupabaseCommsApi(supabase: OpsSupabase): CommsApi {
           .order("key"),
       );
       return rows as InboxTemplate[];
+    },
+
+    async listTemplates(accountId) {
+      const rows = unwrapRows(
+        await supabase
+          .from("message_templates")
+          .select(
+            "id, key, channel, language, body, variables, status, provider_template, edited_by, reject_reason, proposed, updated_at",
+          )
+          .eq("client_account_id", accountId)
+          .in("channel", ["whatsapp", "sms"])
+          .order("key"),
+      );
+      return rows.map((r): Template => {
+        const p = r.proposed as {
+          body: string;
+          variables: string[];
+          provider_template: string | null;
+          status: "draft" | "submitted" | "rejected";
+          edited_by: string | null;
+          reject_reason?: string;
+        } | null;
+        return {
+          id: r.id,
+          key: r.key,
+          channel: r.channel as Template["channel"],
+          language: r.language as Template["language"],
+          body: r.body,
+          variables: r.variables,
+          status: r.status as Template["status"],
+          providerTemplate: r.provider_template,
+          editedBy: r.edited_by,
+          rejectReason: r.reject_reason,
+          updatedAt: r.updated_at,
+          proposed: p && {
+            body: p.body,
+            variables: p.variables,
+            providerTemplate: p.provider_template,
+            status: p.status,
+            editedBy: p.edited_by,
+            rejectReason: p.reject_reason ?? null,
+          },
+        };
+      });
+    },
+
+    async saveTemplate(accountId, input) {
+      return unwrapRequired(
+        await supabase.rpc("ops_save_template", {
+          p_account: accountId,
+          p_key: input.key,
+          p_channel: input.channel,
+          p_language: input.language,
+          p_body: input.body,
+          ...(input.providerTemplate ? { p_provider_template: input.providerTemplate } : {}),
+        }),
+      );
+    },
+
+    async setTemplateStatus(id, to, { reason, providerTemplate } = {}) {
+      unwrap(
+        await supabase.rpc("ops_set_template_status", {
+          p_id: id,
+          p_to: to,
+          ...(reason ? { p_reason: reason } : {}),
+          ...(providerTemplate ? { p_provider_template: providerTemplate } : {}),
+        }),
+      );
     },
 
     async templateValues(conversationId, key) {

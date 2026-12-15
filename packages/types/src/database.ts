@@ -2120,10 +2120,13 @@ export type Database = {
           client_account_id: string
           created_at: string
           created_by: string | null
+          edited_by: string | null
           id: string
           key: string
           language: string
+          proposed: Json | null
           provider_template: string | null
+          reject_reason: string | null
           status: string
           updated_at: string
           updated_by: string | null
@@ -2136,10 +2139,13 @@ export type Database = {
           client_account_id: string
           created_at?: string
           created_by?: string | null
+          edited_by?: string | null
           id?: string
           key: string
           language: string
+          proposed?: Json | null
           provider_template?: string | null
+          reject_reason?: string | null
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -2151,10 +2157,13 @@ export type Database = {
           client_account_id?: string
           created_at?: string
           created_by?: string | null
+          edited_by?: string | null
           id?: string
           key?: string
           language?: string
+          proposed?: Json | null
           provider_template?: string | null
+          reject_reason?: string | null
           status?: string
           updated_at?: string
           updated_by?: string | null
@@ -2166,6 +2175,13 @@ export type Database = {
             columns: ["client_account_id"]
             isOneToOne: false
             referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_templates_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
         ]
@@ -5473,6 +5489,17 @@ export type Database = {
         }
         Returns: string
       }
+      ops_save_template: {
+        Args: {
+          p_account: string
+          p_body: string
+          p_channel: string
+          p_key: string
+          p_language: string
+          p_provider_template?: string
+        }
+        Returns: string
+      }
       ops_send_message: {
         Args: {
           p_conversation: string
@@ -5485,6 +5512,15 @@ export type Database = {
         Returns: Json
       }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
+      ops_set_template_status: {
+        Args: {
+          p_id: string
+          p_provider_template?: string
+          p_reason?: string
+          p_to: string
+        }
+        Returns: undefined
+      }
       ops_set_transporter_status: {
         Args: { p_id: string; p_reason?: string; p_status: string }
         Returns: undefined

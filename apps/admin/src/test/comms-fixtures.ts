@@ -6,6 +6,7 @@ import type {
   MessageRow,
   MessageStatus,
   Reply,
+  Template,
 } from "@/data/comms-api";
 import { OpsError } from "@/lib/errors";
 
@@ -75,6 +76,24 @@ function threadMessage(id: string, overrides: Partial<ConversationMessage>): Con
     bookingRef: null,
     hasMedia: false,
     canOpenMedia: false,
+    ...overrides,
+  };
+}
+
+function template(id: string, overrides: Partial<Template>): Template {
+  return {
+    id,
+    key: "trip_loaded",
+    channel: "whatsapp",
+    language: "en",
+    body: "TruckBuck {{ref}}: loaded on {{vehicle}}.",
+    variables: ["ref", "vehicle"],
+    status: "draft",
+    providerTemplate: null,
+    editedBy: null,
+    rejectReason: null,
+    updatedAt: ago(600),
+    proposed: null,
     ...overrides,
   };
 }
@@ -166,6 +185,26 @@ export function createFakeCommsApi() {
         status: "rejected",
       },
     ] as InboxTemplate[],
+    allTemplates: [
+      template("tpl-draft", {}),
+      template("tpl-live", {
+        key: "load_taken",
+        body: "Load {{ref}} is taken. Thank you.",
+        variables: ["ref"],
+        status: "approved",
+        providerTemplate: "load_taken_v1",
+      }),
+      template("tpl-sent", {
+        key: "load_taken",
+        language: "hi",
+        body: "लोड {{ref}} दे दिया गया है।",
+        variables: ["ref"],
+        status: "submitted",
+        editedBy: "staff-ops_manager",
+      }),
+    ] as Template[],
+    templateSaves: [] as object[],
+    templateSteps: [] as { id: string; to: string; options: object | undefined }[],
     replies: [] as { id: string; reply: Reply }[],
     assigned: [] as { id: string; staffId: string | null; reason: string | undefined }[],
     closed: [] as { id: string; reason: string }[],
@@ -235,6 +274,30 @@ export function createFakeCommsApi() {
       return Promise.resolve();
     },
     listInboxTemplates: () => Promise.resolve(state.templates),
+    listTemplates: () => Promise.resolve(state.allTemplates.map((t) => ({ ...t }))),
+    saveTemplate: (_account, input) => {
+      state.templateSaves.push(input);
+      const found = state.allTemplates.find(
+        (t) => t.key === input.key && t.channel === input.channel && t.language === input.language,
+      );
+      const id = found?.id ?? `tpl-new-${state.templateSaves.length}`;
+      if (found?.status === "approved")
+        found.proposed = {
+          body: input.body,
+          variables: [],
+          providerTemplate: input.providerTemplate,
+          status: "draft",
+          editedBy: "me",
+          rejectReason: null,
+        };
+      else if (found) Object.assign(found, { body: input.body, status: "draft" });
+      else state.allTemplates.push(template(id, { ...input, variables: [] }));
+      return Promise.resolve(id);
+    },
+    setTemplateStatus: (id, to, options) => {
+      state.templateSteps.push({ id, to, options });
+      return Promise.resolve();
+    },
     templateValues: (id) =>
       Promise.resolve<Record<string, string>>(conv(id).bookingId ? { ref: "TB-BK-000101" } : {}),
     sendReply: (_account, id, reply) => {

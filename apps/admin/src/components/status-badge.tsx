@@ -53,6 +53,10 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   delivered: "success",
   read: "success",
   held: "warning",
+  // Templates (approved and rejected above)
+  draft: "neutral",
+  submitted: "warning",
+  disabled: "neutral",
 };
 
 /** Status label. The text carries the meaning; colour only reinforces it. */

@@ -99,6 +99,37 @@ export interface InboxTemplate {
   status: "draft" | "submitted" | "approved" | "rejected" | "disabled";
 }
 
+export type TemplateStatus = InboxTemplate["status"];
+
+/** One template in one language. `proposed` is a change waiting beside an approved text. */
+export interface Template extends InboxTemplate {
+  id: string;
+  channel: MessageChannel;
+  providerTemplate: string | null;
+  editedBy: string | null;
+  rejectReason: string | null;
+  updatedAt: string;
+  proposed: {
+    body: string;
+    variables: string[];
+    providerTemplate: string | null;
+    status: "draft" | "submitted" | "rejected";
+    editedBy: string | null;
+    rejectReason: string | null;
+  } | null;
+}
+
+export interface TemplateInput {
+  key: string;
+  channel: MessageChannel;
+  language: Language;
+  body: string;
+  providerTemplate: string | null;
+}
+
+export type TemplateStep =
+  "submitted" | "approved" | "rejected" | "discard" | "disabled" | "enabled";
+
 export type Reply =
   | { text: string | null; file: File | null }
   | { templateKey: string; language: Language; values: Record<string, string> };
@@ -119,6 +150,15 @@ export interface CommsApi {
   linkConversation(id: string, bookingId: string | null): Promise<void>;
   /** WhatsApp templates the account has, all languages. */
   listInboxTemplates(accountId: string): Promise<InboxTemplate[]>;
+  /** Every WhatsApp and SMS template, all languages and states. */
+  listTemplates(accountId: string): Promise<Template[]>;
+  /** Saves a draft (or a proposal beside an approved text). Returns the template id. */
+  saveTemplate(accountId: string, input: TemplateInput): Promise<string>;
+  setTemplateStatus(
+    id: string,
+    to: TemplateStep,
+    options?: { reason?: string; providerTemplate?: string },
+  ): Promise<void>;
   /** Values for a template, filled from the linked booking where known. */
   templateValues(conversationId: string, key: string): Promise<Record<string, string>>;
   /** Queues the reply and returns its id, or why it is held. */

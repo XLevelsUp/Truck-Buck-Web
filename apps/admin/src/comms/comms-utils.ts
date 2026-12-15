@@ -63,3 +63,56 @@ export function usableTemplates(all: readonly InboxTemplate[], sandbox: boolean)
       t.status === "approved" || (sandbox && (t.status === "draft" || t.status === "submitted")),
   );
 }
+
+/** Example values for template previews. */
+const SAMPLE_VALUES: Record<string, string> = {
+  address: "12 Mill Road, Erode",
+  contact: "Priya",
+  document: "RC book",
+  driver: "Murugan",
+  driver_phone: "+91 •••••• 3210",
+  eta: "16 Dec, 9:00 am",
+  fare: "24,500",
+  instructions: "Use gate 2",
+  location: "Salem",
+  map_link: "https://maps.google.com/…",
+  name: "Cauvery Mills",
+  pickup: "15 Dec, 6:00 pm",
+  pickup_time: "15 Dec, 6:00 pm",
+  rate: "21,000",
+  reason: "photo is blurred",
+  received_by: "Anand",
+  ref: "TB-BK-000101",
+  route: "Erode to Chennai",
+  truck: "14 ft LCV",
+  url: "https://track.example/abc",
+  valid_until: "17 Dec, 6:00 pm",
+  vehicle: "TN30AB7002",
+};
+
+/** {{names}} in a text, each once, in order of first appearance (as the database reads them). */
+export function templatePlaceholders(body: string): string[] {
+  return [...new Set([...body.matchAll(/\{\{([a-z][a-z0-9_]*)\}\}/g)].map((m) => m[1]!))];
+}
+
+export const sampleValues = (body: string): Record<string, string> =>
+  Object.fromEntries(templatePlaceholders(body).map((v) => [v, SAMPLE_VALUES[v] ?? ""]));
+
+export const TEMPLATE_LIMIT = { whatsapp: 1024, sms: 160 } as const;
+
+/** Things that get a template refused or cost more. Advice: the database checks the hard rules. */
+export function templateAdvice(body: string, channel: "whatsapp" | "sms"): string[] {
+  const text = body.trim();
+  const advice: string[] = [];
+  if (channel === "whatsapp") {
+    if (/^\{\{/.test(text) || /\}\}$/.test(text))
+      advice.push("Meta refuses texts that start or end with a value. Add a word or a full stop.");
+    if (/\}\}\s*\{\{/.test(text))
+      advice.push("Meta refuses two values side by side. Put words between them.");
+  } else if (/[^ -~\s]/.test(text) && text.length > 70) {
+    advice.push(
+      "Hindi and Tamil SMS fit 70 characters a part, so this one costs more than one SMS.",
+    );
+  }
+  return advice;
+}

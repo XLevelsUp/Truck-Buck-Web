@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
@@ -84,9 +85,11 @@ export function SettingsPage() {
         <section className="rounded-lg border bg-surface p-3">
           <h2 className="text-sm font-semibold">Message templates</h2>
           <p className="text-xs text-muted-foreground">
-            WhatsApp, SMS and email templates per event and language (en, hi, ta) arrive with the
-            communication hub in phase 7.
+            WhatsApp and SMS texts per event, in English, Hindi and Tamil.
           </p>
+          <Link to="/settings/templates" className="text-sm text-link underline">
+            Open templates
+          </Link>
         </section>
       </div>
     </>

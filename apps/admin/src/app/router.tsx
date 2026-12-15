@@ -173,6 +173,12 @@ export function createRoutes(): RouteObject[] {
                     Component: async () => (await import("@/routes/settings")).SettingsRoute,
                   },
                 },
+                {
+                  path: "settings/templates",
+                  lazy: {
+                    Component: async () => (await import("@/routes/templates")).TemplatesRoute,
+                  },
+                },
                 { path: "*", Component: NotFoundPage },
               ],
             },
