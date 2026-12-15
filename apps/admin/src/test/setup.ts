@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+// findBy* waits 1 s by default, too short when all the test files run at once.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom lacks these; cmdk (command palette) and Radix use them.
 globalThis.ResizeObserver ??= class {

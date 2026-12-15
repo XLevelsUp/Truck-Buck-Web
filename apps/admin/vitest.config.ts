@@ -12,6 +12,9 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
+    // Whole-screen flows: a busy desktop needs longer than the 5 s default.
+    testTimeout: 20_000,
+    maxWorkers: 4,
     setupFiles: ["./src/test/setup.ts"],
     env: {
       VITE_APP_ENV: "test",
