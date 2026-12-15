@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { conversationTitle, LANGUAGE, replyWindow } from "@/comms/comms-utils";
 import { ConversationItem, HandOverDialog, PartyCard, Thread } from "@/comms/conversation-parts";
 import { ReplyBox } from "@/comms/reply-box";
@@ -282,6 +283,11 @@ function InboxPage() {
                   </p>
                 </div>
                 <StatusBadge status={current.status} label={STATUS_LABEL[current.status]} />
+                <CallButton
+                  target="conversation"
+                  id={current.id}
+                  name={conversationTitle(current)}
+                />
                 {mayAct ? (
                   <>
                     <Button

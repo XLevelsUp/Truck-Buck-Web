@@ -113,7 +113,8 @@ export function DataTable<T>({
                 onFocus={() => setActive(index)}
                 onClick={() => onOpen?.(row.original)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") onOpen?.(row.original);
+                  if (event.key === "Enter" && event.target === event.currentTarget)
+                    onOpen?.(row.original);
                   else if (event.key === "ArrowDown") {
                     event.preventDefault();
                     move(1);

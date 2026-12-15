@@ -25,6 +25,7 @@ export const PERMISSION_ACTIONS = [
   "export",
   "see_phone",
   "manage",
+  "listen",
 ] as const;
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 
@@ -43,7 +44,7 @@ export const PERMISSION_MODULES = {
   verification: ["view", "create", "edit", "approve"],
   pricing: ["view", "create", "edit", "approve"],
   tickets: ["view", "create", "edit", "approve", "export"],
-  interactions: ["view", "create", "export"],
+  interactions: ["view", "create", "export", "listen"],
   tasks: ["view", "create", "edit"],
   finance: ["view", "create", "edit", "approve", "export"],
   templates: ["view", "create", "edit"],
@@ -127,6 +128,7 @@ export const SYSTEM_ROLE_MATRIX: Record<StaffRole, { include: string[]; exclude:
       "tickets.%",
       "interactions.view",
       "interactions.create",
+      "interactions.listen",
       "tasks.%",
       "templates.view",
       "reports.view",
@@ -262,7 +264,7 @@ export const SYSTEM_ROLE_MATRIX: Record<StaffRole, { include: string[]; exclude:
     ],
     exclude: [],
   },
-  qa_auditor: { include: ["%.view"], exclude: [] },
+  qa_auditor: { include: ["%.view", "interactions.listen"], exclude: [] },
 };
 
 /** SQL LIKE semantics: `%` is any run of characters, `_` is any one character. */

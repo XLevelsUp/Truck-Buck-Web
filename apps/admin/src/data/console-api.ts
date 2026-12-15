@@ -1,5 +1,6 @@
 import type { LeadStatus } from "@truckbuck/types/ops";
 
+import type { CallsApi } from "./calls-api";
 import type { CommsApi } from "./comms-api";
 import type { DeskApi } from "./desk-api";
 import type { DirectoryApi } from "./directory-api";
@@ -7,6 +8,7 @@ import type { DispatchApi } from "./dispatch-api";
 import type { FoundationApi } from "./foundation-api";
 import type { TripsApi } from "./trips-api";
 
+export type * from "./calls-api";
 export type * from "./comms-api";
 export type * from "./desk-api";
 export type * from "./directory-api";
@@ -148,7 +150,7 @@ export interface Role {
 }
 
 export interface ConsoleApi
-  extends FoundationApi, DirectoryApi, DeskApi, DispatchApi, TripsApi, CommsApi {
+  extends FoundationApi, DirectoryApi, DeskApi, DispatchApi, TripsApi, CommsApi, CallsApi {
   listLeads: (params: LeadListParams) => Promise<{ rows: LeadRow[]; total: number }>;
   getLead: (accountId: string, id: string) => Promise<LeadDetail | null>;
   leadStatusCounts: (accountId: string) => Promise<Record<LeadStatus, number>>;

@@ -43,6 +43,7 @@ export const navItems: readonly NavItem[] = [
     anyOf: ["trips.view"],
   },
   { to: "/inbox", label: "Inbox", short: "In", shortcut: "g i", anyOf: ["interactions.view"] },
+  { to: "/calls", label: "Calls", short: "Ca", shortcut: "g c", anyOf: ["interactions.view"] },
   { to: "/shippers", label: "Shippers", short: "Sh", shortcut: "g s", anyOf: ["shippers.view"] },
   {
     to: "/transporters",

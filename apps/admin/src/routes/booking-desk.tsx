@@ -154,7 +154,8 @@ function BookingDesk() {
         /* a broken draft starts blank */
       }
     }
-    return blankForm();
+    // The call bar opens the desk with the caller already picked.
+    return { ...blankForm(), shipperId: params.get("shipper") };
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [startedAt] = useState(() => Date.now());

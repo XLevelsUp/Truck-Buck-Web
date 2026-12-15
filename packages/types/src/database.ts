@@ -682,6 +682,113 @@ export type Database = {
           },
         ]
       }
+      call_sessions: {
+        Row: {
+          answered_at: string | null
+          callback_at: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          direction: string
+          disposed_at: string | null
+          disposition: string | null
+          end_reason: string | null
+          ended_at: string | null
+          followed_up_at: string | null
+          from_e164: string | null
+          id: string
+          interaction_id: string
+          language: string | null
+          other_masked: string | null
+          provider: string | null
+          provider_ref: string | null
+          staff_id: string | null
+          started_at: string
+          state: string
+          target_id: string | null
+          target_table: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          callback_at?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          disposed_at?: string | null
+          disposition?: string | null
+          end_reason?: string | null
+          ended_at?: string | null
+          followed_up_at?: string | null
+          from_e164?: string | null
+          id?: string
+          interaction_id: string
+          language?: string | null
+          other_masked?: string | null
+          provider?: string | null
+          provider_ref?: string | null
+          staff_id?: string | null
+          started_at?: string
+          state?: string
+          target_id?: string | null
+          target_table?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          answered_at?: string | null
+          callback_at?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          disposed_at?: string | null
+          disposition?: string | null
+          end_reason?: string | null
+          ended_at?: string | null
+          followed_up_at?: string | null
+          from_e164?: string | null
+          id?: string
+          interaction_id?: string
+          language?: string | null
+          other_masked?: string | null
+          provider?: string | null
+          provider_ref?: string | null
+          staff_id?: string | null
+          started_at?: string
+          state?: string
+          target_id?: string | null
+          target_table?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_sessions_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_sessions_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: true
+            referencedRelation: "interactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_sessions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       check_calls: {
         Row: {
           assigned_to: string | null
@@ -4939,6 +5046,13 @@ export type Database = {
     }
     Functions: {
       ops_accept_counter: { Args: { p_offer: string }; Returns: undefined }
+      ops_agent_phones: {
+        Args: { p_account: string }
+        Returns: {
+          phone_masked: string
+          staff_id: string
+        }[]
+      }
       ops_assign_conversation: {
         Args: { p_id: string; p_reason?: string; p_staff: string }
         Returns: undefined
@@ -5010,6 +5124,41 @@ export type Database = {
           title: string
         }[]
       }
+      ops_call_recording_access: {
+        Args: { p_call: string }
+        Returns: {
+          bucket: string
+          file_name: string
+          mime_type: string
+          storage_path: string
+        }[]
+      }
+      ops_calls: {
+        Args: { p_account: string; p_limit?: number; p_scope?: string }
+        Returns: {
+          booking_id: string
+          booking_ref: string
+          call_target: string
+          call_target_id: string
+          callback_at: string
+          contact_name: string
+          direction: string
+          disposition: string
+          duration_seconds: number
+          end_reason: string
+          has_recording: boolean
+          id: string
+          note: string
+          other_masked: string
+          party_id: string
+          party_name: string
+          party_type: string
+          staff_name: string
+          started_at: string
+          state: string
+        }[]
+      }
+      ops_can_end_call: { Args: { p_call: string }; Returns: boolean }
       ops_can_send_message: { Args: { p_id: string }; Returns: boolean }
       ops_cancel_booking: {
         Args: { p_charge_paise?: number; p_id: string; p_reason: string }
@@ -5284,6 +5433,7 @@ export type Database = {
           template_key: string
         }[]
       }
+      ops_my_call: { Args: { p_account: string }; Returns: Json }
       ops_offer_booking: {
         Args: {
           p_auto_cascade?: boolean
@@ -5511,6 +5661,20 @@ export type Database = {
         }
         Returns: Json
       }
+      ops_set_agent_phone: {
+        Args: { p_phone: string; p_staff: string }
+        Returns: undefined
+      }
+      ops_set_call_disposition: {
+        Args: {
+          p_booking?: string
+          p_call: string
+          p_callback_at?: string
+          p_disposition: string
+          p_note?: string
+        }
+        Returns: undefined
+      }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
       ops_set_template_status: {
         Args: {
@@ -5526,6 +5690,10 @@ export type Database = {
         Returns: undefined
       }
       ops_shipper_context: { Args: { p_shipper: string }; Returns: Json }
+      ops_start_call: {
+        Args: { p_booking?: string; p_id: string; p_target: string }
+        Returns: string
+      }
       ops_submit_pod: { Args: { p: Json; p_booking: string }; Returns: string }
       ops_template_values: {
         Args: { p_conversation: string; p_key: string }
@@ -5685,6 +5853,36 @@ export type Database = {
       site_weekly_summary: {
         Args: { p_from: string; p_secret: string; p_to: string }
         Returns: Json
+      }
+      svc_call_event: {
+        Args: {
+          p_at?: string
+          p_call?: string
+          p_event: string
+          p_provider?: string
+          p_reason?: string
+          p_recording_path?: string
+          p_ref?: string
+        }
+        Returns: string
+      }
+      svc_call_incoming: {
+        Args: {
+          p_agent?: string
+          p_from: string
+          p_language?: string
+          p_provider: string
+          p_ref: string
+          p_to?: string
+        }
+        Returns: Json
+      }
+      svc_call_to_place: {
+        Args: { p_call: string; p_provider: string }
+        Returns: {
+          agent_e164: string
+          customer_e164: string
+        }[]
       }
       svc_claim_outbox: {
         Args: { p_id?: string; p_limit?: number }

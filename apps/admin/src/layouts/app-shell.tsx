@@ -9,6 +9,7 @@ import { Logo } from "@truckbuck/ui/logo";
 import { useToast } from "@truckbuck/ui/toaster";
 
 import { useAuth } from "@/auth/auth-context";
+import { CallBar } from "@/calls/call-bar";
 import { CommandPalette } from "@/command/command-palette";
 import { ShortcutsDialog } from "@/command/shortcuts-dialog";
 import { Kbd } from "@/components/kbd";
@@ -166,6 +167,7 @@ export function AppShell() {
           onToggleTheme={() => setTheme(nextTheme)}
           canBook={canBook}
         />
+        <CallBar />
         <main
           id="main"
           tabIndex={-1}

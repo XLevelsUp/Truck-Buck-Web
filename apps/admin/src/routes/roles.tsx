@@ -24,7 +24,16 @@ import { humanize } from "@/lib/format";
 import { RequirePermission } from "@/routes/records";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
-const ACTIONS = ["view", "create", "edit", "approve", "export", "see_phone", "manage"] as const;
+const ACTIONS = [
+  "view",
+  "create",
+  "edit",
+  "approve",
+  "export",
+  "see_phone",
+  "manage",
+  "listen",
+] as const;
 const ACTION_LABELS: Record<(typeof ACTIONS)[number], string> = {
   view: "View",
   create: "Create",
@@ -32,6 +41,7 @@ const ACTION_LABELS: Record<(typeof ACTIONS)[number], string> = {
   approve: "Approve",
   export: "Export",
   see_phone: "Phone",
+  listen: "Listen",
   manage: "Manage",
 };
 

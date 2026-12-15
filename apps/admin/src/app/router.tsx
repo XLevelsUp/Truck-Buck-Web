@@ -143,6 +143,10 @@ export function createRoutes(): RouteObject[] {
                   lazy: { Component: async () => (await import("@/routes/inbox")).InboxRoute },
                 },
                 {
+                  path: "calls",
+                  lazy: { Component: async () => (await import("@/routes/calls")).CallsRoute },
+                },
+                {
                   path: "verification",
                   lazy: {
                     Component: async () =>

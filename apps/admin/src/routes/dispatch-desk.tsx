@@ -6,6 +6,7 @@ import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -470,6 +471,14 @@ function CandidatesPanel({
                           {c.homeKm !== null ? ` · ${c.homeKm} km` : ""} ·{" "}
                           {c.phoneMasked ?? "no contact"}
                         </span>
+                        {c.phoneMasked ? (
+                          <CallButton
+                            target="transporter"
+                            id={c.transporterId}
+                            name={c.name}
+                            bookingId={booking.id}
+                          />
+                        ) : null}
                       </td>
                       <td className="px-2 py-1.5">
                         <button
@@ -677,6 +686,14 @@ function OffersPanel({ booking }: { booking: DispatchBooking }) {
                       {o.phoneMasked ?? "no contact"} ·{" "}
                       {o.channel === "whatsapp" ? "WhatsApp" : "Call"} · batch {o.batch}
                     </span>
+                    {o.phoneMasked ? (
+                      <CallButton
+                        target="transporter"
+                        id={o.transporterId}
+                        name={o.transporterName}
+                        bookingId={booking.id}
+                      />
+                    ) : null}
                   </td>
                   <td className="px-2 py-1.5 text-right tabular-nums">
                     {formatRupees(o.acceptedRatePaise ?? o.offeredRatePaise)}

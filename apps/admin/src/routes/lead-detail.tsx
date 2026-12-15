@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@truckbuck/ui/
 import { useToast } from "@truckbuck/ui/toaster";
 import { formatIndianMobile } from "@truckbuck/utils";
 
+import { CallButton } from "@/calls/call-button";
 import { AuditTimeline } from "@/components/audit-timeline";
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
@@ -251,6 +252,7 @@ function LeadView({ lead, backTo }: { lead: LeadDetail; backTo: string }) {
                 ) : (
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-mono">{lead.phoneMasked}</span>
+                    <CallButton target="lead" id={lead.id} name={lead.name ?? "this lead"} />
                     {canReveal ? (
                       <Button
                         size="sm"

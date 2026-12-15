@@ -6,6 +6,7 @@ import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { Kbd } from "@/components/kbd";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { StatusBadge } from "@/components/status-badge";
@@ -132,7 +133,10 @@ export function TripPanel({ bookingId }: { bookingId: string }) {
             <span className="font-mono text-xs text-muted-foreground">
               {t.driverPhoneMasked ?? ""}
             </span>{" "}
-            · {b.transporterName ?? "—"}
+            · {b.transporterName ?? "—"}{" "}
+            {t.driverPhoneMasked ? (
+              <CallButton target="trip" id={b.id} name={t.driverName ?? "the driver"} />
+            ) : null}
           </p>
         </div>
         <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-sm">

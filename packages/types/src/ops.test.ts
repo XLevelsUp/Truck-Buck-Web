@@ -18,24 +18,24 @@ import {
 const perms = (role: StaffRole) => systemRolePermissions(role);
 
 describe("permission catalogue", () => {
-  it("has 80 module.action keys, all unique", () => {
-    expect(PERMISSION_KEYS).toHaveLength(80);
-    expect(new Set(PERMISSION_KEYS).size).toBe(80);
+  it("has 81 module.action keys, all unique", () => {
+    expect(PERMISSION_KEYS).toHaveLength(81);
+    expect(new Set(PERMISSION_KEYS).size).toBe(81);
   });
 
   it("expands system roles to the same counts the database installs", () => {
     // Pinned against `select key, count(*) from roles join role_permissions ...` after migration.
     const counts = Object.fromEntries(STAFF_ROLES.map((role) => [role, perms(role).length]));
     expect(counts).toEqual({
-      super_admin: 80,
-      ops_manager: 77,
-      team_lead: 46,
+      super_admin: 81,
+      ops_manager: 78,
+      team_lead: 47,
       shipper_agent: 29,
       dispatch_agent: 18,
       trip_agent: 18,
       verification_agent: 20,
       finance: 22,
-      qa_auditor: 22,
+      qa_auditor: 23,
     });
   });
 });

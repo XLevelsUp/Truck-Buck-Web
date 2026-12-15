@@ -352,6 +352,7 @@ function StaffDialog({
               <input id="staff-reason" className={INPUT} {...form.register("reason")} />
             </FormRow>
           ) : null}
+          {member ? <CallingNumber member={member} /> : null}
           {member ? <StaffAccess member={member} onDone={onClose} /> : null}
           <DialogFooter>
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
@@ -364,6 +365,71 @@ function StaffDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The phone this person's calls ring on. Saved on its own; only ever shown masked. */
+function CallingNumber({ member }: { member: StaffMember }) {
+  const api = useConsoleApi();
+  const { clientAccountId } = useActiveMembership();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [phone, setPhone] = useState("");
+  const phones = useQuery({
+    queryKey: queryKeys.agentPhones(clientAccountId),
+    queryFn: () => api.agentPhones(clientAccountId),
+  });
+  const current = phones.data?.[member.id];
+  const save = useMutation({
+    mutationFn: (value: string) => api.setAgentPhone(member.id, value),
+    onSuccess: async (_, value) => {
+      setPhone("");
+      toast({
+        title: value ? "Calling number saved" : "Calling number removed",
+        variant: "success",
+      });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.agentPhones(clientAccountId) });
+    },
+  });
+  return (
+    <FormRow
+      id="staff-phone"
+      label={`Calls ring on: ${current ?? "no number yet"}`}
+      error={save.error?.message}
+    >
+      <div className="flex gap-2">
+        <input
+          id="staff-phone"
+          type="tel"
+          autoComplete="off"
+          placeholder="New 10-digit number"
+          className={INPUT}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!phone.trim()}
+          loading={save.isPending}
+          onClick={() => save.mutate(phone.trim())}
+        >
+          Save number
+        </Button>
+        {current ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={save.isPending}
+            onClick={() => save.mutate("")}
+          >
+            Remove<span className="sr-only"> calling number</span>
+          </Button>
+        ) : null}
+      </div>
+    </FormRow>
   );
 }
 

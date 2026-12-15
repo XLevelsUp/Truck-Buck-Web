@@ -10,6 +10,7 @@ import {
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { MessagesPanel } from "@/comms/messages-panel";
 import { AuditTimeline } from "@/components/audit-timeline";
 import { Kbd } from "@/components/kbd";
@@ -127,9 +128,18 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
           </span>
         }
         actions={
-          <Link to={view.path} className="text-sm text-link underline">
-            Back to {view.title.toLowerCase()} <Kbd keys="Escape" className="ml-1" />
-          </Link>
+          <>
+            {screen === "shippers" || screen === "transporters" ? (
+              <CallButton
+                target={screen === "shippers" ? "shipper" : "transporter"}
+                id={row.id}
+                name={view.recordTitle(row)}
+              />
+            ) : null}
+            <Link to={view.path} className="text-sm text-link underline">
+              Back to {view.title.toLowerCase()} <Kbd keys="Escape" className="ml-1" />
+            </Link>
+          </>
         }
       />
 

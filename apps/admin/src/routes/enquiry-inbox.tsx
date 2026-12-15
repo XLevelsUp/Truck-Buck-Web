@@ -6,6 +6,7 @@ import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -246,6 +247,13 @@ function EnquiryInbox() {
                       <span className="block font-mono text-xs text-muted-foreground">
                         {row.phoneMasked ?? ""}
                       </span>
+                      {row.phoneMasked ? (
+                        <CallButton
+                          target="enquiry"
+                          id={row.id}
+                          name={row.contactName ?? row.ref}
+                        />
+                      ) : null}
                     </td>
                     <td className="px-2 py-1.5">
                       {row.pickupText ?? "?"} → {row.dropText ?? "?"}

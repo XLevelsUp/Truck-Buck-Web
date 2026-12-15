@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@truckbuck/ui/button";
 import { useToast } from "@truckbuck/ui/toaster";
 
+import { CallButton } from "@/calls/call-button";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { SelectField } from "@/components/select-field";
 import { StatusBadge } from "@/components/status-badge";
@@ -565,6 +566,7 @@ export function DriversPanel({ row }: { row: RecordRow }) {
                   </span>
                   <StatusBadge status={str(driver.status)} />
                   <span className="ml-auto">
+                    <CallButton target="driver" id={id} name={name} />
                     {canCheck ? (
                       <Button
                         size="sm"

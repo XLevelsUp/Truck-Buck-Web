@@ -88,6 +88,11 @@ export const queryKeys = {
     [accountId, "inbox", "messages", id] as const,
   conversationContext: (accountId: string, id: string) =>
     [accountId, "inbox", "context", id] as const,
+  /** Calls (phase 7): the agent's own call, and the call list. */
+  callsAll: (accountId: string) => [accountId, "calls"] as const,
+  myCall: (accountId: string) => [accountId, "calls", "my-call"] as const,
+  calls: (accountId: string, scope: string) => [accountId, "calls", "list", scope] as const,
+  agentPhones: (accountId: string) => [accountId, "agent-phones"] as const,
   templatesAll: (accountId: string) => [accountId, "templates"] as const,
   templates: (accountId: string) => [accountId, "templates", "all"] as const,
   inboxTemplates: (accountId: string) => [accountId, "templates", "inbox"] as const,
