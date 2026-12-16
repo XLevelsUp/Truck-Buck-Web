@@ -17,6 +17,22 @@ export function toPaise(text: string): number | null {
   return paise > 0 ? paise : null;
 }
 
+/** Reads "payout number, UTR" lines pasted from the bank's result. Anything unclear is reported, not guessed. */
+export function parseUtrs(text: string, refs: string[]) {
+  const found: { ref: string; utr: string }[] = [];
+  const bad: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const parts = line.trim().split(/[\s,;]+/);
+    const ref = refs.find((r) => parts.includes(r));
+    const [utr] = parts.filter((p) => p !== ref);
+    if (ref && utr && parts.length === 2 && !found.some((f) => f.ref === ref))
+      found.push({ ref, utr });
+    else bad.push(line.trim());
+  }
+  return { found, bad };
+}
+
 /** Downloads rows as CSV, after writing the export to the audit log. */
 export function useFinanceExport() {
   const api = useConsoleApi();

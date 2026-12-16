@@ -6,7 +6,9 @@ import type {
   InvoicePreview,
   InvoiceQueueRow,
   InvoiceRow,
+  PayoutRow,
   ShipperAccount,
+  TransporterDue,
   WriteOffRow,
 } from "@/data/finance-api";
 
@@ -181,11 +183,67 @@ export function shipperAccount(overrides: Partial<ShipperAccount> = {}): Shipper
   };
 }
 
+export function transporterDue(overrides: Partial<TransporterDue> = {}): TransporterDue {
+  return {
+    transporterId: "transporter-1",
+    transporter: "Kumar Roadways",
+    grossPaise: 4_000_000,
+    tdsRatePct: 1,
+    tdsPaise: 40_000,
+    netPaise: 3_960_000,
+    tdsNote: "Load over the single limit",
+    accountMasked: "XXXXXX7890",
+    blocked: null,
+    hasPan: true,
+    declared: false,
+    payables: [
+      {
+        id: "payable-1",
+        kind: "balance",
+        bookingId: "booking-1",
+        bookingRef: "TB-BK-000001",
+        amountPaise: 4_000_000,
+        deductionsPaise: 0,
+        deductionReason: null,
+        dueOn: "2026-12-15",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+export function payoutRow(overrides: Partial<PayoutRow> = {}): PayoutRow {
+  return {
+    id: "payout-1",
+    ref: "TB-PO-000001",
+    batchRef: "TB-PB-000001",
+    transporter: "Kumar Roadways",
+    accountMasked: "XXXXXX7890",
+    bookings: "TB-BK-000001",
+    grossPaise: 4_000_000,
+    tdsRatePct: 1,
+    tdsPaise: 40_000,
+    tdsNote: "Load over the single limit",
+    amountPaise: 3_960_000,
+    status: "requested",
+    utr: null,
+    paidOn: null,
+    reason: null,
+    fileAt: null,
+    preparedBy: "staff-other",
+    preparedByName: "Ravi",
+    approvedByName: null,
+    ...overrides,
+  };
+}
+
 /** In-memory FinanceApi: records writes, enforces nothing (the database does that). */
 export function createFakeFinanceApi() {
   const state = {
     money: bookingMoney(),
     rules: financeRules(),
+    payables: [transporterDue()],
+    payouts: [] as PayoutRow[],
     ageing: [ageingRow()],
     writeOffs: [] as WriteOffRow[],
     account: shipperAccount(),
@@ -200,6 +258,23 @@ export function createFakeFinanceApi() {
   };
   const api: FinanceApi = {
     bookingMoney: () => Promise.resolve(state.money),
+    payables: () => Promise.resolve(state.payables),
+    payoutPreview: (_account, ids) =>
+      Promise.resolve(state.payables.filter((d) => d.payables.some((p) => ids.includes(p.id)))),
+    preparePayouts: async (...args) => {
+      await log("preparePayouts", ...args);
+      return { batch: "TB-PB-000001", count: 1 };
+    },
+    payouts: () => Promise.resolve(state.payouts),
+    decidePayout: (...args) => log("decidePayout", ...args),
+    payoutFile: async (...args) => {
+      await log("payoutFile", ...args);
+      return { csv: "", count: 1 };
+    },
+    recordUtr: (...args) => log("recordUtr", ...args),
+    failPayout: (...args) => log("failPayout", ...args),
+    setDeduction: (...args) => log("setDeduction", ...args),
+    setTdsDeclaration: (...args) => log("setTdsDeclaration", ...args),
     receivables: () => Promise.resolve({ ageing: state.ageing, writeOffs: state.writeOffs }),
     findShippers: () => Promise.resolve([{ id: "shipper-1", name: "Chennai Mills" }]),
     shipperAccount: () => Promise.resolve(state.account),

@@ -1,3 +1,5 @@
+import { toISTDateKey } from "@truckbuck/utils";
+
 import { OpsError, unwrap, unwrapRequired, unwrapRows } from "@/lib/errors";
 import { invokeFunction } from "@/lib/invoke";
 import type { OpsSupabase } from "@/lib/supabase";
@@ -35,6 +37,101 @@ export function createSupabaseFinanceApi(supabase: OpsSupabase): FinanceApi {
     }));
 
   return {
+    async payables(accountId) {
+      return camel(unwrapRequired(await supabase.rpc("ops_payables", { p_account: accountId })));
+    },
+
+    async payoutPreview(accountId, payableIds) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_payout_preview", {
+            p_account: accountId,
+            p_payables: payableIds,
+          }),
+        ),
+      );
+    },
+
+    async preparePayouts(accountId, payableIds) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_prepare_payouts", {
+            p_account: accountId,
+            p_payables: payableIds,
+          }),
+        ),
+      );
+    },
+
+    async payouts(accountId, all) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_payouts", {
+            p_account: accountId,
+            p_scope: all ? "all" : "open",
+          }),
+        ),
+      );
+    },
+
+    async decidePayout(id, approve, reason) {
+      unwrap(
+        await supabase.rpc("ops_decide_payout", { p_id: id, p_approve: approve, p_reason: reason }),
+      );
+    },
+
+    async payoutFile(accountId, payoutIds) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_payout_file", { p_account: accountId, p_payouts: payoutIds }),
+        ),
+      );
+    },
+
+    async recordUtr(id, utr, paidOn) {
+      unwrap(
+        await supabase.rpc("ops_record_payout_result", {
+          p_id: id,
+          p_paid: true,
+          p_utr: utr,
+          p_paid_on: paidOn,
+          p_reason: "",
+        }),
+      );
+    },
+
+    async failPayout(id, reason) {
+      unwrap(
+        await supabase.rpc("ops_record_payout_result", {
+          p_id: id,
+          p_paid: false,
+          p_utr: "",
+          p_paid_on: toISTDateKey(new Date()),
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async setDeduction(payableId, amountPaise, reason) {
+      unwrap(
+        await supabase.rpc("ops_set_deduction", {
+          p_payable: payableId,
+          p_amount_paise: amountPaise,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async setTdsDeclaration(transporterId, on, note) {
+      unwrap(
+        await supabase.rpc("ops_set_tds_declaration", {
+          p_transporter: transporterId,
+          p_on: on,
+          p_note: note,
+        }),
+      );
+    },
+
     async receivables(accountId) {
       return camel(unwrapRequired(await supabase.rpc("ops_receivables", { p_account: accountId })));
     },

@@ -2809,6 +2809,7 @@ export type Database = {
           client_account_id: string
           created_at: string
           created_by: string | null
+          deduction_reason: string | null
           deductions_paise: number
           due_on: string | null
           id: string
@@ -2826,6 +2827,7 @@ export type Database = {
           client_account_id: string
           created_at?: string
           created_by?: string | null
+          deduction_reason?: string | null
           deductions_paise?: number
           due_on?: string | null
           id?: string
@@ -2842,6 +2844,7 @@ export type Database = {
           client_account_id?: string
           created_at?: string
           created_by?: string | null
+          deduction_reason?: string | null
           deductions_paise?: number
           due_on?: string | null
           id?: string
@@ -3028,16 +3031,25 @@ export type Database = {
           amount_paise: number
           approved_at: string | null
           approved_by: string | null
+          bank_account_id: string | null
+          batch_ref: string | null
           client_account_id: string
           created_at: string
           created_by: string | null
+          file_at: string | null
+          gross_paise: number
           id: string
           paid_at: string | null
+          paid_on: string | null
           payable_ids: string[]
           prepared_by: string
           ref: string
           rejection_reason: string | null
           status: string
+          tds_base_paise: number
+          tds_note: string | null
+          tds_paise: number
+          tds_rate_pct: number
           transporter_id: string
           updated_at: string
           updated_by: string | null
@@ -3048,16 +3060,25 @@ export type Database = {
           amount_paise: number
           approved_at?: string | null
           approved_by?: string | null
+          bank_account_id?: string | null
+          batch_ref?: string | null
           client_account_id: string
           created_at?: string
           created_by?: string | null
+          file_at?: string | null
+          gross_paise?: number
           id?: string
           paid_at?: string | null
+          paid_on?: string | null
           payable_ids: string[]
           prepared_by: string
           ref: string
           rejection_reason?: string | null
           status?: string
+          tds_base_paise?: number
+          tds_note?: string | null
+          tds_paise?: number
+          tds_rate_pct?: number
           transporter_id: string
           updated_at?: string
           updated_by?: string | null
@@ -3067,16 +3088,25 @@ export type Database = {
           amount_paise?: number
           approved_at?: string | null
           approved_by?: string | null
+          bank_account_id?: string | null
+          batch_ref?: string | null
           client_account_id?: string
           created_at?: string
           created_by?: string | null
+          file_at?: string | null
+          gross_paise?: number
           id?: string
           paid_at?: string | null
+          paid_on?: string | null
           payable_ids?: string[]
           prepared_by?: string
           ref?: string
           rejection_reason?: string | null
           status?: string
+          tds_base_paise?: number
+          tds_note?: string | null
+          tds_paise?: number
+          tds_rate_pct?: number
           transporter_id?: string
           updated_at?: string
           updated_by?: string | null
@@ -3088,6 +3118,13 @@ export type Database = {
             columns: ["approved_by"]
             isOneToOne: false
             referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporter_bank_accounts"
             referencedColumns: ["id"]
           },
           {
@@ -4945,6 +4982,71 @@ export type Database = {
           },
         ]
       }
+      transporter_tds_declarations: {
+        Row: {
+          active: boolean
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          fin_year: string
+          id: string
+          note: string
+          recorded_by: string | null
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          fin_year: string
+          id?: string
+          note: string
+          recorded_by?: string | null
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          fin_year?: string
+          id?: string
+          note?: string
+          recorded_by?: string | null
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transporter_tds_declarations_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_tds_declarations_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_tds_declarations_transporter_id_client_account_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       transporters: {
         Row: {
           client_account_id: string
@@ -5935,6 +6037,10 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
       }
+      ops_decide_payout: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: undefined
+      }
       ops_decide_rule_confirmation: {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
@@ -6194,6 +6300,19 @@ export type Database = {
         }
         Returns: number
       }
+      ops_payables: { Args: { p_account: string }; Returns: Json }
+      ops_payout_file: {
+        Args: { p_account: string; p_payouts: string[] }
+        Returns: Json
+      }
+      ops_payout_preview: {
+        Args: { p_account: string; p_payables: string[] }
+        Returns: Json
+      }
+      ops_payouts: {
+        Args: { p_account: string; p_scope?: string }
+        Returns: Json
+      }
       ops_pod_file_access: {
         Args: { p_file: string }
         Returns: {
@@ -6224,6 +6343,10 @@ export type Database = {
       }
       ops_prepare_invoice_pdf: {
         Args: { p_id: string; p_send?: boolean }
+        Returns: Json
+      }
+      ops_prepare_payouts: {
+        Args: { p_account: string; p_payables: string[] }
         Returns: Json
       }
       ops_prepare_quote_send: {
@@ -6287,6 +6410,16 @@ export type Database = {
         Returns: string
       }
       ops_record_payment: { Args: { p: Json }; Returns: Json }
+      ops_record_payout_result: {
+        Args: {
+          p_id: string
+          p_paid: boolean
+          p_paid_on: string
+          p_reason: string
+          p_utr: string
+        }
+        Returns: undefined
+      }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
       ops_request_bank_change: {
         Args: {
@@ -6458,7 +6591,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      ops_set_deduction: {
+        Args: { p_amount_paise: number; p_payable: string; p_reason: string }
+        Returns: undefined
+      }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
+      ops_set_tds_declaration: {
+        Args: { p_note: string; p_on: boolean; p_transporter: string }
+        Returns: undefined
+      }
       ops_set_template_status: {
         Args: {
           p_id: string

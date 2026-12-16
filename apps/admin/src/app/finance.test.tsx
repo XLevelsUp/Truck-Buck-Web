@@ -6,7 +6,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { StaffRole } from "@truckbuck/types/ops";
 
 import { MockAuthProvider } from "@/auth/mock-auth-provider";
-import { financeRules, invoicePreview, invoiceQueueRow, invoiceRow } from "@/test/finance-fixtures";
+import { parseUtrs } from "@/finance/finance-utils";
+import {
+  financeRules,
+  invoicePreview,
+  invoiceQueueRow,
+  invoiceRow,
+  payoutRow,
+  transporterDue,
+} from "@/test/finance-fixtures";
 import { createFakeApi, membership } from "@/test/fixtures";
 
 import { AppProviders } from "./providers";
@@ -165,6 +173,59 @@ describe("finance", () => {
         { invoiceId: "inv-9", amountPaise: 980_000, tdsPaise: 20_000 },
         { invoiceId: "inv-1", amountPaise: 1_020_000, tdsPaise: 0 },
       ],
+    });
+  });
+
+  it("prepares a payout for the ticked loads, and stops one without a bank account", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=payouts", (fake) => {
+      fake.finance.payables = [
+        transporterDue(),
+        transporterDue({
+          transporterId: "transporter-2",
+          transporter: "No Bank Lines",
+          blocked: "No approved bank account",
+          payables: [],
+        }),
+      ];
+    });
+    expect(await screen.findByLabelText("Pay No Bank Lines")).toBeDisabled();
+    await user.click(screen.getByLabelText("Pay Kumar Roadways"));
+    const prepare = await screen.findByRole("button", { name: "Prepare payouts" });
+    await waitFor(() => expect(prepare).toBeEnabled());
+    await user.click(prepare);
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("preparePayouts"));
+    expect(finance.writes[0]?.args[1]).toEqual(["payable-1"]);
+  });
+
+  it("keeps payouts that were already in a bank file out of the next one", async () => {
+    const { user, finance } = await openFinance("super_admin", "/finance?tab=payouts", (fake) => {
+      fake.finance.payouts = [
+        payoutRow({ status: "approved" }),
+        payoutRow({
+          id: "payout-2",
+          ref: "TB-PO-000002",
+          status: "approved",
+          fileAt: "2026-12-16T06:00:00Z",
+        }),
+      ];
+    });
+    await user.click(await screen.findByRole("button", { name: "Bank file (1)" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("payoutFile"));
+    expect(finance.writes[0]?.args[1]).toEqual(["payout-1"]);
+  });
+
+  it("reads pasted UTRs and reports the lines it cannot read", () => {
+    expect(
+      parseUtrs("TB-PO-000001\tHDFCR1\nTB-PO-000009 X1\nTB-PO-000002, SBIN2\n", [
+        "TB-PO-000001",
+        "TB-PO-000002",
+      ]),
+    ).toEqual({
+      found: [
+        { ref: "TB-PO-000001", utr: "HDFCR1" },
+        { ref: "TB-PO-000002", utr: "SBIN2" },
+      ],
+      bad: ["TB-PO-000009 X1"],
     });
   });
 

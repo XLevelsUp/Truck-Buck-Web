@@ -106,6 +106,14 @@ begin
     returning id into v_id;
     v_transporters := v_transporters || v_id;
 
+    -- Two can be paid: a PAN and a made-up bank account.
+    if i in (8, 12) then
+      update public.transporters set pan = 'ABCPK' || lpad(i::text, 4, '0') || 'L' where id = v_id;
+      insert into public.transporter_bank_accounts (client_account_id, transporter_id, holder_name, account_number, ifsc,
+        bank_name, status, decided_at)
+      values (v_account, v_id, 'Owner ' || i, lpad(i::text, 12, '0'), 'HDFC0000001', 'Sandbox bank', 'active', now() - interval '3 days');
+    end if;
+
     insert into public.transporter_contacts (client_account_id, transporter_id, name, phone_e164,
       whatsapp_opt_in, preferred_language, is_primary)
     values (v_account, v_id, 'Owner ' || i, '+91900004' || lpad(i::text, 4, '0'), true,

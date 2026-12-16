@@ -211,7 +211,74 @@ export interface PaymentInput {
   allocations: AllocationInput[];
 }
 
+export interface PayableRow {
+  id: string;
+  kind: string;
+  bookingId: string | null;
+  bookingRef: string | null;
+  amountPaise: number;
+  deductionsPaise: number;
+  deductionReason: string | null;
+  dueOn: string | null;
+}
+
+/** One transporter's payout as the database works it out. */
+export interface PayoutPlan {
+  transporterId: string;
+  transporter: string;
+  grossPaise: number;
+  tdsRatePct: number;
+  tdsPaise: number;
+  netPaise: number;
+  tdsNote: string;
+  accountMasked: string | null;
+  /** Why it cannot be paid now. */
+  blocked: string | null;
+}
+
+export interface TransporterDue extends PayoutPlan {
+  hasPan: boolean;
+  declared: boolean;
+  payables: PayableRow[];
+}
+
+export interface PayoutRow {
+  id: string;
+  ref: string;
+  batchRef: string | null;
+  transporter: string;
+  accountMasked: string | null;
+  bookings: string | null;
+  grossPaise: number;
+  tdsRatePct: number;
+  tdsPaise: number;
+  tdsNote: string | null;
+  amountPaise: number;
+  status: "requested" | "approved" | "paid" | "rejected" | "failed";
+  utr: string | null;
+  paidOn: string | null;
+  reason: string | null;
+  fileAt: string | null;
+  preparedBy: string;
+  preparedByName: string | null;
+  approvedByName: string | null;
+}
+
 export interface FinanceApi {
+  payables(accountId: string): Promise<TransporterDue[]>;
+  payoutPreview(accountId: string, payableIds: string[]): Promise<PayoutPlan[]>;
+  preparePayouts(
+    accountId: string,
+    payableIds: string[],
+  ): Promise<{ batch: string; count: number }>;
+  payouts(accountId: string, all: boolean): Promise<PayoutRow[]>;
+  decidePayout(id: string, approve: boolean, reason: string): Promise<void>;
+  /** Full account numbers: approvers only, logged each time, never kept. */
+  payoutFile(accountId: string, payoutIds: string[]): Promise<{ csv: string; count: number }>;
+  recordUtr(id: string, utr: string, paidOn: string): Promise<void>;
+  failPayout(id: string, reason: string): Promise<void>;
+  setDeduction(payableId: string, amountPaise: number, reason: string): Promise<void>;
+  setTdsDeclaration(transporterId: string, on: boolean, note: string): Promise<void>;
   receivables(accountId: string): Promise<{ ageing: AgeingRow[]; writeOffs: WriteOffRow[] }>;
   findShippers(accountId: string, text: string): Promise<{ id: string; name: string }[]>;
   shipperAccount(shipperId: string): Promise<ShipperAccount>;
