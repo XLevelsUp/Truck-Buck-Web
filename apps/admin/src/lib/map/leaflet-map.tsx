@@ -11,7 +11,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 
-import type { MapMarker, MapViewProps } from "./map-provider";
+import type { MapMarker, MapViewProps } from "./map-types";
 
 const INDIA_CENTRE: L.LatLngTuple = [22.5, 79];
 const TOKEN: Record<MapMarker["tone"], string> = {
