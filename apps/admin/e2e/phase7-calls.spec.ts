@@ -85,7 +85,7 @@ test("an agent calls a shipper and must give an outcome", async ({ page }) => {
   await signInAs(page, "shipper-agent");
   await finishOldCall(page);
   await page.goto("/shippers");
-  await page.getByRole("table").getByRole("row").nth(1).click();
+  await page.getByRole("table").getByRole("row").filter({ hasText: "TB-SH-" }).first().click();
   await page
     .getByRole("button", { name: /^Call / })
     .first()

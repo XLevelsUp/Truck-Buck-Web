@@ -14,6 +14,8 @@ import { expect, type Page, test } from "@playwright/test";
  *   3. an agent takes it, replies in free text and it is sent;
  *   4. the agent closes it, so nothing is left waiting in the sandbox.
  * The mock provider sends nothing.
+ * The business number "e2e-sandbox" belongs to the sandbox account
+ * (supabase/seed/ops_comms_sandbox.sql).
  */
 
 const PASSWORD = process.env.E2E_STAFF_PASSWORD ?? "";
@@ -58,7 +60,7 @@ async function receive(from: string, text: string): Promise<string | undefined> 
   const body = JSON.stringify({
     entry: [
       {
-        changes: [{ value: { metadata: { phone_number_id: "mock" }, messages: [message] } }],
+        changes: [{ value: { metadata: { phone_number_id: "e2e-sandbox" }, messages: [message] } }],
       },
     ],
   });
@@ -82,7 +84,9 @@ async function openConversation(page: Page) {
     .getByRole("button")
     .filter({ hasText: TEXT });
   await expect(item).toBeVisible({ timeout: 15_000 });
-  await expect(item).not.toContainText(/\d{10}/);
+  // Masked: only the last four digits (TEXT itself holds a long run number).
+  await expect(item).toContainText(`•••••• ${FROM.slice(-4)}`);
+  await expect(item).not.toContainText(FROM.slice(2));
   await item.click();
   const thread = page.getByRole("region", { name: /^Conversation with/ });
   await expect(thread.getByRole("list", { name: "Messages" })).toContainText(TEXT);

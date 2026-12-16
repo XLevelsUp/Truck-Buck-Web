@@ -209,7 +209,7 @@ function TopBar({
       <button
         type="button"
         onClick={onSearch}
-        className="flex h-8 w-full max-w-xs items-center justify-between gap-2 rounded-md border border-border-strong bg-background px-2 text-sm text-muted-foreground focus-ring hover:bg-surface-muted"
+        className="flex h-8 w-full max-w-xs min-w-28 items-center justify-between gap-2 rounded-md border border-border-strong bg-background px-2 text-sm text-muted-foreground focus-ring hover:bg-surface-muted"
       >
         <span className="truncate">Search phone, name, booking…</span>
         <Kbd keys="mod+k" />
@@ -220,7 +220,7 @@ function TopBar({
         </Button>
       ) : null}
 
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
         {memberships.length > 1 ? (
           <>
             <label htmlFor="account" className="sr-only">
@@ -239,7 +239,9 @@ function TopBar({
             </SelectField>
           </>
         ) : (
-          <span className="hidden text-sm font-medium lg:inline">{membership.accountName}</span>
+          <span className="hidden text-sm font-medium whitespace-nowrap xl:inline">
+            {membership.accountName}
+          </span>
         )}
         {membership.isSandbox ? <Badge variant="warning">Sandbox</Badge> : null}
         {env.VITE_APP_ENV === "production" ? null : (
@@ -288,7 +290,7 @@ function IstClock() {
   return (
     <time
       dateTime={now.toISOString()}
-      className="hidden font-mono text-xs text-muted-foreground tabular-nums lg:inline"
+      className="hidden font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums xl:inline"
       title="India Standard Time"
     >
       {formatClockIST(now)} IST

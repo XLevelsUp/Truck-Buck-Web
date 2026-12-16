@@ -64,8 +64,12 @@ npx -y pnpm@12.16.1 --filter @truckbuck/admin test
   after F6, a copy of each past sandbox message type was queued through the new rules instead.
 - The rollbacks for F5, F6 and the mock fix ran cleanly on staging inside an undone transaction.
 - Supabase advisors on staging: only the expected kinds of warning.
-- **Not done yet:** browser tests for the inbox and calls, a re-run of the changed F1 browser
-  test, and the look of the new screens at 1366×768 in light and dark.
+- Browser tests: all 13 Phase 7 tests pass against staging. They found one bug: the browser
+  blocked **Call** and **Send now**, because `telephony-call` and `comms-send` did not allow the
+  console's `x-request-id` header. Both are fixed and redeployed on staging.
+- Looked at in light and dark at 1366×768: inbox, templates, rules, settings, calls, call bar and
+  outcome dialog. The top bar cut off "Sign out" at that width; fixed.
+- **Not checked:** the F4 rollback, sending an attachment, and playing a recording.
 
 ## Notes
 
