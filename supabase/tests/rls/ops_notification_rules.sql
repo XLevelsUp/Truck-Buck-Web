@@ -131,6 +131,15 @@ begin
   update public.message_templates set status = 'approved', provider_template = 'DLT1' where client_account_id = a and channel = 'sms';
   assert (pg_temp.nr_send('2')).channel = 'sms', 'approved';
 
+  -- A real company's message is never "sent" by the mock, which sends nothing.
+  m := pg_temp.nr_send('1');
+  perform public.svc_claim_outbox(1, m.id);
+  assert public.svc_record_send_result(m.id, 'sent', 'mock', 'x') = 'held', 'the mock never sends for a real account';
+  assert (select last_error like 'Not sent: no WhatsApp provider%' and sent_at is null from public.interactions where id = m.id), 'and says so';
+  m := pg_temp.nr_send('1');
+  perform public.svc_claim_outbox(1, m.id);
+  assert public.svc_record_send_result(m.id, 'sent', 'meta', 'y') = 'sent', 'a real provider does';
+
   -- Templates and rules switched off.
   update public.message_templates set status = 'disabled' where client_account_id = a and channel = 'whatsapp';
   m := pg_temp.nr_send('1');

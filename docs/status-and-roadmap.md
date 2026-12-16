@@ -1,6 +1,6 @@
 # TruckBuck web: status and roadmap
 
-Where the project stands and what comes next. Last updated: 8 December 2026.
+Where the project stands and what comes next. Last updated: 16 December 2026.
 
 Detailed reports live elsewhere; this page links to them rather than repeating them:
 
@@ -13,13 +13,13 @@ Detailed reports live elsewhere; this page links to them rather than repeating t
 ## 1. In one paragraph
 
 The public marketing site is built and live. The Ops Console (the BPO agents' system of record)
-has **6 of the client's 12 phases built**: blueprint, foundation, directory and KYC, booking desk,
-dispatch, and the trip control tower (applied to production on 9 December). With
+has **6 of the client's 12 phases live in the production database**: blueprint, foundation, directory
+and KYC, booking desk, dispatch, and the trip control tower (9 December). Phase 7, the communication
+hub, is built on staging and waits for approval. With
 those, an agent can take a call, book a load with a server-priced quote, get a vetted transporter
 to accept it, follow the trip by check-calls and close it with a verified POD. **Next is the
-go-live gate**: one real shipper booking handled from call to POD inside the console. Messages to shippers, transporters and drivers are
-queued but not sent until Phase 7, and every external provider (KYC, WhatsApp, telephony, maps)
-is still a mock or missing a key.
+go-live gate**: one real shipper booking handled from call to POD inside the console. Every external provider (KYC, WhatsApp, SMS,
+telephony, maps) is still a mock or missing a key, so no real message leaves the console yet.
 
 ## 2. What has been done
 
@@ -49,18 +49,20 @@ reason; access enforced by RLS in the database; the service-role key only on the
 numbers masked; keyboard-first; 1366×768 in light and dark; IST and Indian formats; unit, RLS and
 E2E tests per phase.
 
-| Client phase                           | Status      | What an agent can do now                                                                                                                                                                                                                                                      | Report                                                               |
-| -------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 1. Ops blueprint, roles, data model    | **Done**    | (Design) Roles as permission data, the full table set for all 12 phases, booking state machine                                                                                                                                                                                | [ops-blueprint.md](ops-blueprint.md)                                 |
-| 2. Foundation                          | **Done**    | Sign in (domain and IP rules, idle timeout), staff invites, roles grid, audit history on every record, global search under 300 ms, saved views, logged CSV export, settings and holidays, live notifications, presence                                                        | [phase-1](ops-console/phase-1.md), [phase-2](ops-console/phase-2.md) |
-| 3. Directory and KYC verification      | **Done**    | Shippers, transporters, trucks, drivers; document upload to a private bucket with audited 10-minute links; review with checklist and maker-checker; expiry reminders and auto-blocking; bank changes with finance approval; duplicate finder and merge                        | [phase-3](ops-console/phase-3.md)                                    |
-| 4. Booking desk                        | **Done**    | Book a repeat shipper in under 60 s while on the call; fare priced on the server from the rate card; below-floor fares need an approval; quote PDF; full booking timeline                                                                                                     | [phase-4](ops-console/phase-4.md)                                    |
-| 5. Dispatch and matching               | **Done**    | Dispatch queue; ranked candidates with an 8-part score; offer to one or many; record accept, decline or counter; counters above margin need a lead's approval; first accept wins; assign and change truck and driver; offers expire and cascade every minute                  | [phase-5](ops-console/phase-5.md)                                    |
-| 6. Trip control tower, exceptions, POD | **Done**    | Trip board with overdue lane and delay risk, map (OpenStreetMap), my check-calls queue; check-calls created every 5 min by rule; one-form call outcome; exceptions with playbook, owner and SLA; detention timers; POD upload with maker-checker verify; public tracking link | [phase-6](ops-console/phase-6.md)                                    |
-| 7–12                                   | Not started | —                                                                                                                                                                                                                                                                             | —                                                                    |
+| Client phase                           | Status                     | What an agent can do now                                                                                                                                                                                                                                                      | Report                                                               |
+| -------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1. Ops blueprint, roles, data model    | **Done**                   | (Design) Roles as permission data, the full table set for all 12 phases, booking state machine                                                                                                                                                                                | [ops-blueprint.md](ops-blueprint.md)                                 |
+| 2. Foundation                          | **Done**                   | Sign in (domain and IP rules, idle timeout), staff invites, roles grid, audit history on every record, global search under 300 ms, saved views, logged CSV export, settings and holidays, live notifications, presence                                                        | [phase-1](ops-console/phase-1.md), [phase-2](ops-console/phase-2.md) |
+| 3. Directory and KYC verification      | **Done**                   | Shippers, transporters, trucks, drivers; document upload to a private bucket with audited 10-minute links; review with checklist and maker-checker; expiry reminders and auto-blocking; bank changes with finance approval; duplicate finder and merge                        | [phase-3](ops-console/phase-3.md)                                    |
+| 4. Booking desk                        | **Done**                   | Book a repeat shipper in under 60 s while on the call; fare priced on the server from the rate card; below-floor fares need an approval; quote PDF; full booking timeline                                                                                                     | [phase-4](ops-console/phase-4.md)                                    |
+| 5. Dispatch and matching               | **Done**                   | Dispatch queue; ranked candidates with an 8-part score; offer to one or many; record accept, decline or counter; counters above margin need a lead's approval; first accept wins; assign and change truck and driver; offers expire and cascade every minute                  | [phase-5](ops-console/phase-5.md)                                    |
+| 6. Trip control tower, exceptions, POD | **Done**                   | Trip board with overdue lane and delay risk, map (OpenStreetMap), my check-calls queue; check-calls created every 5 min by rule; one-form call outcome; exceptions with playbook, owner and SLA; detention timers; POD upload with maker-checker verify; public tracking link | [phase-6](ops-console/phase-6.md)                                    |
+| 7. Communication hub                   | **Built, on staging only** | Messages really leave the queue; WhatsApp replies accept offers and move trips; shared inbox; template manager; calls with a required outcome; SMS fallback, quiet hours and rules per message. All on mock providers                                                         | [phase-7](ops-console/phase-7.md)                                    |
+| 8–12                                   | Not started                | —                                                                                                                                                                                                                                                                             | —                                                                    |
 
 Edge Functions in use: `staff-invite`, `document-url`, `kyc-check` (mock provider), `fare-quote`,
-`quote-pdf`. Scheduled jobs: dispatch sweep (every minute), trip sweep (every 5 minutes), document expiry (daily 06:00 IST),
+`quote-pdf`; on staging also `comms-send`, `whatsapp-webhook`, `telephony-call`, `telephony-webhook`.
+Scheduled jobs: message sender (every minute, staging), dispatch sweep (every minute), trip sweep (every 5 minutes), document expiry (daily 06:00 IST),
 marketing cache prune (daily 03:00 IST).
 
 ### 2.4 Environments

@@ -196,6 +196,16 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Public tracking links.** The token is shown once; only its SHA-256 hash is stored. Links expire (`tracking_link_days`, 7) and can be revoked. `site_tracking_view` needs the site secret and returns ref, cities, state, last city, ETA, vehicle number and the masked driver phone: no shipper or consignee contacts, no prices. The page is `noindex`, `no-store`, `no-referrer` and rate limited.
 - **Ingest and sweep.** `app.ingest_trip_ping`, `app.ingest_driver_message`, `app.parse_driver_reply` and `app.run_trip_sweep` (pg_cron `ops-trip-sweep`, every 5 minutes) are service-role only.
 
+### Communications (Phase 7)
+
+- **No staff member sees a full number.** Recipients are looked up and messages sent by Edge Functions with the service role. The `svc_*` functions (claim, record, ingest, call events) can only be run by the service role.
+- **Messages are written only by functions.** Staff send, retry, cancel, assign and close through `ops_*` functions, each permission-checked and audited. The 24-hour rule, consent, quiet hours and switched-off templates are enforced in the database.
+- **Webhooks prove who they are.** `whatsapp-webhook` checks `X-Hub-Signature-256` with `WHATSAPP_APP_SECRET` (Meta) or the Vault secret `comms_webhook_secret` (mock). `telephony-webhook` checks `X-Signature-256` with the same Vault secret. A bad signature gets 401. Repeated messages are ignored.
+- **The sender** (`comms-send`) accepts the cron secret (Vault, `comms_cron_secret`) or a signed-in agent who may send that message.
+- **Test safety.** `COMMS_ALLOWLIST` limits real sends and calls to the listed numbers: set it on staging, never in production. The mock never marks a real account's message as sent.
+- **Calls.** Agents' own numbers live in `private.staff_phones` and are shown masked. Recordings need `interactions.listen`; opening one, or a message attachment, goes through `document-url` with a `REVEAL` audit row and a 10-minute link.
+- **Templates.** The person who edits a text cannot approve it. Notification rules change only through `ops_save_notification_rule` (`settings.edit`, with a reason).
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -207,11 +217,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_booking_desk.sql`: server-only quotes, fare floor by role, approval maker-checker and notifications, multi-truck booking and confirmation, enquiry round robin and claims, timeline, cancel with charge.
 - `supabase/tests/rls/ops_dispatch.sql`: candidate eligibility and the explained score, offers only through functions and only to candidates, first acceptance wins and the rest are withdrawn, counter inside and above the margin with maker-checker approval, truck and driver checks, change with a reason, sweep expiry / auto-cascade / escalation, metrics, cancel frees the truck.
 - `supabase/tests/rls/ops_trip_control.sql`: trip role matrix, POD maker-checker, blocking exceptions and resume, sweep idempotency, overdue flag, detention events, tracking link hash / expiry / revoke, no phone or price on the public view.
-- `apps/admin/e2e/phase1.spec.ts` to `phase6.spec.ts` check the rules through the real UI, in the sandbox account.
+- `supabase/tests/rls/ops_comms.sql`, `ops_comms_inbox.sql`, `ops_templates.sql`, `ops_telephony.sql`, `ops_notification_rules.sql`: sender functions out of staff reach, no double send, replies through the same offer rules, 24-hour rule, template maker-checker, call outcomes and recordings, SMS fallback once, quiet hours.
+- `apps/admin/e2e/phase1.spec.ts` to `phase7-calls.spec.ts` check the rules through the real UI, in the sandbox account.
 
-Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 58 `ops_*` functions above. This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 83 `ops_*` functions (staging, after Phase 7). This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261208090000_ops_trip_control.sql`; rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261209090600_ops_mock_sends_held.sql`; rollbacks in `supabase/rollbacks/`.
 
 ---
 

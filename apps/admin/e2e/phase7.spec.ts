@@ -8,11 +8,11 @@ import { type Browser, expect, type Locator, type Page, test } from "@playwright
  *
  * 1. Book, offer, accept and assign (the Phase 5 path, shortened). This queues
  *    a load offer (sandbox transporters have agreed to WhatsApp), a truck
- *    confirmation to the new shipper (no consent yet: held) and a driver
+ *    confirmation to the new shipper (no WhatsApp consent: by SMS) and a driver
  *    confirmation.
  * 2. The booking's Messages panel shows them with masked numbers. The load
  *    offer is sent (Send now, or cron if it got there first).
- * 3. The held message shows why; the agent cancels it with a reason.
+ * 3. The truck confirmation goes by SMS (F6). An ops manager reads the rules.
  * 4. QA reads the messages but has no buttons.
  * Afterwards a team lead cancels the booking, which frees the truck.
  */
@@ -152,20 +152,26 @@ test("the load offer is sent and shows on the booking with a masked number", asy
   await expect(message(list, "Driver assigned")).toHaveCount(1);
 });
 
-test("a message without consent is held with the reason and can be cancelled", async ({ page }) => {
+test("a shipper without WhatsApp consent is told by SMS", async ({ page }) => {
   await signInAs(page, "dispatch-agent");
   await page.goto(`/bookings/${bookingId}`);
   const list = page.getByRole("list", { name: "Messages" });
   const truck = message(list, "Truck assigned");
-  await expect(truck).toContainText("Needs you", { timeout: 15_000 });
-  await expect(truck).toContainText("No WhatsApp consent from this contact");
+  // One SMS, not held. At night it waits for the end of quiet hours.
+  await expect(truck).toHaveCount(1, { timeout: 15_000 });
+  await expect(truck).toContainText("SMS");
+  await expect(truck).not.toContainText("Needs you");
+  await expect(truck).toContainText(/Sending|Sent/);
+});
 
-  await truck.getByRole("button", { name: "Cancel" }).click();
-  const dialog = page.getByRole("dialog", { name: "Cancel this message" });
-  await dialog.getByRole("button", { name: "Told them on the call" }).click();
-  await dialog.getByRole("button", { name: "Cancel message" }).click();
-  await expect(truck).toContainText("Cancelled", { timeout: 15_000 });
-  await expect(truck.getByRole("button", { name: "Send again" })).toBeVisible();
+test("an ops manager reads the notification rules but cannot change them", async ({ page }) => {
+  await signInAs(page, "ops-manager");
+  await page.goto("/settings/notifications");
+  await expect(page.getByRole("table", { name: "Automatic messages" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByLabel("How Truck assigned is sent")).toHaveValue("whatsapp_then_sms");
+  await expect(page.getByLabel("Send Truck assigned")).toBeDisabled();
 });
 
 test("QA reads the messages but cannot act on them", async ({ page }) => {
