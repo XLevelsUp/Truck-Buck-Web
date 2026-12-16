@@ -2869,6 +2869,160 @@ export type Database = {
           },
         ]
       }
+      payment_allocations: {
+        Row: {
+          amount_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_id: string
+          payment_id: string
+          reversed_at: string | null
+          reversed_reason: string | null
+          tds_paise: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id: string
+          payment_id: string
+          reversed_at?: string | null
+          reversed_reason?: string | null
+          tds_paise?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_id?: string
+          payment_id?: string
+          reversed_at?: string | null
+          reversed_reason?: string | null
+          tds_paise?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_allocations_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_allocations_invoice_id_client_account_id_fkey"
+            columns: ["invoice_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "payment_allocations_payment_id_client_account_id_fkey"
+            columns: ["payment_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          allocated_paise: number
+          amount_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          mode: string
+          note: string | null
+          received_on: string
+          recorded_by: string | null
+          ref: string
+          reference: string | null
+          shipper_id: string
+          status: string
+          status_reason: string | null
+          unallocated_paise: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_paise?: number
+          amount_paise: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mode: string
+          note?: string | null
+          received_on: string
+          recorded_by?: string | null
+          ref: string
+          reference?: string | null
+          shipper_id: string
+          status?: string
+          status_reason?: string | null
+          unallocated_paise?: never
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allocated_paise?: number
+          amount_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mode?: string
+          note?: string | null
+          received_on?: string
+          recorded_by?: string | null
+          ref?: string
+          reference?: string | null
+          shipper_id?: string
+          status?: string
+          status_reason?: string | null
+          unallocated_paise?: never
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       payouts: {
         Row: {
           amount_paise: number
@@ -5506,6 +5660,87 @@ export type Database = {
         }
         Relationships: []
       }
+      write_offs: {
+        Row: {
+          amount_paise: number
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          id: string
+          invoice_id: string
+          reason: string
+          requested_by: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          id?: string
+          invoice_id: string
+          reason: string
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          id?: string
+          invoice_id?: string
+          reason?: string
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "write_offs_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "write_offs_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "write_offs_invoice_id_client_account_id_fkey"
+            columns: ["invoice_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "write_offs_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -5518,6 +5753,10 @@ export type Database = {
           phone_masked: string
           staff_id: string
         }[]
+      }
+      ops_allocate_payment: {
+        Args: { p_allocations: Json; p_payment: string }
+        Returns: undefined
       }
       ops_assign_conversation: {
         Args: { p_id: string; p_reason?: string; p_staff: string }
@@ -5590,6 +5829,10 @@ export type Database = {
           kind: string
           title: string
         }[]
+      }
+      ops_bounce_payment: {
+        Args: { p_payment: string; p_reason: string }
+        Returns: undefined
       }
       ops_call_recording_access: {
         Args: { p_call: string }
@@ -5693,6 +5936,10 @@ export type Database = {
         Returns: undefined
       }
       ops_decide_rule_confirmation: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      ops_decide_write_off: {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
       }
@@ -6014,6 +6261,7 @@ export type Database = {
         }
         Returns: string
       }
+      ops_receivables: { Args: { p_account: string }; Returns: Json }
       ops_record_kyc_check: {
         Args: {
           p_account: string
@@ -6038,6 +6286,7 @@ export type Database = {
         }
         Returns: string
       }
+      ops_record_payment: { Args: { p: Json }; Returns: Json }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
       ops_request_bank_change: {
         Args: {
@@ -6069,6 +6318,10 @@ export type Database = {
           p_confirmed_on: string
           p_note?: string
         }
+        Returns: string
+      }
+      ops_request_write_off: {
+        Args: { p_amount_paise: number; p_invoice: string; p_reason: string }
         Returns: string
       }
       ops_reschedule_check_call: {
@@ -6219,6 +6472,7 @@ export type Database = {
         Args: { p_id: string; p_reason?: string; p_status: string }
         Returns: undefined
       }
+      ops_shipper_account: { Args: { p_shipper: string }; Returns: Json }
       ops_shipper_context: { Args: { p_shipper: string }; Returns: Json }
       ops_start_call: {
         Args: { p_booking?: string; p_id: string; p_target: string }
@@ -6286,6 +6540,10 @@ export type Database = {
         }[]
       }
       ops_trip_detail: { Args: { p_booking: string }; Returns: Json }
+      ops_unallocate_payment: {
+        Args: { p_allocation: string; p_reason: string }
+        Returns: undefined
+      }
       ops_update_exception: {
         Args: {
           p_checklist?: Json

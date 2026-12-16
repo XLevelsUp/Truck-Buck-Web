@@ -2,7 +2,7 @@ import { OpsError, unwrap, unwrapRequired, unwrapRows } from "@/lib/errors";
 import { invokeFunction } from "@/lib/invoke";
 import type { OpsSupabase } from "@/lib/supabase";
 
-import type { FinanceApi, InvoiceExtra } from "./finance-api";
+import type { AllocationInput, FinanceApi, InvoiceExtra } from "./finance-api";
 
 /** `total_paise` -> `totalPaise`, all the way down. The finance functions return jsonb shaped like the types. */
 export function camel<T>(value: unknown): T {
@@ -27,7 +27,109 @@ export function createSupabaseFinanceApi(supabase: OpsSupabase): FinanceApi {
     ...(place ? { p_place: place } : {}),
   });
 
+  const allocationJson = (allocations: AllocationInput[]) =>
+    allocations.map((a) => ({
+      invoice_id: a.invoiceId,
+      amount_paise: a.amountPaise,
+      tds_paise: a.tdsPaise,
+    }));
+
   return {
+    async receivables(accountId) {
+      return camel(unwrapRequired(await supabase.rpc("ops_receivables", { p_account: accountId })));
+    },
+
+    async findShippers(accountId, text) {
+      return unwrapRows(
+        await supabase
+          .from("shippers")
+          .select("id, name")
+          .eq("client_account_id", accountId)
+          .ilike("name", `%${text.replace(/[%_\\]/g, "\\$&")}%`)
+          .order("name")
+          .limit(8),
+      );
+    },
+
+    async shipperAccount(shipperId) {
+      return camel(
+        unwrapRequired(await supabase.rpc("ops_shipper_account", { p_shipper: shipperId })),
+      );
+    },
+
+    async recordPayment(input) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_record_payment", {
+            p: {
+              client_account_id: input.accountId,
+              shipper_id: input.shipperId,
+              received_on: input.receivedOn,
+              mode: input.mode,
+              reference: input.reference,
+              amount_paise: input.amountPaise,
+              notify: input.notify,
+              allocations: allocationJson(input.allocations),
+            },
+          }),
+        ),
+      );
+    },
+
+    async allocatePayment(paymentId, allocations) {
+      unwrap(
+        await supabase.rpc("ops_allocate_payment", {
+          p_payment: paymentId,
+          p_allocations: allocationJson(allocations),
+        }),
+      );
+    },
+
+    async unallocatePayment(allocationId, reason) {
+      unwrap(
+        await supabase.rpc("ops_unallocate_payment", {
+          p_allocation: allocationId,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async bouncePayment(paymentId, reason) {
+      unwrap(await supabase.rpc("ops_bounce_payment", { p_payment: paymentId, p_reason: reason }));
+    },
+
+    async requestWriteOff(invoiceId, amountPaise, reason) {
+      unwrap(
+        await supabase.rpc("ops_request_write_off", {
+          p_invoice: invoiceId,
+          p_amount_paise: amountPaise,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async decideWriteOff(id, approve, reason) {
+      unwrap(
+        await supabase.rpc("ops_decide_write_off", {
+          p_id: id,
+          p_approve: approve,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async logFinanceExport(accountId, screen, rowCount) {
+      unwrap(
+        await supabase.rpc("ops_log_export", {
+          p_account: accountId,
+          p_module: "finance",
+          p_screen: screen,
+          p_params: {},
+          p_row_count: rowCount,
+        }),
+      );
+    },
+
     async gstStates() {
       return unwrapRows(await supabase.from("gst_states").select("code, name").order("name"));
     },

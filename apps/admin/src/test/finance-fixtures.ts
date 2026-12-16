@@ -1,10 +1,13 @@
 import type {
+  AgeingRow,
   BookingMoney,
   FinanceApi,
   FinanceRules,
   InvoicePreview,
   InvoiceQueueRow,
   InvoiceRow,
+  ShipperAccount,
+  WriteOffRow,
 } from "@/data/finance-api";
 
 export function bookingMoney(overrides: Partial<BookingMoney> = {}): BookingMoney {
@@ -125,11 +128,67 @@ export function invoiceRow(overrides: Partial<InvoiceRow> = {}): InvoiceRow {
   };
 }
 
+export function ageingRow(overrides: Partial<AgeingRow> = {}): AgeingRow {
+  return {
+    shipperId: "shipper-1",
+    shipper: "Chennai Mills",
+    ref: "TB-SH-000001",
+    status: "active",
+    creditLimitPaise: 0,
+    notDuePaise: 0,
+    d015Paise: 2_625_000,
+    d1630Paise: 0,
+    d3160Paise: 0,
+    over60Paise: 1_000_000,
+    onAccountPaise: 0,
+    totalPaise: 3_625_000,
+    ...overrides,
+  };
+}
+
+export function shipperAccount(overrides: Partial<ShipperAccount> = {}): ShipperAccount {
+  const invoice = (id: string, number: string, paise: number) => ({
+    id,
+    number,
+    bookingId: "booking-1",
+    invoiceDate: "2026-12-01",
+    dueOn: "2026-12-10",
+    overdueDays: 6,
+    amountPaise: paise,
+    outstandingPaise: paise,
+  });
+  return {
+    shipperId: "shipper-1",
+    shipper: "Chennai Mills",
+    ref: "TB-SH-000001",
+    status: "active",
+    creditLimitPaise: 0,
+    outstandingPaise: 3_625_000,
+    openInvoices: [
+      invoice("inv-9", "TB/26-27/00009", 1_000_000),
+      invoice("inv-1", "TB/26-27/00001", 2_625_000),
+    ],
+    payments: [],
+    statement: [
+      {
+        entryDate: "2026-12-01",
+        kind: "invoice",
+        memo: "Invoice TB/26-27/00001",
+        amountPaise: 2_625_000,
+      },
+    ],
+    ...overrides,
+  };
+}
+
 /** In-memory FinanceApi: records writes, enforces nothing (the database does that). */
 export function createFakeFinanceApi() {
   const state = {
     money: bookingMoney(),
     rules: financeRules(),
+    ageing: [ageingRow()],
+    writeOffs: [] as WriteOffRow[],
+    account: shipperAccount(),
     invoiceQueue: [invoiceQueueRow()],
     preview: invoicePreview(),
     invoices: [invoiceRow()],
@@ -141,6 +200,19 @@ export function createFakeFinanceApi() {
   };
   const api: FinanceApi = {
     bookingMoney: () => Promise.resolve(state.money),
+    receivables: () => Promise.resolve({ ageing: state.ageing, writeOffs: state.writeOffs }),
+    findShippers: () => Promise.resolve([{ id: "shipper-1", name: "Chennai Mills" }]),
+    shipperAccount: () => Promise.resolve(state.account),
+    recordPayment: async (...args) => {
+      await log("recordPayment", ...args);
+      return { id: "pay-9", ref: "TB-RC-000001" };
+    },
+    allocatePayment: (...args) => log("allocatePayment", ...args),
+    unallocatePayment: (...args) => log("unallocatePayment", ...args),
+    bouncePayment: (...args) => log("bouncePayment", ...args),
+    requestWriteOff: (...args) => log("requestWriteOff", ...args),
+    decideWriteOff: (...args) => log("decideWriteOff", ...args),
+    logFinanceExport: (...args) => log("logFinanceExport", ...args),
     gstStates: () =>
       Promise.resolve([
         { code: "29", name: "Karnataka" },

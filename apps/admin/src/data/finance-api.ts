@@ -126,7 +126,103 @@ export interface InvoiceRow {
   originalNumber: string | null;
 }
 
+export interface AgeingRow {
+  shipperId: string;
+  shipper: string;
+  ref: string;
+  status: string;
+  creditLimitPaise: number;
+  notDuePaise: number;
+  /** Days past the due date. */
+  d015Paise: number;
+  d1630Paise: number;
+  d3160Paise: number;
+  over60Paise: number;
+  onAccountPaise: number;
+  /** Unpaid invoices less money on account. */
+  totalPaise: number;
+}
+
+export interface WriteOffRow {
+  id: string;
+  invoiceId: string;
+  number: string;
+  shipper: string;
+  amountPaise: number;
+  reason: string;
+  requestedBy: string | null;
+  requestedByName: string | null;
+}
+
+export interface OpenInvoice {
+  id: string;
+  number: string;
+  bookingId: string | null;
+  invoiceDate: string;
+  dueOn: string | null;
+  overdueDays: number;
+  amountPaise: number;
+  outstandingPaise: number;
+}
+
+export type PaymentMode = "neft" | "rtgs" | "imps" | "upi" | "cheque" | "cash";
+
+export interface PaymentRow {
+  id: string;
+  ref: string;
+  receivedOn: string;
+  mode: PaymentMode;
+  reference: string | null;
+  amountPaise: number;
+  unallocatedPaise: number;
+  status: "received" | "bounced";
+  statusReason: string | null;
+  note: string | null;
+  allocations: { id: string; number: string; amountPaise: number; tdsPaise: number }[];
+}
+
+export interface ShipperAccount {
+  shipperId: string;
+  shipper: string;
+  ref: string;
+  status: string;
+  creditLimitPaise: number;
+  /** Negative when the shipper has paid ahead. */
+  outstandingPaise: number;
+  openInvoices: OpenInvoice[];
+  payments: PaymentRow[];
+  statement: { entryDate: string; kind: string; memo: string; amountPaise: number }[];
+}
+
+export interface AllocationInput {
+  invoiceId: string;
+  amountPaise: number;
+  tdsPaise: number;
+}
+
+export interface PaymentInput {
+  accountId: string;
+  shipperId: string;
+  receivedOn: string;
+  mode: PaymentMode;
+  reference: string | null;
+  amountPaise: number;
+  notify: boolean;
+  allocations: AllocationInput[];
+}
+
 export interface FinanceApi {
+  receivables(accountId: string): Promise<{ ageing: AgeingRow[]; writeOffs: WriteOffRow[] }>;
+  findShippers(accountId: string, text: string): Promise<{ id: string; name: string }[]>;
+  shipperAccount(shipperId: string): Promise<ShipperAccount>;
+  recordPayment(input: PaymentInput): Promise<{ id: string; ref: string }>;
+  allocatePayment(paymentId: string, allocations: AllocationInput[]): Promise<void>;
+  unallocatePayment(allocationId: string, reason: string): Promise<void>;
+  bouncePayment(paymentId: string, reason: string): Promise<void>;
+  requestWriteOff(invoiceId: string, amountPaise: number, reason: string): Promise<void>;
+  decideWriteOff(id: string, approve: boolean, reason: string): Promise<void>;
+  /** Every finance export is written to the audit log before the file is made. */
+  logFinanceExport(accountId: string, screen: string, rowCount: number): Promise<void>;
   gstStates(): Promise<{ code: string; name: string }[]>;
   invoiceQueue(accountId: string): Promise<InvoiceQueueRow[]>;
   invoicePreview(

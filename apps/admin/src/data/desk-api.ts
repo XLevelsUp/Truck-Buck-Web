@@ -142,6 +142,8 @@ export interface BookingDraft {
   quantity: number;
   confirmedVia: ConfirmedVia;
   confirmationRef?: string | null;
+  /** Why an approver books for a shipper on hold or over the credit limit. */
+  creditReason?: string;
   pickup: StopInput;
   drop: StopInput;
 }

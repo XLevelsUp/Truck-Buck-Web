@@ -143,6 +143,31 @@ describe("finance", () => {
     );
   });
 
+  it("splits a payment over invoices, oldest first, with the TDS kept back", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=receivables");
+    const ageing = await screen.findByRole("region", { name: "What shippers owe" });
+    expect(await within(ageing).findByText("₹36,250.00")).toBeInTheDocument();
+    await user.click(within(ageing).getByRole("button", { name: "Chennai Mills" }));
+    await user.click(await screen.findByRole("button", { name: "Record payment" }));
+    const form = await screen.findByRole("form", { name: "Record payment" });
+    await user.type(within(form).getByLabelText("Amount received (₹)"), "20000");
+    await user.type(within(form).getByLabelText("UTR or reference"), "UTR123456");
+    await user.type(within(form).getByLabelText("TDS kept back on TB/26-27/00009"), "200");
+    await user.click(within(form).getByRole("button", { name: "Oldest first" }));
+    expect(within(form).getByLabelText("Amount for TB/26-27/00009")).toHaveValue("9800.00");
+    expect(within(form).getByLabelText("Amount for TB/26-27/00001")).toHaveValue("10200.00");
+    await user.click(within(form).getByRole("button", { name: "Save payment" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("recordPayment"));
+    expect(finance.writes[0]?.args[0]).toMatchObject({
+      reference: "UTR123456",
+      amountPaise: 2_000_000,
+      allocations: [
+        { invoiceId: "inv-9", amountPaise: 980_000, tdsPaise: 20_000 },
+        { invoiceId: "inv-1", amountPaise: 1_020_000, tdsPaise: 0 },
+      ],
+    });
+  });
+
   it("shows fare, cost and margin on a booking, only to finance roles", async () => {
     await openFinance("finance", "/bookings/booking-1");
     const panel = await screen.findByRole("region", { name: "Money" });

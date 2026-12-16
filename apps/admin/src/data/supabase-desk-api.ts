@@ -330,6 +330,7 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
         quantity: draft.quantity,
         confirmed_via: draft.confirmedVia,
         confirmation_ref: draft.confirmationRef ?? null,
+        credit_reason: draft.creditReason ?? null,
         pickup: stopJson(draft.pickup),
         drop: stopJson(draft.drop),
       };

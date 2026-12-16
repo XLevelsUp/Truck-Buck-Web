@@ -8,6 +8,7 @@ import { useToast } from "@truckbuck/ui/toaster";
 
 import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
+import { ReasonDialog } from "@/components/reason-dialog";
 import { SelectField } from "@/components/select-field";
 import { StatusBadge } from "@/components/status-badge";
 import { useConsoleApi } from "@/data/console-api-context";
@@ -26,6 +27,7 @@ import { errorMessage, normalisePhone } from "@/directory/directory-utils";
 import { INPUT_CLASS, Panel, TextField } from "@/directory/form-bits";
 import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
+import { OpsError } from "@/lib/errors";
 import { formatRupees, formatShortIST, humanize, isoToIstLocal, istLocalToIso } from "@/lib/format";
 import { RequirePermission } from "@/routes/records";
 import { useActiveMembership } from "@/tenant/tenant-context";
@@ -314,8 +316,10 @@ function BookingDesk() {
     onError: (e) => setErrors((x) => ({ ...x, fare: errorMessage(e) })),
   });
 
+  // A shipper on hold or over the limit: an approver may go on, with a reason.
+  const [creditStop, setCreditStop] = useState<string | null>(null);
   const confirm = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (creditReason?: string) => {
       // New caller: create the shipper in the same step (an existing number is picked, not duplicated).
       const shipperId =
         form.shipperId ??
@@ -338,6 +342,7 @@ function BookingDesk() {
         quantity: toInt(form.quantity) ?? 1,
         confirmedVia: form.confirmedVia,
         confirmationRef: form.confirmationRef.trim() || null,
+        ...(creditReason ? { creditReason } : {}),
         pickup: toStop(form.pickup!),
         drop: toStop(form.drop!),
       });
@@ -358,7 +363,10 @@ function BookingDesk() {
       });
       void navigate(`/bookings/${ids[0]}`);
     },
-    onError: (e) => setErrors((x) => ({ ...x, submit: errorMessage(e) })),
+    onError: (e) => {
+      if (e instanceof OpsError && e.kind === "reason_required") setCreditStop(e.message);
+      else setErrors((x) => ({ ...x, submit: errorMessage(e) }));
+    },
   });
 
   function validate(forSend: boolean): boolean {
@@ -389,7 +397,7 @@ function BookingDesk() {
 
   useHotkeys({
     "mod+Enter": () => {
-      if (!confirm.isPending && validate(false)) confirm.mutate();
+      if (creditStop === null && !confirm.isPending && validate(false)) confirm.mutate(undefined);
     },
   });
 
@@ -735,6 +743,16 @@ function BookingDesk() {
                 error={errors.confirmationRef}
               />
             </div>
+            <ReasonDialog
+              open={creditStop !== null}
+              onOpenChange={(open) => !open && setCreditStop(null)}
+              title="Credit check"
+              description={creditStop ?? ""}
+              confirmLabel="Book anyway"
+              onConfirm={async (reason) => {
+                await confirm.mutateAsync(reason);
+              }}
+            />
             {errors.submit ? (
               <p role="alert" className="mt-2 text-sm text-danger">
                 {errors.submit}
@@ -747,7 +765,7 @@ function BookingDesk() {
                 className="min-h-8"
                 loading={confirm.isPending}
                 onClick={() => {
-                  if (validate(false)) confirm.mutate();
+                  if (validate(false)) confirm.mutate(undefined);
                 }}
               >
                 Confirm {qty > 1 ? `${qty} bookings` : "booking"}{" "}

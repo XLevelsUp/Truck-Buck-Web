@@ -98,6 +98,11 @@ export const queryKeys = {
   bookingMoney: (accountId: string, id: string) => [accountId, "finance", "booking", id] as const,
   financeRules: (accountId: string) => [accountId, "finance", "rules"] as const,
   gstStates: (accountId: string) => [accountId, "gst-states"] as const,
+  receivables: (accountId: string) => [accountId, "finance", "receivables"] as const,
+  shipperAccount: (accountId: string, id: string) =>
+    [accountId, "finance", "shipper-account", id] as const,
+  financeShippers: (accountId: string, text: string) =>
+    [accountId, "finance-shippers", text] as const,
   invoiceQueue: (accountId: string) => [accountId, "finance", "invoice-queue"] as const,
   invoicePreview: (accountId: string, booking: string, extras: unknown, place: string) =>
     [accountId, "finance", "invoice-preview", booking, extras, place] as const,
