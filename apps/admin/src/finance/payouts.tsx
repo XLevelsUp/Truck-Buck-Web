@@ -20,6 +20,7 @@ import { useActiveMembership } from "@/tenant/tenant-context";
 import { FinanceTable } from "./finance-table";
 import { parseUtrs, useFinanceWrite } from "./finance-utils";
 import { PayablesPanel } from "./payables";
+import { Tds } from "./tds";
 
 type Decision = { row: PayoutRow; kind: "approve" | "reject" | "fail" };
 
@@ -233,15 +234,6 @@ function detail(r: PayoutRow): string {
   if (r.status === "approved")
     return r.fileAt ? `In bank file ${formatShortIST(r.fileAt)}` : `By ${r.approvedByName ?? ""}`;
   return `Prepared by ${r.preparedByName ?? ""}`;
-}
-
-export function Tds({ paise, pct, note }: { paise: number; pct: number; note: string | null }) {
-  return (
-    <>
-      {paise > 0 ? `${formatINR(paise)} (${pct}%)` : "—"}
-      <span className="block text-xs whitespace-normal text-muted-foreground">{note}</span>
-    </>
-  );
 }
 
 function UtrDialog({ payout, onClose }: { payout: PayoutRow; onClose: () => void }) {

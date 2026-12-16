@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { StaffRole } from "@truckbuck/types/ops";
 
 import { MockAuthProvider } from "@/auth/mock-auth-provider";
-import { parseUtrs } from "@/finance/finance-utils";
+import type { MarginRow } from "@/data/finance-api";
+import { groupMargins, monthRange, parseUtrs } from "@/finance/finance-utils";
 import {
   financeRules,
   invoicePreview,
@@ -94,7 +95,7 @@ describe("finance", () => {
   });
 
   it("issues an invoice with an extra charge, after the place of supply is picked", async () => {
-    const { user, finance } = await openFinance("finance", "/finance", (f) => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=invoices", (f) => {
       f.finance.invoiceQueue = [invoiceQueueRow({ hasGstin: false })];
       f.finance.preview = invoicePreview({ placeCode: null });
     });
@@ -124,7 +125,7 @@ describe("finance", () => {
   });
 
   it("asks for a reason to credit, and leaves the approval to someone else", async () => {
-    const { user, finance } = await openFinance("finance", "/finance", (f) => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=invoices", (f) => {
       f.finance.invoices = [
         invoiceRow(),
         invoiceRow({
@@ -227,6 +228,52 @@ describe("finance", () => {
       ],
       bad: ["TB-PO-000009 X1"],
     });
+  });
+
+  it("opens on what needs finance today", async () => {
+    await openFinance("finance", "/finance");
+    expect(await screen.findByRole("link", { name: /To invoice\s*3/ })).toHaveTextContent(
+      "1 past the 24-hour target",
+    );
+  });
+
+  it("asks a second person to lock a month, and stops when a check fails", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=month");
+    await user.click(await screen.findByRole("button", { name: "Ask to lock the month" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox"), "All checked");
+    await user.click(within(dialog).getByRole("button", { name: "Ask for approval" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("requestMonthLock"));
+    expect(finance.writes[0]?.args[2]).toBe("All checked");
+  });
+
+  it("does not offer the lock while a blocking check is open", async () => {
+    await openFinance("finance", "/finance?tab=month", (fake) => {
+      fake.finance.monthEnd.checks = fake.finance.monthEnd.checks.map((c) => ({ ...c, count: 1 }));
+    });
+    expect(await screen.findByRole("button", { name: "Ask to lock the month" })).toBeDisabled();
+    expect(screen.getByText("Fix first")).toBeInTheDocument();
+  });
+
+  it("adds up margins by lane, best first", () => {
+    const row = (lane: string, marginPaise: number): MarginRow => ({
+      bookingId: `${lane}${marginPaise}`,
+      ref: "",
+      status: "settled",
+      postedOn: "2026-11-05",
+      shipper: "",
+      transporter: null,
+      lane,
+      incomePaise: 1_000,
+      costPaise: 1_000 - marginPaise,
+      marginPaise,
+    });
+    const rows = [row("A to B", 100), row("C to D", 250), row("A to B", 100)];
+    expect(groupMargins(rows, "lane").map((g) => [g.name, g.count, g.marginPaise])).toEqual([
+      ["C to D", 1, 250],
+      ["A to B", 2, 200],
+    ]);
+    expect(monthRange("2028-02")).toEqual({ from: "2028-02-01", to: "2028-02-29" });
   });
 
   it("shows fare, cost and margin on a booking, only to finance roles", async () => {

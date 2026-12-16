@@ -264,7 +264,108 @@ export interface PayoutRow {
   approvedByName: string | null;
 }
 
+export interface MonthTotals {
+  incomePaise: number;
+  costPaise: number;
+  gstPaise: number;
+  tdsPaise: number;
+  receivedPaise: number;
+  paidPaise: number;
+}
+
+export interface MonthEnd {
+  month: string;
+  /** Only a month that is over can be locked. */
+  over: boolean;
+  period: {
+    id: string;
+    status: "open" | "lock_requested" | "locked";
+    note: string | null;
+    requestedBy: string | null;
+    requestedByName: string | null;
+    lockedByName: string | null;
+    lockedAt: string | null;
+  } | null;
+  checks: { key: string; label: string; count: number; amountPaise: number; blocking: boolean }[];
+  totals: MonthTotals;
+}
+
+export interface FinanceOverview {
+  toInvoice: number;
+  toInvoiceLate: number;
+  owedPaise: number;
+  overduePaise: number;
+  payablePaise: number;
+  payoutsToApprove: number;
+  payoutsToPay: number;
+  creditNotesWaiting: number;
+  writeOffsWaiting: number;
+  month: MonthTotals;
+  lastMonth: { month: string; status: string };
+}
+
+export interface MarginRow {
+  bookingId: string;
+  ref: string;
+  status: string;
+  postedOn: string;
+  shipper: string;
+  transporter: string | null;
+  lane: string;
+  incomePaise: number;
+  costPaise: number;
+  marginPaise: number;
+}
+
+export interface GstRegisterRow {
+  kind: "invoice" | "credit_note";
+  number: string;
+  invoiceDate: string;
+  originalNumber: string | null;
+  originalDate: string | null;
+  buyer: string;
+  gstin: string | null;
+  placeCode: string | null;
+  placeOfSupply: string | null;
+  taxMode: string | null;
+  sac: string | null;
+  ratePct: number | null;
+  subtotalPaise: number;
+  cgstPaise: number;
+  sgstPaise: number;
+  igstPaise: number;
+  roundOffPaise: number;
+  totalPaise: number;
+}
+
+export interface TdsRegisterRow {
+  ref: string;
+  paidOn: string;
+  utr: string | null;
+  transporter: string;
+  pan: string | null;
+  grossPaise: number;
+  tdsBasePaise: number;
+  tdsRatePct: number;
+  tdsPaise: number;
+  tdsNote: string | null;
+}
+
 export interface FinanceApi {
+  financeOverview(accountId: string): Promise<FinanceOverview>;
+  margins(accountId: string, from: string, to: string): Promise<MarginRow[]>;
+  monthEnd(accountId: string, month: string): Promise<MonthEnd>;
+  requestMonthLock(accountId: string, month: string, note: string): Promise<void>;
+  decideMonthLock(id: string, approve: boolean, reason: string): Promise<void>;
+  reopenMonth(id: string, reason: string): Promise<void>;
+  /** These three log themselves as exports. */
+  gstRegister(accountId: string, from: string, to: string): Promise<GstRegisterRow[]>;
+  tdsRegister(accountId: string, from: string, to: string): Promise<TdsRegisterRow[]>;
+  tallyExport(
+    accountId: string,
+    from: string,
+    to: string,
+  ): Promise<{ xml: string; count: number; ledgers: string[] }>;
   payables(accountId: string): Promise<TransporterDue[]>;
   payoutPreview(accountId: string, payableIds: string[]): Promise<PayoutPlan[]>;
   preparePayouts(

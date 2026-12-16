@@ -5,15 +5,19 @@ import { Button } from "@truckbuck/ui/button";
 
 import { PageHeader } from "@/components/page-header";
 import { InvoicesTab } from "@/finance/invoices";
+import { MonthEndTab } from "@/finance/month-end";
+import { OverviewTab } from "@/finance/overview";
 import { PayoutsTab } from "@/finance/payouts";
 import { ReceivablesTab } from "@/finance/receivables";
 import { TaxRulesPanel } from "@/finance/tax-rules";
 import { RequirePermission } from "@/routes/records";
 
 const TABS: { key: string; label: string; body: () => ReactNode }[] = [
+  { key: "overview", label: "Overview", body: () => <OverviewTab /> },
   { key: "invoices", label: "Invoices", body: () => <InvoicesTab /> },
   { key: "receivables", label: "Receivables", body: () => <ReceivablesTab /> },
   { key: "payouts", label: "Payouts", body: () => <PayoutsTab /> },
+  { key: "month", label: "Month end", body: () => <MonthEndTab /> },
   { key: "rules", label: "Tax rules", body: () => <TaxRulesPanel /> },
 ];
 

@@ -6,6 +6,7 @@ import type {
   InvoicePreview,
   InvoiceQueueRow,
   InvoiceRow,
+  MonthEnd,
   PayoutRow,
   ShipperAccount,
   TransporterDue,
@@ -237,11 +238,47 @@ export function payoutRow(overrides: Partial<PayoutRow> = {}): PayoutRow {
   };
 }
 
+const TOTALS = {
+  incomePaise: 2_000_000,
+  costPaise: 1_500_000,
+  gstPaise: 100_000,
+  tdsPaise: 0,
+  receivedPaise: 0,
+  paidPaise: 0,
+};
+
+export function monthEnd(overrides: Partial<MonthEnd> = {}): MonthEnd {
+  return {
+    month: "2026-11-01",
+    over: true,
+    period: null,
+    checks: [
+      {
+        key: "uninvoiced",
+        label: "Delivered, POD verified, not invoiced",
+        count: 2,
+        amountPaise: 500_000,
+        blocking: false,
+      },
+      {
+        key: "unbalanced",
+        label: "Journal debits less credits",
+        count: 0,
+        amountPaise: 0,
+        blocking: true,
+      },
+    ],
+    totals: TOTALS,
+    ...overrides,
+  };
+}
+
 /** In-memory FinanceApi: records writes, enforces nothing (the database does that). */
 export function createFakeFinanceApi() {
   const state = {
     money: bookingMoney(),
     rules: financeRules(),
+    monthEnd: monthEnd(),
     payables: [transporterDue()],
     payouts: [] as PayoutRow[],
     ageing: [ageingRow()],
@@ -258,6 +295,28 @@ export function createFakeFinanceApi() {
   };
   const api: FinanceApi = {
     bookingMoney: () => Promise.resolve(state.money),
+    financeOverview: () =>
+      Promise.resolve({
+        toInvoice: 3,
+        toInvoiceLate: 1,
+        owedPaise: 3_625_000,
+        overduePaise: 1_000_000,
+        payablePaise: 4_000_000,
+        payoutsToApprove: 1,
+        payoutsToPay: 0,
+        creditNotesWaiting: 0,
+        writeOffsWaiting: 0,
+        month: TOTALS,
+        lastMonth: { month: "2026-11-01", status: "open" },
+      }),
+    margins: () => Promise.resolve([]),
+    monthEnd: () => Promise.resolve(state.monthEnd),
+    requestMonthLock: (...args) => log("requestMonthLock", ...args),
+    decideMonthLock: (...args) => log("decideMonthLock", ...args),
+    reopenMonth: (...args) => log("reopenMonth", ...args),
+    gstRegister: () => Promise.resolve([]),
+    tdsRegister: () => Promise.resolve([]),
+    tallyExport: () => Promise.resolve({ xml: "", count: 0, ledgers: [] }),
     payables: () => Promise.resolve(state.payables),
     payoutPreview: (_account, ids) =>
       Promise.resolve(state.payables.filter((d) => d.payables.some((p) => ids.includes(p.id)))),

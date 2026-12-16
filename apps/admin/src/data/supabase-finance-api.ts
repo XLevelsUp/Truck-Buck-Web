@@ -37,6 +37,76 @@ export function createSupabaseFinanceApi(supabase: OpsSupabase): FinanceApi {
     }));
 
   return {
+    async financeOverview(accountId) {
+      return camel(
+        unwrapRequired(await supabase.rpc("ops_finance_overview", { p_account: accountId })),
+      );
+    },
+
+    async margins(accountId, from, to) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_margins", { p_account: accountId, p_from: from, p_to: to }),
+        ),
+      );
+    },
+
+    async gstRegister(accountId, from, to) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_gst_register", { p_account: accountId, p_from: from, p_to: to }),
+        ),
+      );
+    },
+
+    async tdsRegister(accountId, from, to) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_tds_register", { p_account: accountId, p_from: from, p_to: to }),
+        ),
+      );
+    },
+
+    async tallyExport(accountId, from, to) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_tally_export", { p_account: accountId, p_from: from, p_to: to }),
+        ),
+      );
+    },
+
+    async monthEnd(accountId, month) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_month_end", { p_account: accountId, p_month: month }),
+        ),
+      );
+    },
+
+    async requestMonthLock(accountId, month, note) {
+      unwrap(
+        await supabase.rpc("ops_request_month_lock", {
+          p_account: accountId,
+          p_month: month,
+          p_note: note,
+        }),
+      );
+    },
+
+    async decideMonthLock(id, approve, reason) {
+      unwrap(
+        await supabase.rpc("ops_decide_month_lock", {
+          p_id: id,
+          p_approve: approve,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async reopenMonth(id, reason) {
+      unwrap(await supabase.rpc("ops_reopen_month", { p_id: id, p_reason: reason }));
+    },
+
     async payables(accountId) {
       return camel(unwrapRequired(await supabase.rpc("ops_payables", { p_account: accountId })));
     },

@@ -6037,6 +6037,10 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
       }
+      ops_decide_month_lock: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: undefined
+      }
       ops_decide_payout: {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
@@ -6117,6 +6121,7 @@ export type Database = {
           storage_path: string
         }[]
       }
+      ops_finance_overview: { Args: { p_account: string }; Returns: Json }
       ops_finance_rules: { Args: { p_account: string }; Returns: Json }
       ops_find_duplicates: {
         Args: { p_account: string; p_kind: string; p_limit?: number }
@@ -6146,6 +6151,10 @@ export type Database = {
           title: string
           updated_at: string
         }[]
+      }
+      ops_gst_register: {
+        Args: { p_account: string; p_from: string; p_to: string }
+        Returns: Json
       }
       ops_has_permission: {
         Args: { p_account: string; p_permission: string }
@@ -6211,6 +6220,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      ops_margins: {
+        Args: { p_account: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       ops_mark_conversation_read: { Args: { p_id: string }; Returns: undefined }
       ops_me: {
         Args: Record<PropertyKey, never>
@@ -6274,6 +6287,10 @@ export type Database = {
           summary: string
           template_key: string
         }[]
+      }
+      ops_month_end: {
+        Args: { p_account: string; p_month: string }
+        Returns: Json
       }
       ops_my_call: { Args: { p_account: string }; Returns: Json }
       ops_notification_rules: {
@@ -6421,6 +6438,10 @@ export type Database = {
         Returns: undefined
       }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
+      ops_reopen_month: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
       ops_request_bank_change: {
         Args: {
           p_account_number: string
@@ -6443,6 +6464,10 @@ export type Database = {
       ops_request_fare_approval: {
         Args: { p_fare: number; p_quote: string; p_reason: string }
         Returns: string
+      }
+      ops_request_month_lock: {
+        Args: { p_account: string; p_month: string; p_note: string }
+        Returns: undefined
       }
       ops_request_rule_confirmation: {
         Args: {
@@ -6620,6 +6645,14 @@ export type Database = {
         Returns: string
       }
       ops_submit_pod: { Args: { p: Json; p_booking: string }; Returns: string }
+      ops_tally_export: {
+        Args: { p_account: string; p_from: string; p_to: string }
+        Returns: Json
+      }
+      ops_tds_register: {
+        Args: { p_account: string; p_from: string; p_to: string }
+        Returns: Json
+      }
       ops_template_values: {
         Args: { p_conversation: string; p_key: string }
         Returns: Json

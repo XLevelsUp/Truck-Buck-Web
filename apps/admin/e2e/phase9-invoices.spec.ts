@@ -24,7 +24,7 @@ async function openFinanceAs(page: Page, role: string) {
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in with password" }).click();
   await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible({ timeout: 20_000 });
-  await page.goto("/finance");
+  await page.goto("/finance?tab=invoices");
   await expect(page.getByRole("heading", { name: /^To invoice/ })).toBeVisible({ timeout: 20_000 });
 }
 

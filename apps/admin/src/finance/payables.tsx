@@ -17,7 +17,7 @@ import { useActiveMembership } from "@/tenant/tenant-context";
 
 import { FinanceTable } from "./finance-table";
 import { toPaise, useFinanceWrite } from "./finance-utils";
-import { Tds } from "./payouts";
+import { Tds } from "./tds";
 
 /** What is owed to transporters; tick loads to prepare one payout per transporter. */
 export function PayablesPanel() {

@@ -4,6 +4,7 @@ import { useToast } from "@truckbuck/ui/toaster";
 import { rupeesToPaise } from "@truckbuck/utils";
 
 import { useConsoleApi } from "@/data/console-api-context";
+import type { MarginRow } from "@/data/finance-api";
 import { queryKeys } from "@/data/query-keys";
 import { usePermission } from "@/hooks/use-permission";
 import { downloadCsv, toCsv } from "@/lib/csv";
@@ -31,6 +32,31 @@ export function parseUtrs(text: string, refs: string[]) {
     else bad.push(line.trim());
   }
   return { found, bad };
+}
+
+/** "2026-12" -> its first and last day. */
+export function monthRange(month: string): { from: string; to: string } {
+  const [y = 0, m = 1] = month.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${last}` };
+}
+
+/** Margin added up by shipper, transporter or lane, highest first. */
+export function groupMargins(rows: MarginRow[], by: "shipper" | "transporter" | "lane") {
+  const groups = new Map<
+    string,
+    { name: string; count: number; incomePaise: number; costPaise: number; marginPaise: number }
+  >();
+  for (const r of rows) {
+    const name = r[by] ?? "Not assigned";
+    const g = groups.get(name) ?? { name, count: 0, incomePaise: 0, costPaise: 0, marginPaise: 0 };
+    g.count += 1;
+    g.incomePaise += r.incomePaise;
+    g.costPaise += r.costPaise;
+    g.marginPaise += r.marginPaise;
+    groups.set(name, g);
+  }
+  return [...groups.values()].sort((a, b) => b.marginPaise - a.marginPaise);
 }
 
 /** Downloads rows as CSV, after writing the export to the audit log. */
