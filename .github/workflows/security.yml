@@ -25,7 +25,7 @@ jobs:
       - name: gitleaks
         run: |
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.3 \
-            git /repo --redact --no-banner --exit-code 1
+            git /repo --redact --verbose --no-banner --exit-code 1
 
   audit:
     name: Dependency audit (production deps)

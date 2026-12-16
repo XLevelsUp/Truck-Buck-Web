@@ -77,6 +77,12 @@ jobs:
     name: Playwright smoke tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # The marketing specs cover the sample trucks, rates and cities and the hi/ta
+      # drafts, which a production build hides. Same values as staging; set here only,
+      # so the verify job still builds what production serves.
+      ALLOW_SAMPLE_DATA: "true"
+      PREVIEW_UNREVIEWED_LOCALES: "true"
     steps:
       - uses: actions/checkout@v7.0.1
         with:
