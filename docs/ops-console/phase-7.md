@@ -4,8 +4,9 @@ Client phase document: **Phase 7 — Communication hub**. Builds on [phase-6.md]
 Access rules: [SECURITY.md §1b](../../SECURITY.md#1b-ops-console-appsadmin). Everything that needs a
 person is in [manual-inputs-and-follow-ups.md](manual-inputs-and-follow-ups.md).
 
-**State on 16 December 2026:** built and applied to **staging**. Not in production. No real
-provider is connected: WhatsApp, SMS and calls all run on mocks that send and dial nothing.
+**State on 16 December 2026:** the database changes and Edge Functions are in **staging and
+production**. The live console (ops.truckbuck.in) still needs its redeploy before agents see any of it.
+No real provider is connected: WhatsApp, SMS and calls all run on mocks that send and dial nothing.
 
 ## Decisions taken at the start
 
@@ -70,6 +71,18 @@ npx -y pnpm@12.16.1 --filter @truckbuck/admin test
 - Looked at in light and dark at 1366×768: inbox, templates, rules, settings, calls, call bar and
   outcome dialog. The top bar cut off "Sign out" at that width; fixed.
 - **Not checked:** the F4 rollback, sending an attachment, and playing a recording.
+
+**Production rollout, 16 December 2026**
+
+- Seven migrations applied and five Edge Functions deployed. Tables, columns, grants, policies,
+  triggers, templates and rules match staging exactly; functions differ only in comments.
+- The 39 messages queued in Phases 3 to 6 (all in the sandbox account) were cancelled. Nothing is queued.
+- `ops-comms-send` runs every minute without errors, and the sender accepts the job's secret.
+  Unsigned webhook posts and signed-out requests get 401, a wrong cron secret 403.
+- In an undone transaction, a real account's message "sent" by the mock ended as held, with the reason.
+- The Vault secrets `comms_cron_secret` and `comms_webhook_secret` were generated inside the
+  database and are not recorded anywhere else.
+- No calling numbers are set in production. Leave them empty until a telephony provider is connected.
 
 ## Notes
 

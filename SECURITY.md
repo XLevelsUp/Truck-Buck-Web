@@ -220,7 +220,7 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_comms.sql`, `ops_comms_inbox.sql`, `ops_templates.sql`, `ops_telephony.sql`, `ops_notification_rules.sql`: sender functions out of staff reach, no double send, replies through the same offer rules, 24-hour rule, template maker-checker, call outcomes and recordings, SMS fallback once, quiet hours.
 - `apps/admin/e2e/phase1.spec.ts` to `phase7-calls.spec.ts` check the rules through the real UI, in the sandbox account.
 
-Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 83 `ops_*` functions (staging, after Phase 7). This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
+Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 83 `ops_*` functions (staging and production, after Phase 7). This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
 Migrations: `supabase/migrations/20261202090000_*` to `20261209090600_ops_mock_sends_held.sql`; rollbacks in `supabase/rollbacks/`.
 
