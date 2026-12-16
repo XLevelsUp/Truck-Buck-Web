@@ -186,8 +186,8 @@ begin
 
   -- The state follows invoice, receipt and payout, in either order, and back again.
   assert app.sync_finance_state(b) = 'pod_verified', 'nothing invoiced yet';
-  insert into public.invoices (client_account_id, booking_id, shipper_id, subtotal_paise, status)
-  values (a, b, '0000009d-0000-4000-a000-000000000001', 2500000, 'issued') returning id into v_id;
+  insert into public.invoices (client_account_id, booking_id, shipper_id, subtotal_paise, status, invoice_number, invoice_date)
+  values (a, b, '0000009d-0000-4000-a000-000000000001', 2500000, 'issued', 'TEST-1', app.today_ist()) returning id into v_id;
   insert into public.receivables (client_account_id, shipper_id, invoice_id, amount_paise)
   values (a, '0000009d-0000-4000-a000-000000000001', v_id, 2500000);
   assert app.sync_finance_state(b) = 'invoiced', 'invoiced';

@@ -62,7 +62,8 @@ export function MoneyPanel({ bookingId }: { bookingId: string }) {
             : m.invoices.map((i) => (
                 <span key={i.id} className="mr-2 inline-flex items-center gap-1">
                   <span className="font-mono text-xs">{i.number ?? i.ref}</span>
-                  {formatRupees(i.totalPaise)} <StatusBadge status={i.status} />
+                  {formatRupees(i.kind === "credit_note" ? -i.totalPaise : i.totalPaise)}{" "}
+                  <StatusBadge status={i.status} />
                 </span>
               ))}
         </dd>

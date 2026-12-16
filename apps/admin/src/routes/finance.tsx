@@ -4,10 +4,12 @@ import { useSearchParams } from "react-router";
 import { Button } from "@truckbuck/ui/button";
 
 import { PageHeader } from "@/components/page-header";
+import { InvoicesTab } from "@/finance/invoices";
 import { TaxRulesPanel } from "@/finance/tax-rules";
 import { RequirePermission } from "@/routes/records";
 
 const TABS: { key: string; label: string; body: () => ReactNode }[] = [
+  { key: "invoices", label: "Invoices", body: () => <InvoicesTab /> },
   { key: "rules", label: "Tax rules", body: () => <TaxRulesPanel /> },
 ];
 

@@ -1,4 +1,11 @@
-import type { BookingMoney, FinanceApi, FinanceRules } from "@/data/finance-api";
+import type {
+  BookingMoney,
+  FinanceApi,
+  FinanceRules,
+  InvoicePreview,
+  InvoiceQueueRow,
+  InvoiceRow,
+} from "@/data/finance-api";
 
 export function bookingMoney(overrides: Partial<BookingMoney> = {}): BookingMoney {
   return {
@@ -47,11 +54,85 @@ export function financeRules(overrides: Partial<FinanceRules> = {}): FinanceRule
   };
 }
 
+export function invoiceQueueRow(overrides: Partial<InvoiceQueueRow> = {}): InvoiceQueueRow {
+  return {
+    bookingId: "booking-1",
+    ref: "TB-BK-000001",
+    status: "pod_verified",
+    shipper: "Chennai Mills",
+    hasGstin: true,
+    fromCity: "Chennai",
+    toCity: "Salem",
+    amountPaise: 2_500_000,
+    since: "2026-12-15T06:00:00Z",
+    dueAt: "2026-12-16T06:00:00Z",
+    ...overrides,
+  };
+}
+
+export function invoicePreview(overrides: Partial<InvoicePreview> = {}): InvoicePreview {
+  return {
+    bookingRef: "TB-BK-000001",
+    buyer: { name: "Chennai Mills Pvt Ltd", gstin: "33AAAAA0000A1Z9", address: "Chennai" },
+    mode: "forward",
+    ratePct: 5,
+    placeCode: "33",
+    placeName: "Tamil Nadu",
+    lines: [
+      {
+        source: "rate_card",
+        description: "Freight Chennai to Salem",
+        sac: "996511",
+        amountPaise: 2_500_000,
+      },
+    ],
+    subtotalPaise: 2_500_000,
+    cgstPaise: 62_500,
+    sgstPaise: 62_500,
+    igstPaise: 0,
+    roundOffPaise: 0,
+    totalPaise: 2_625_000,
+    dueOn: "2026-12-31",
+    detentionMinutes: 0,
+    warnings: [],
+    ready: true,
+    ...overrides,
+  };
+}
+
+export function invoiceRow(overrides: Partial<InvoiceRow> = {}): InvoiceRow {
+  return {
+    id: "inv-1",
+    ref: "TB-IN-000001",
+    kind: "invoice",
+    number: "TB/26-27/00001",
+    invoiceDate: "2026-12-16",
+    status: "issued",
+    bookingId: "booking-1",
+    bookingRef: "TB-BK-000001",
+    shipperId: "shipper-1",
+    shipper: "Chennai Mills",
+    subtotalPaise: 2_500_000,
+    taxPaise: 125_000,
+    totalPaise: 2_625_000,
+    outstandingPaise: 2_625_000,
+    dueOn: "2026-12-31",
+    reason: null,
+    requestedBy: null,
+    requestedByName: null,
+    originalNumber: null,
+    ...overrides,
+  };
+}
+
 /** In-memory FinanceApi: records writes, enforces nothing (the database does that). */
 export function createFakeFinanceApi() {
   const state = {
     money: bookingMoney(),
     rules: financeRules(),
+    invoiceQueue: [invoiceQueueRow()],
+    preview: invoicePreview(),
+    invoices: [invoiceRow()],
     writes: [] as { name: string; args: unknown[] }[],
   };
   const log = (name: string, ...args: unknown[]) => {
@@ -60,6 +141,40 @@ export function createFakeFinanceApi() {
   };
   const api: FinanceApi = {
     bookingMoney: () => Promise.resolve(state.money),
+    gstStates: () =>
+      Promise.resolve([
+        { code: "29", name: "Karnataka" },
+        { code: "33", name: "Tamil Nadu" },
+      ]),
+    invoiceQueue: () => Promise.resolve(state.invoiceQueue),
+    invoicePreview: (_booking, extras, place) =>
+      Promise.resolve({
+        ...state.preview,
+        placeCode: state.preview.placeCode ?? place,
+        lines: [
+          ...state.preview.lines,
+          ...extras.map((e) => ({
+            source: "extra",
+            description: e.description,
+            sac: "996511",
+            amountPaise: e.kind === "deduction" ? -e.amountPaise : e.amountPaise,
+          })),
+        ],
+      }),
+    issueInvoice: async (...args) => {
+      await log("issueInvoice", ...args);
+      return { id: "inv-2", number: "TB/26-27/00002" };
+    },
+    invoices: () => Promise.resolve(state.invoices),
+    requestCreditNote: (...args) => log("requestCreditNote", ...args),
+    decideCreditNote: async (...args) => {
+      await log("decideCreditNote", ...args);
+      return "TBC/26-27/00001";
+    },
+    invoicePdf: async (...args) => {
+      await log("invoicePdf", ...args);
+      return { number: "TB/26-27/00001", url: "https://files.test/invoice.pdf" };
+    },
     financeRules: () => Promise.resolve(state.rules),
     requestRuleConfirmation: (...args) => log("requestRuleConfirmation", ...args),
     decideRuleConfirmation: (...args) => log("decideRuleConfirmation", ...args),

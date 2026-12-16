@@ -211,13 +211,15 @@ begin
     end if;
 
     if v_seq between 120 and 150 then
-      insert into public.invoices (client_account_id, booking_id, shipper_id, invoice_date, place_of_supply,
+      insert into public.invoices (client_account_id, booking_id, shipper_id, invoice_number, invoice_date, place_of_supply,
         subtotal_paise, cgst_paise, sgst_paise, status)
-      values (v_account, v_booking, v_shippers[1 + (i - 1) % 10], current_date - 3, 'Tamil Nadu',
-        (18000 + i * 900) * 100, (18000 + i * 900) * 6, (18000 + i * 900) * 6, 'issued')
+      values (v_account, v_booking, v_shippers[1 + (i - 1) % 10], 'SEED-' || lpad(i::text, 3, '0'), current_date - 3, 'Tamil Nadu',
+        (18000 + i * 900) * 100, (18000 + i * 900) * 6, (18000 + i * 900) * 6, 'draft')
       returning id into v_invoice;
       insert into public.invoice_lines (client_account_id, invoice_id, description, sac_code, rate_paise, amount_paise, tax_rate_pct)
       values (v_account, v_invoice, 'Freight (sandbox)', '996511', (18000 + i * 900) * 100, (18000 + i * 900) * 100, 12);
+      -- Lines can only be written while it is a draft.
+      update public.invoices set status = 'issued' where id = v_invoice;
       insert into public.receivables (client_account_id, shipper_id, invoice_id, amount_paise, received_paise, due_on, status)
       values (v_account, v_shippers[1 + (i - 1) % 10], v_invoice, (18000 + i * 900) * 112,
         case when v_seq >= 130 then (18000 + i * 900) * 112 else 0 end, current_date + 12,

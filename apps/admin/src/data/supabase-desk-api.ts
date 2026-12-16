@@ -1,6 +1,7 @@
 import type { Json, TablesInsert } from "@truckbuck/types/database";
 
 import { OpsError, toOpsError, unwrap, unwrapRequired, unwrapRows } from "@/lib/errors";
+import { invokeFunction } from "@/lib/invoke";
 import type { OpsSupabase } from "@/lib/supabase";
 
 import type {
@@ -107,23 +108,8 @@ const stopJson = (stop: StopInput) => ({
 });
 
 export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
-  /** Calls an Edge Function and turns its `{ error }` body into an OpsError. */
-  async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T> {
-    const result = await supabase.functions.invoke<T & { error?: string }>(name, { body });
-    if (result.error || !result.data || result.data.error) {
-      let message = result.data?.error;
-      const context = (result.error as { context?: Response } | null)?.context;
-      if (!message && context && typeof context.json === "function") {
-        try {
-          message = ((await context.json()) as { error?: string }).error;
-        } catch {
-          /* not JSON */
-        }
-      }
-      throw new OpsError("unknown", message ?? "The server could not do that. Try again.");
-    }
-    return result.data;
-  }
+  const invoke = <T>(name: string, body: Record<string, unknown>) =>
+    invokeFunction<T>(supabase, name, body);
 
   return {
     async listTruckTypes() {

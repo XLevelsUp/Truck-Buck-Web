@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { StaffRole } from "@truckbuck/types/ops";
 
 import { MockAuthProvider } from "@/auth/mock-auth-provider";
-import { financeRules } from "@/test/finance-fixtures";
+import { financeRules, invoicePreview, invoiceQueueRow, invoiceRow } from "@/test/finance-fixtures";
 import { createFakeApi, membership } from "@/test/fixtures";
 
 import { AppProviders } from "./providers";
@@ -83,6 +83,64 @@ describe("finance", () => {
     });
     expect(await screen.findByText(/waiting for approval/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
+  });
+
+  it("issues an invoice with an extra charge, after the place of supply is picked", async () => {
+    const { user, finance } = await openFinance("finance", "/finance", (f) => {
+      f.finance.invoiceQueue = [invoiceQueueRow({ hasGstin: false })];
+      f.finance.preview = invoicePreview({ placeCode: null });
+    });
+    await user.click(await screen.findByRole("button", { name: /Prepare invoice/ }));
+    const draft = await screen.findByRole("region", { name: "Invoice for TB-BK-000001" });
+    const issue = await within(draft).findByRole("button", { name: "Issue invoice" });
+    expect(issue).toBeDisabled();
+    await user.type(within(draft).getByLabelText("Amount (₹)"), "1,250.50");
+    await user.type(within(draft).getByLabelText("What for"), "4 hours at the drop");
+    await user.click(within(draft).getByRole("button", { name: "Add line" }));
+    expect(await within(draft).findByText("₹1,250.50")).toBeInTheDocument();
+    await user.selectOptions(await within(draft).findByLabelText("Place of supply"), "33");
+    await waitFor(() => expect(issue).toBeEnabled());
+    await user.click(issue);
+    await waitFor(() =>
+      expect(finance.writes).toEqual([
+        {
+          name: "issueInvoice",
+          args: [
+            "booking-1",
+            [{ kind: "detention", description: "4 hours at the drop", amountPaise: 125_050 }],
+            "33",
+          ],
+        },
+      ]),
+    );
+  });
+
+  it("asks for a reason to credit, and leaves the approval to someone else", async () => {
+    const { user, finance } = await openFinance("finance", "/finance", (f) => {
+      f.finance.invoices = [
+        invoiceRow(),
+        invoiceRow({
+          id: "cn-1",
+          kind: "credit_note",
+          number: null,
+          status: "draft",
+          originalNumber: "TB/26-27/00009",
+          requestedBy: "staff-finance",
+        }),
+      ];
+    });
+    await user.click(await screen.findByRole("button", { name: "Credit TB/26-27/00001" }));
+    expect(screen.queryByRole("button", { name: /Approve credit/ })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Request credit note" }));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("Give a reason");
+    await user.type(within(dialog).getByLabelText(/Reason/), "Two cartons short");
+    await user.click(within(dialog).getByRole("button", { name: "Request credit note" }));
+    await waitFor(() =>
+      expect(finance.writes).toEqual([
+        { name: "requestCreditNote", args: ["inv-1", null, "Two cartons short"] },
+      ]),
+    );
   });
 
   it("shows fare, cost and margin on a booking, only to finance roles", async () => {

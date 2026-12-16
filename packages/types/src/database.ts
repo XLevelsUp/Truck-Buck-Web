@@ -1786,6 +1786,22 @@ export type Database = {
           },
         ]
       }
+      gst_states: {
+        Row: {
+          code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          name: string
+        }
+        Update: {
+          code?: string
+          name?: string
+        }
+        Relationships: []
+      }
       holidays: {
         Row: {
           client_account_id: string
@@ -2062,21 +2078,34 @@ export type Database = {
       invoices: {
         Row: {
           booking_id: string | null
+          buyer: Json | null
           cgst_paise: number
           client_account_id: string
           created_at: string
           created_by: string | null
+          decision_reason: string | null
           id: string
           igst_paise: number
           invoice_date: string | null
           invoice_number: string | null
+          issued_at: string | null
+          issued_by: string | null
+          kind: string
+          original_id: string | null
           pdf_attachment_id: string | null
+          pdf_path: string | null
+          place_code: string | null
           place_of_supply: string | null
+          reason: string | null
           ref: string
+          requested_by: string | null
+          round_off_paise: number
+          seller: Json | null
           sgst_paise: number
           shipper_id: string
           status: string
           subtotal_paise: number
+          tax_mode: string | null
           total_paise: number | null
           updated_at: string
           updated_by: string | null
@@ -2084,42 +2113,68 @@ export type Database = {
         ComputedFields: never
         Insert: {
           booking_id?: string | null
+          buyer?: Json | null
           cgst_paise?: number
           client_account_id: string
           created_at?: string
           created_by?: string | null
+          decision_reason?: string | null
           id?: string
           igst_paise?: number
           invoice_date?: string | null
           invoice_number?: string | null
+          issued_at?: string | null
+          issued_by?: string | null
+          kind?: string
+          original_id?: string | null
           pdf_attachment_id?: string | null
+          pdf_path?: string | null
+          place_code?: string | null
           place_of_supply?: string | null
+          reason?: string | null
           ref: string
+          requested_by?: string | null
+          round_off_paise?: number
+          seller?: Json | null
           sgst_paise?: number
           shipper_id: string
           status?: string
           subtotal_paise?: number
+          tax_mode?: string | null
           total_paise?: never
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           booking_id?: string | null
+          buyer?: Json | null
           cgst_paise?: number
           client_account_id?: string
           created_at?: string
           created_by?: string | null
+          decision_reason?: string | null
           id?: string
           igst_paise?: number
           invoice_date?: string | null
           invoice_number?: string | null
+          issued_at?: string | null
+          issued_by?: string | null
+          kind?: string
+          original_id?: string | null
           pdf_attachment_id?: string | null
+          pdf_path?: string | null
+          place_code?: string | null
           place_of_supply?: string | null
+          reason?: string | null
           ref?: string
+          requested_by?: string | null
+          round_off_paise?: number
+          seller?: Json | null
           sgst_paise?: number
           shipper_id?: string
           status?: string
           subtotal_paise?: number
+          tax_mode?: string | null
           total_paise?: never
           updated_at?: string
           updated_by?: string | null
@@ -2140,10 +2195,38 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "invoices_issued_by_fkey"
+            columns: ["issued_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_original_id_client_account_id_fkey"
+            columns: ["original_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
             foreignKeyName: "invoices_pdf_attachment_id_fkey"
             columns: ["pdf_attachment_id"]
             isOneToOne: false
             referencedRelation: "attachments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_place_code_fkey"
+            columns: ["place_code"]
+            isOneToOne: false
+            referencedRelation: "gst_states"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "invoices_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
           {
@@ -3330,15 +3413,18 @@ export type Database = {
           client_account_id: string
           created_at: string
           created_by: string | null
+          credited_paise: number
           due_on: string | null
           id: string
           invoice_id: string | null
+          outstanding_paise: number | null
           received_paise: number
           shipper_id: string
           status: string
           tds_paise: number
           updated_at: string
           updated_by: string | null
+          written_off_paise: number
         }
         ComputedFields: never
         Insert: {
@@ -3346,30 +3432,36 @@ export type Database = {
           client_account_id: string
           created_at?: string
           created_by?: string | null
+          credited_paise?: number
           due_on?: string | null
           id?: string
           invoice_id?: string | null
+          outstanding_paise?: never
           received_paise?: number
           shipper_id: string
           status?: string
           tds_paise?: number
           updated_at?: string
           updated_by?: string | null
+          written_off_paise?: number
         }
         Update: {
           amount_paise?: number
           client_account_id?: string
           created_at?: string
           created_by?: string | null
+          credited_paise?: number
           due_on?: string | null
           id?: string
           invoice_id?: string | null
+          outstanding_paise?: never
           received_paise?: number
           shipper_id?: string
           status?: string
           tds_paise?: number
           updated_at?: string
           updated_by?: string | null
+          written_off_paise?: number
         }
         Relationships: [
           {
@@ -5592,6 +5684,10 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
       }
+      ops_decide_credit_note: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: string
+      }
       ops_decide_fare_approval: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
@@ -5735,6 +5831,19 @@ export type Database = {
           window_open: boolean
         }[]
       }
+      ops_invoice_preview: {
+        Args: { p_booking: string; p_extras?: Json; p_place?: string }
+        Returns: Json
+      }
+      ops_invoice_queue: { Args: { p_account: string }; Returns: Json }
+      ops_invoices: {
+        Args: { p_account: string; p_scope?: string; p_text?: string }
+        Returns: Json
+      }
+      ops_issue_invoice: {
+        Args: { p_booking: string; p_extras?: Json; p_place?: string }
+        Returns: Json
+      }
       ops_link_conversation: {
         Args: { p_booking: string; p_id: string }
         Returns: undefined
@@ -5866,6 +5975,10 @@ export type Database = {
           submitted_by_me: boolean
         }[]
       }
+      ops_prepare_invoice_pdf: {
+        Args: { p_id: string; p_send?: boolean }
+        Returns: Json
+      }
       ops_prepare_quote_send: {
         Args: { p_fare: number; p_quote: string }
         Returns: Json
@@ -5939,6 +6052,10 @@ export type Database = {
       }
       ops_request_counter_approval: {
         Args: { p_offer: string; p_reason: string }
+        Returns: string
+      }
+      ops_request_credit_note: {
+        Args: { p_amount_paise: number; p_invoice: string; p_reason: string }
         Returns: string
       }
       ops_request_fare_approval: {
