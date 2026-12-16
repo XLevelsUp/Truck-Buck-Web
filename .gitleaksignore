@@ -1,5 +1,8 @@
 # Reviewed false positives, one exact fingerprint each (commit:file:rule:line).
-# Never add a real secret here: rotate it instead.
+# Never add a real secret here: rotate it instead. Do not quote the flagged
+# code in a comment, or the scan flags the comment as well.
 
-# `apiSecret: raw.GA4_API_SECRET` is a variable reference, not a value.
+# A reference to the GA4 environment variable, not its value.
 429db659daa4d89a3966e5462f7242ae46b389ef:apps/marketing/src/env.server.ts:generic-api-key:231
+# An earlier comment in this file that quoted the line above.
+e3683b93728601fe28de6b8b90144f65234a043d:.gitleaksignore:generic-api-key:4
