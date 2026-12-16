@@ -129,11 +129,24 @@ begin
     -- Owner succeeds.
     v_booking := pg_temp.sm_booking(t.from_state, true,
       case when t.from_state = 'exception' then t.to_state end);
-    perform pg_temp.sm_as(v_allowed);
-    v_result := public.ops_transition_booking(v_booking, t.to_state, 'Test transition reason', v_fields);
-    execute 'reset role';
-    assert (select status from public.bookings where id = v_booking) = t.to_state,
-      format('%s could not move %s -> %s', v_allowed, t.from_state, t.to_state);
+    if t.to_state in ('invoiced', 'paid', 'settled') then
+      -- These follow the invoice, the receipt and the payout; nobody sets them (Phase 9).
+      begin
+        perform pg_temp.sm_as(v_allowed);
+        perform public.ops_transition_booking(v_booking, t.to_state, 'Test transition reason', v_fields);
+        raise exception using errcode = 'TB001',
+          message = format('%s -> %s must not be set by hand', t.from_state, t.to_state);
+      exception when check_violation then
+        if sqlerrm not like 'This step follows%' then raise; end if;
+      end;
+      execute 'reset role';
+    else
+      perform pg_temp.sm_as(v_allowed);
+      v_result := public.ops_transition_booking(v_booking, t.to_state, 'Test transition reason', v_fields);
+      execute 'reset role';
+      assert (select status from public.bookings where id = v_booking) = t.to_state,
+        format('%s could not move %s -> %s', v_allowed, t.from_state, t.to_state);
+    end if;
 
     -- Non-owner refused.
     if v_denied is not null then
@@ -307,39 +320,32 @@ end $$;
 -- 4. Maker-checker payouts.
 -- ---------------------------------------------------------------------------
 do $$
-declare v_payable uuid; v_payout uuid;
+declare v_payable uuid; v_payout uuid; v_maker uuid;
 begin
   insert into public.payables (client_account_id, transporter_id, kind, amount_paise)
   values ('0000001a-0000-4000-a000-000000000001', '0000001e-0000-4000-a000-000000000001', 'advance', 1000000)
   returning id into v_payable;
+  v_maker := (select staff_id from sm_users where role_key = 'finance' and account_id = '0000001a-0000-4000-a000-000000000001');
 
-  perform pg_temp.sm_as('finance');
-  insert into public.payouts (client_account_id, transporter_id, payable_ids, amount_paise, prepared_by)
-  values ('0000001a-0000-4000-a000-000000000001', '0000001e-0000-4000-a000-000000000001', array[v_payable], 1000000,
-    (select staff_id from sm_users where role_key = 'finance' and account_id = '0000001a-0000-4000-a000-000000000001'))
-  returning id into v_payout;
+  -- Finance writes only through functions (Phase 9; see ops_payouts.sql).
   begin
-    update public.payouts set approved_by = (select staff_id from sm_users where role_key = 'finance'
-      and account_id = '0000001a-0000-4000-a000-000000000001'), status = 'approved' where id = v_payout;
-    raise exception using errcode = 'TB001', message = 'the preparer must not approve their own payout';
-  exception when check_violation then null;
-  end;
-  execute 'reset role';
-
-  perform pg_temp.sm_as('ops_manager');
-  begin
-    update public.payouts set approved_by = (select staff_id from sm_users where role_key = 'ops_manager'
-      and account_id = '0000001a-0000-4000-a000-000000000001'), status = 'approved' where id = v_payout;
-    raise exception using errcode = 'TB001', message = 'ops managers must not approve payouts';
+    perform pg_temp.sm_as('finance');
+    insert into public.payouts (client_account_id, transporter_id, payable_ids, amount_paise, prepared_by)
+    values ('0000001a-0000-4000-a000-000000000001', '0000001e-0000-4000-a000-000000000001', array[v_payable], 1000000, v_maker);
+    raise exception using errcode = 'TB001', message = 'payouts must not be written directly';
   exception when insufficient_privilege then null;
   end;
   execute 'reset role';
 
-  perform pg_temp.sm_as('super_admin');
-  update public.payouts set approved_by = (select staff_id from sm_users where role_key = 'super_admin'
-    and account_id = '0000001a-0000-4000-a000-000000000001'), status = 'approved' where id = v_payout;
-  execute 'reset role';
-  assert (select approved_at is not null from public.payouts where id = v_payout), 'a second person approves';
+  -- And the table itself refuses the same person twice.
+  insert into public.payouts (client_account_id, transporter_id, payable_ids, amount_paise, prepared_by)
+  values ('0000001a-0000-4000-a000-000000000001', '0000001e-0000-4000-a000-000000000001', array[v_payable], 1000000, v_maker)
+  returning id into v_payout;
+  begin
+    update public.payouts set approved_by = v_maker, status = 'approved' where id = v_payout;
+    raise exception using errcode = 'TB001', message = 'the preparer must not approve their own payout';
+  exception when check_violation then null;
+  end;
 end $$;
 
 -- ---------------------------------------------------------------------------

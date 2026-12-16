@@ -66,7 +66,6 @@ export const navItems: readonly NavItem[] = [
     short: "Fi",
     shortcut: "g f",
     anyOf: ["finance.view"],
-    comingIn: 9,
   },
   {
     to: "/reports",

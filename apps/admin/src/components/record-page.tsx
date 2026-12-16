@@ -23,6 +23,7 @@ import { queryKeys } from "@/data/query-keys";
 import { BookingTimelinePanel, CancelBookingDialog } from "@/desk/booking-extras";
 import { Panel } from "@/directory/form-bits";
 import { ShipperBody, TransporterBody, TransporterHeader } from "@/directory/record-bodies";
+import { MoneyPanel } from "@/finance/money-panel";
 import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
@@ -30,6 +31,8 @@ import { useActiveMembership } from "@/tenant/tenant-context";
 import { BookingTripPanel } from "@/trips/booking-trip-panel";
 import { TRIP_MOVES, TRIP_STATES } from "@/trips/trip-utils";
 
+/** These follow the invoice, the receipt and the payout (Finance). */
+const FINANCE_MOVES = new Set(["invoiced", "paid", "settled"]);
 const DISPATCH_MOVES = new Set(["offered", "accepted", "assigned"]);
 const DISPATCH_STATES = new Set(["confirmed", "offered", "accepted", "assigned", "reached_pickup"]);
 
@@ -163,6 +166,7 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
           {screen === "bookings" && status && TRIP_STATES.has(status) ? (
             <BookingTripPanel bookingId={row.id} />
           ) : null}
+          {screen === "bookings" ? <MoneyPanel bookingId={row.id} /> : null}
           {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
           {screen === "bookings" ? <MessagesPanel scope={{ bookingId: row.id }} /> : null}
           {screen === "shippers" || screen === "transporters" ? (
@@ -204,7 +208,7 @@ function BookingActions({ row, state }: { row: RecordRow; state: BookingState })
   // Offering, accepting and assigning happen on the dispatch desk, which records the offer, the rate and the truck.
   // Trip moves happen in the trip tower, which logs the event, closes the check-call and tells the shipper.
   const moves = allowedTransitions(state, membership.permissions, exceptionFrom).filter(
-    (t) => !DISPATCH_MOVES.has(t.to) && !TRIP_MOVES.has(t.to),
+    (t) => !DISPATCH_MOVES.has(t.to) && !TRIP_MOVES.has(t.to) && !FINANCE_MOVES.has(t.to),
   );
 
   const move = useMutation({

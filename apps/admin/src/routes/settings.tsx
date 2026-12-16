@@ -43,6 +43,18 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
       "advance_pct",
     ],
   },
+  {
+    title: "Finance rules",
+    description:
+      "Changing GST or TDS rules on a real account locks invoices and payouts until the CA confirms again (Finance > Tax rules).",
+    keys: [
+      "gst_rules",
+      "tds_rules",
+      "invoice_series",
+      "balance_due_days",
+      "detention_rate_paise_per_hour",
+    ],
+  },
 ];
 
 export function SettingsPage() {

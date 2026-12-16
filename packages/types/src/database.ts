@@ -1619,6 +1619,173 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_accounts: {
+        Row: {
+          key: string
+          kind: string
+          name: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          kind: string
+          name: string
+          seq: number
+        }
+        Update: {
+          key?: string
+          kind?: string
+          name?: string
+          seq?: number
+        }
+        Relationships: []
+      }
+      finance_periods: {
+        Row: {
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          locked_at: string | null
+          locked_by: string | null
+          month: string
+          note: string | null
+          requested_by: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          month: string
+          note?: string | null
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          month?: string
+          note?: string | null
+          requested_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_periods_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_periods_locked_by_fkey"
+            columns: ["locked_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_periods_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_rule_confirmations: {
+        Row: {
+          ca_name: string
+          client_account_id: string
+          confirmed_on: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          fingerprint: string
+          id: string
+          note: string | null
+          requested_by: string
+          rules: NonNullable<Json>
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ca_name: string
+          client_account_id: string
+          confirmed_on: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          fingerprint: string
+          id?: string
+          note?: string | null
+          requested_by: string
+          rules: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          ca_name?: string
+          client_account_id?: string
+          confirmed_on?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          fingerprint?: string
+          id?: string
+          note?: string | null
+          requested_by?: string
+          rules?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_rule_confirmations_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_rule_confirmations_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_rule_confirmations_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           client_account_id: string
@@ -1984,6 +2151,152 @@ export type Database = {
             columns: ["shipper_id", "client_account_id"]
             isOneToOne: false
             referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
+      journal_entries: {
+        Row: {
+          booking_id: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          dedupe_key: string
+          entry_date: string
+          id: string
+          kind: string
+          memo: string
+          ref: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          dedupe_key: string
+          entry_date: string
+          id?: string
+          kind: string
+          memo: string
+          ref: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          dedupe_key?: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          memo?: string
+          ref?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "journal_entries_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_lines: {
+        Row: {
+          account: string
+          booking_id: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          credit_paise: number
+          debit_paise: number
+          entry_id: string
+          id: string
+          shipper_id: string | null
+          transporter_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account: string
+          booking_id?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          credit_paise?: number
+          debit_paise?: number
+          entry_id: string
+          id?: string
+          shipper_id?: string | null
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account?: string
+          booking_id?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          credit_paise?: number
+          debit_paise?: number
+          entry_id?: string
+          id?: string
+          shipper_id?: string | null
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_account_fkey"
+            columns: ["account"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "journal_lines_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "journal_lines_entry_id_client_account_id_fkey"
+            columns: ["entry_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "journal_lines_shipper_id_client_account_id_fkey"
+            columns: ["shipper_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "shippers"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "journal_lines_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
             referencedColumns: ["id", "client_account_id"]
           },
         ]
@@ -5151,6 +5464,7 @@ export type Database = {
           table_name: string
         }[]
       }
+      ops_booking_money: { Args: { p_booking: string }; Returns: Json }
       ops_booking_offers: {
         Args: { p_booking: string }
         Returns: {
@@ -5282,6 +5596,10 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: undefined
       }
+      ops_decide_rule_confirmation: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string }
+        Returns: undefined
+      }
       ops_dispatch_candidates: {
         Args: { p_booking: string; p_limit?: number }
         Returns: {
@@ -5350,6 +5668,7 @@ export type Database = {
           storage_path: string
         }[]
       }
+      ops_finance_rules: { Args: { p_account: string }; Returns: Json }
       ops_find_duplicates: {
         Args: { p_account: string; p_kind: string; p_limit?: number }
         Returns: {
@@ -5624,6 +5943,15 @@ export type Database = {
       }
       ops_request_fare_approval: {
         Args: { p_fare: number; p_quote: string; p_reason: string }
+        Returns: string
+      }
+      ops_request_rule_confirmation: {
+        Args: {
+          p_account: string
+          p_ca_name: string
+          p_confirmed_on: string
+          p_note?: string
+        }
         Returns: string
       }
       ops_reschedule_check_call: {

@@ -20,6 +20,7 @@ import { OpsError } from "@/lib/errors";
 import { createFakeCallsApi } from "./calls-fixtures";
 import { createFakeCommsApi } from "./comms-fixtures";
 import { createFakeDispatchApi } from "./dispatch-fixtures";
+import { createFakeFinanceApi } from "./finance-fixtures";
 import { createFakeTripsApi } from "./trips-fixtures";
 
 export const ACCOUNT_ID = "acc-1";
@@ -378,12 +379,14 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
   const trips = createFakeTripsApi();
   const comms = createFakeCommsApi();
   const calls = createFakeCallsApi();
+  const finance = createFakeFinanceApi();
   const api: ConsoleApi = {
     ...deskApi,
     ...dispatch.api,
     ...trips.api,
     ...comms.api,
     ...calls.api,
+    ...finance.api,
     decideFareApproval: (id, approve, note) => {
       if (id === "counter-appr-1") {
         for (const o of dispatch.state.offers) {
@@ -578,5 +581,6 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     trips: trips.state,
     comms: comms.state,
     calls: calls.state,
+    finance: finance.state,
   };
 }

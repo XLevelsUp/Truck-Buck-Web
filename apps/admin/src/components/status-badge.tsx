@@ -53,6 +53,15 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   delivered: "success",
   read: "success",
   held: "warning",
+  // Invoices, receivables, payables, payouts (draft, cancelled, approved, rejected here too)
+  issued: "info",
+  credit_noted: "neutral",
+  part_paid: "warning",
+  written_off: "neutral",
+  in_payout: "warning",
+  requested: "warning",
+  locked: "neutral",
+  lock_requested: "warning",
   // Templates (approved and rejected above)
   draft: "neutral",
   submitted: "warning",

@@ -161,7 +161,7 @@ export function createRoutes(): RouteObject[] {
                 },
                 {
                   path: "finance",
-                  lazy: { Component: async () => (await import("@/routes/records")).FinanceRoute },
+                  lazy: { Component: async () => (await import("@/routes/finance")).FinanceRoute },
                 },
                 {
                   path: "reports",

@@ -204,7 +204,7 @@ describe("ops console", () => {
     renderApp("/finance", { role: "finance" });
     await signIn(user);
     expect(await screen.findByRole("heading", { name: "Finance" })).toBeInTheDocument();
-    expect(screen.getByText("Arrives in phase 9.")).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "Finance" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).queryByRole("link", { name: /Leads/ })).not.toBeInTheDocument();
   });

@@ -16,6 +16,7 @@ import { createSupabaseCommsApi } from "./supabase-comms-api";
 import { createSupabaseDeskApi } from "./supabase-desk-api";
 import { createSupabaseDirectoryApi } from "./supabase-directory-api";
 import { createSupabaseDispatchApi } from "./supabase-dispatch-api";
+import { createSupabaseFinanceApi } from "./supabase-finance-api";
 import { createSupabaseFoundationApi } from "./supabase-foundation-api";
 import { createSupabaseTripsApi } from "./supabase-trips-api";
 
@@ -304,6 +305,7 @@ export function createSupabaseConsoleApi(supabase: OpsSupabase): ConsoleApi {
     ...createSupabaseDispatchApi(supabase),
     ...createSupabaseTripsApi(supabase),
     ...createSupabaseCommsApi(supabase),
+    ...createSupabaseFinanceApi(supabase),
     ...createSupabaseCallsApi(supabase),
   };
 }

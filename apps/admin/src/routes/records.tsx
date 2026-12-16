@@ -100,18 +100,6 @@ export function TicketRoute() {
   return <ScreenRoute screen="tickets" kind="record" />;
 }
 
-export function FinanceRoute() {
-  return (
-    <RequirePermission anyOf={["finance.view"]}>
-      <ComingSoonPage
-        title="Finance"
-        phase={9}
-        summary="Booking ledgers, GST invoices, receivables ageing, transporter payables and maker-checker payouts."
-      />
-    </RequirePermission>
-  );
-}
-
 export function ReportsRoute() {
   return (
     <RequirePermission anyOf={["reports.view"]}>
