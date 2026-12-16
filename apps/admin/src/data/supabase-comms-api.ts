@@ -11,6 +11,7 @@ import type {
   InboxTemplate,
   MessageRow,
   MessageStatus,
+  NotificationRule,
   Template,
 } from "./comms-api";
 import { safeName } from "./supabase-trips-api";
@@ -240,6 +241,34 @@ export function createSupabaseCommsApi(supabase: OpsSupabase): CommsApi {
               }),
         }),
       ) as unknown as { id: string; status: MessageStatus; error: string | null };
+    },
+
+    async listNotificationRules(accountId) {
+      const rows = unwrapRows(
+        await supabase.rpc("ops_notification_rules", { p_account: accountId }),
+      );
+      return rows.map((n): NotificationRule => ({
+        id: n.id,
+        templateKey: n.template_key,
+        partyType: n.party_type as NotificationRule["partyType"],
+        enabled: n.enabled,
+        channels: n.channels as NotificationRule["channels"],
+        urgent: n.urgent,
+        whatsappStatus: n.whatsapp_status as NotificationRule["whatsappStatus"],
+        smsStatus: n.sms_status as NotificationRule["smsStatus"],
+      }));
+    },
+
+    async saveNotificationRule({ id, enabled, channels, urgent }, reason) {
+      unwrap(
+        await supabase.rpc("ops_save_notification_rule", {
+          p_id: id,
+          p_enabled: enabled,
+          p_channels: channels,
+          p_urgent: urgent,
+          p_reason: reason,
+        }),
+      );
     },
 
     subscribeConversations(accountId, onChange) {

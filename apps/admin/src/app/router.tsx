@@ -178,6 +178,13 @@ export function createRoutes(): RouteObject[] {
                   },
                 },
                 {
+                  path: "settings/notifications",
+                  lazy: {
+                    Component: async () =>
+                      (await import("@/routes/notification-rules")).NotificationRulesRoute,
+                  },
+                },
+                {
                   path: "settings/templates",
                   lazy: {
                     Component: async () => (await import("@/routes/templates")).TemplatesRoute,

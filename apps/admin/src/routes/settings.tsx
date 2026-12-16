@@ -38,6 +38,8 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
       "escalate_unassigned_hours",
       "check_call_interval_hours",
       "inbox_reply_minutes",
+      "quiet_hours",
+      "call_dispositions",
       "advance_pct",
     ],
   },
@@ -89,6 +91,15 @@ export function SettingsPage() {
           </p>
           <Link to="/settings/templates" className="text-sm text-link underline">
             Open templates
+          </Link>
+        </section>
+        <section className="rounded-lg border bg-surface p-3">
+          <h2 className="text-sm font-semibold">Automatic messages</h2>
+          <p className="text-xs text-muted-foreground">
+            Which messages go out, by WhatsApp or SMS, and whether they wait for the morning.
+          </p>
+          <Link to="/settings/notifications" className="text-sm text-link underline">
+            Open notification rules
           </Link>
         </section>
       </div>

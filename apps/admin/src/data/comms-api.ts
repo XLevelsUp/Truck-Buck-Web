@@ -130,6 +130,22 @@ export interface TemplateInput {
 export type TemplateStep =
   "submitted" | "approved" | "rejected" | "discard" | "disabled" | "enabled";
 
+export type SendChannels = "whatsapp" | "whatsapp_then_sms" | "sms";
+
+/** How one automatic message goes out. */
+export interface NotificationRule {
+  id: string;
+  templateKey: string;
+  partyType: PartyType;
+  enabled: boolean;
+  channels: SendChannels;
+  /** Sent in quiet hours too. */
+  urgent: boolean;
+  /** State of the English texts; null when there is none. */
+  whatsappStatus: TemplateStatus | null;
+  smsStatus: TemplateStatus | null;
+}
+
 export type Reply =
   | { text: string | null; file: File | null }
   | { templateKey: string; language: Language; values: Record<string, string> };
@@ -158,6 +174,11 @@ export interface CommsApi {
     id: string,
     to: TemplateStep,
     options?: { reason?: string; providerTemplate?: string },
+  ): Promise<void>;
+  listNotificationRules(accountId: string): Promise<NotificationRule[]>;
+  saveNotificationRule(
+    rule: Pick<NotificationRule, "id" | "enabled" | "channels" | "urgent">,
+    reason: string,
   ): Promise<void>;
   /** Values for a template, filled from the linked booking where known. */
   templateValues(conversationId: string, key: string): Promise<Record<string, string>>;

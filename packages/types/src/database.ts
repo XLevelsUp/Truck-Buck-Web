@@ -1679,6 +1679,7 @@ export type Database = {
           disposition: string | null
           duration_seconds: number | null
           enquiry_id: string | null
+          fallback_for: string | null
           id: string
           language: string | null
           last_error: string | null
@@ -1717,6 +1718,7 @@ export type Database = {
           disposition?: string | null
           duration_seconds?: number | null
           enquiry_id?: string | null
+          fallback_for?: string | null
           id?: string
           language?: string | null
           last_error?: string | null
@@ -1754,6 +1756,7 @@ export type Database = {
           disposition?: string | null
           duration_seconds?: number | null
           enquiry_id?: string | null
+          fallback_for?: string | null
           id?: string
           language?: string | null
           last_error?: string | null
@@ -1805,6 +1808,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "enquiries"
             referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "interactions_fallback_for_fkey"
+            columns: ["fallback_for"]
+            isOneToOne: true
+            referencedRelation: "interactions"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "interactions_staff_id_fkey"
@@ -2289,6 +2299,57 @@ export type Database = {
             columns: ["edited_by"]
             isOneToOne: false
             referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_rules: {
+        Row: {
+          channels: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          party_type: string
+          template_key: string
+          updated_at: string
+          updated_by: string | null
+          urgent: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          channels?: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          party_type: string
+          template_key: string
+          updated_at?: string
+          updated_by?: string | null
+          urgent?: boolean
+        }
+        Update: {
+          channels?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          party_type?: string
+          template_key?: string
+          updated_at?: string
+          updated_by?: string | null
+          urgent?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_rules_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
             referencedColumns: ["id"]
           },
         ]
@@ -5434,6 +5495,20 @@ export type Database = {
         }[]
       }
       ops_my_call: { Args: { p_account: string }; Returns: Json }
+      ops_notification_rules: {
+        Args: { p_account: string }
+        Returns: {
+          channels: string
+          enabled: boolean
+          id: string
+          party_type: string
+          sms_status: string
+          template_key: string
+          updated_at: string
+          urgent: boolean
+          whatsapp_status: string
+        }[]
+      }
       ops_offer_booking: {
         Args: {
           p_auto_cascade?: boolean
@@ -5597,6 +5672,16 @@ export type Database = {
           p_region?: string
         }
         Returns: string
+      }
+      ops_save_notification_rule: {
+        Args: {
+          p_channels: string
+          p_enabled: boolean
+          p_id: string
+          p_reason: string
+          p_urgent: boolean
+        }
+        Returns: undefined
       }
       ops_save_quote_as: {
         Args: { p_quote: Json; p_user: string }

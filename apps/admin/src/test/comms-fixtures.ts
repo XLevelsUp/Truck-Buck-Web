@@ -5,6 +5,7 @@ import type {
   InboxTemplate,
   MessageRow,
   MessageStatus,
+  NotificationRule,
   Reply,
   Template,
 } from "@/data/comms-api";
@@ -101,6 +102,29 @@ function template(id: string, overrides: Partial<Template>): Template {
 /** In-memory messages for a booking (booking-1) and its shipper (shipper-1). */
 export function createFakeCommsApi() {
   const state = {
+    rules: [
+      {
+        id: "rule-1",
+        templateKey: "truck_assigned",
+        partyType: "shipper",
+        enabled: true,
+        channels: "whatsapp_then_sms",
+        urgent: false,
+        whatsappStatus: "approved",
+        smsStatus: "draft",
+      },
+      {
+        id: "rule-2",
+        templateKey: "trip_loaded",
+        partyType: "shipper",
+        enabled: true,
+        channels: "whatsapp",
+        urgent: false,
+        whatsappStatus: "draft",
+        smsStatus: null,
+      },
+    ] as NotificationRule[],
+    ruleReasons: [] as string[],
     messages: [
       message("msg-held", {
         occurredAt: ago(5),
@@ -227,6 +251,12 @@ export function createFakeCommsApi() {
   };
 
   const api: CommsApi = {
+    listNotificationRules: () => Promise.resolve(state.rules),
+    saveNotificationRule: ({ id, enabled, channels, urgent }, reason) => {
+      state.ruleReasons.push(reason);
+      state.rules = state.rules.map((r) => (r.id === id ? { ...r, enabled, channels, urgent } : r));
+      return Promise.resolve();
+    },
     listConversations: (_account, { scope, partyType, language }) =>
       Promise.resolve(
         state.conversations.filter(

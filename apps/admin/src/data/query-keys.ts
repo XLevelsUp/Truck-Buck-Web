@@ -93,6 +93,7 @@ export const queryKeys = {
   myCall: (accountId: string) => [accountId, "calls", "my-call"] as const,
   calls: (accountId: string, scope: string) => [accountId, "calls", "list", scope] as const,
   agentPhones: (accountId: string) => [accountId, "agent-phones"] as const,
+  notificationRules: (accountId: string) => [accountId, "notification-rules"] as const,
   templatesAll: (accountId: string) => [accountId, "templates"] as const,
   templates: (accountId: string) => [accountId, "templates", "all"] as const,
   inboxTemplates: (accountId: string) => [accountId, "templates", "inbox"] as const,

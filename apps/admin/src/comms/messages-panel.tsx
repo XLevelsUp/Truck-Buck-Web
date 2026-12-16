@@ -6,7 +6,7 @@ import { useToast } from "@truckbuck/ui/toaster";
 
 import { ReasonDialog } from "@/components/reason-dialog";
 import { StatusBadge } from "@/components/status-badge";
-import type { MessageRow, MessageScope } from "@/data/comms-api";
+import type { MessageRow, MessageScope, MessageStatus } from "@/data/comms-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
 import { errorMessage } from "@/directory/directory-utils";
@@ -20,6 +20,9 @@ import { useOpenMedia } from "./use-open-media";
 
 const scopeKey = (scope: MessageScope) =>
   "bookingId" in scope ? `booking:${scope.bookingId}` : `${scope.partyType}:${scope.partyId}`;
+
+/** States whose reason an agent should read. */
+const REASON_SHOWN = new Set<MessageStatus>(["held", "failed", "queued", "cancelled"]);
 
 /**
  * WhatsApp and SMS sent to (and received from) a booking's people or one
@@ -107,10 +110,18 @@ export function MessagesPanel({
                 {m.staffName ? ` · by ${m.staffName}` : ""}
               </p>
               {m.summary ? <p className="break-words">{m.summary}</p> : null}
-              {m.lastError &&
-              (m.status === "held" || m.status === "failed" || m.status === "queued") ? (
-                <p className={m.status === "queued" ? "text-muted-foreground" : "text-danger"}>
-                  {m.status === "queued" ? `Will try again: ${m.lastError}` : m.lastError}
+              {m.lastError && m.status && REASON_SHOWN.has(m.status) ? (
+                <p
+                  className={
+                    m.status === "held" || m.status === "failed"
+                      ? "text-danger"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {/* Waiting for the end of quiet hours is not a failed try. */}
+                  {m.status === "queued" && !m.lastError.startsWith("Quiet hours")
+                    ? `Will try again: ${m.lastError}`
+                    : m.lastError}
                 </p>
               ) : null}
               {m.direction === "inbound" && m.hasMedia ? (
