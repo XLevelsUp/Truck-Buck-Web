@@ -55,7 +55,7 @@ export function OverviewTab() {
   ];
   return (
     <div className="grid gap-3">
-      <ul className="sm:grid-cols-3 grid gap-3 xl:grid-cols-5">
+      <ul className="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
         {tiles.map(([title, value, note, tab, warn]) => (
           <li key={title}>
             <Link

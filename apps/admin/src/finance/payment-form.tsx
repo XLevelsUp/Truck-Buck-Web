@@ -112,7 +112,7 @@ export function PaymentForm({
       }}
     >
       {payment ? null : (
-        <div className="sm:grid-cols-4 grid gap-2">
+        <div className="grid gap-2 md:grid-cols-4">
           <TextField
             id="payment-amount"
             label="Amount received (₹)"

@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@truckbuck/ui/button";
+import { cn } from "@truckbuck/ui/lib/utils";
 import { formatINR, toISTDateKey } from "@truckbuck/utils";
 
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -70,7 +71,7 @@ export function ReceivablesTab() {
             <input
               aria-label="Find a shipper"
               placeholder="Find a shipper"
-              className={`${INPUT_CLASS} w-52`}
+              className={cn(INPUT_CLASS, "w-52")}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />

@@ -116,7 +116,7 @@ export function TaxRulesPanel() {
           ) : null}
           {canRecord && !data.sandbox && !data.ready && !waiting ? (
             <form
-              className="sm:grid-cols-2 grid gap-2 border-t pt-2"
+              className="grid gap-2 border-t pt-2 md:grid-cols-2"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (caName.trim()) record.mutate();
@@ -139,11 +139,11 @@ export function TaxRulesPanel() {
                 id="ca-note"
                 label="Note"
                 placeholder="e.g. email of 12 Dec"
-                className="sm:col-span-2"
+                className="md:col-span-2"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
-              <div className="sm:col-span-2 flex items-center gap-2">
+              <div className="flex items-center gap-2 md:col-span-2">
                 <Button
                   size="sm"
                   type="submit"

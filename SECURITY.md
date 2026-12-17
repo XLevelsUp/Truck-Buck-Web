@@ -206,6 +206,16 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Calls.** Agents' own numbers live in `private.staff_phones` and are shown masked. Recordings need `interactions.listen`; opening one, or a message attachment, goes through `document-url` with a `REVEAL` audit row and a 10-minute link.
 - **Templates.** The person who edits a text cannot approve it. Notification rules change only through `ops_save_notification_rule` (`settings.edit`, with a reason).
 
+### Finance (Phase 9, staging only so far)
+
+- **Written only by functions.** Direct inserts and updates on every finance table are revoked, including for finance staff. Each `ops_*` function checks the permission, and changes are audited with a reason.
+- **The journal cannot be edited.** Entries must balance, and no role can change or delete a line. Mistakes are reversed. Nothing can be posted into a locked month; only a super admin reopens one.
+- **Two people** on CA confirmation, credit notes, write-offs, payouts and month locks. The database refuses the same person twice.
+- **Real accounts are locked** for invoices and payout approval until a CA's confirmation is recorded; changing a tax rule cancels it.
+- **Full account numbers** leave the database only in the bank file (`ops_payout_file`): `finance.approve`, approved payouts only, refused if the account changed, an `EXPORT` audit row each time, nothing stored. Names that look like formulas are escaped.
+- **Exports** (registers, Tally, ageing, statements, margins) need `finance.export` and are logged. The TDS register holds full PANs, because the return needs them.
+- **Invoice PDFs** sit in the private bucket `invoice-pdfs` and open through short-lived links from `invoice-pdf`.
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -218,11 +228,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_dispatch.sql`: candidate eligibility and the explained score, offers only through functions and only to candidates, first acceptance wins and the rest are withdrawn, counter inside and above the margin with maker-checker approval, truck and driver checks, change with a reason, sweep expiry / auto-cascade / escalation, metrics, cancel frees the truck.
 - `supabase/tests/rls/ops_trip_control.sql`: trip role matrix, POD maker-checker, blocking exceptions and resume, sweep idempotency, overdue flag, detention events, tracking link hash / expiry / revoke, no phone or price on the public view.
 - `supabase/tests/rls/ops_comms.sql`, `ops_comms_inbox.sql`, `ops_templates.sql`, `ops_telephony.sql`, `ops_notification_rules.sql`: sender functions out of staff reach, no double send, replies through the same offer rules, 24-hour rule, template maker-checker, call outcomes and recordings, SMS fallback once, quiet hours.
-- `apps/admin/e2e/phase1.spec.ts` to `phase7-calls.spec.ts` check the rules through the real UI, in the sandbox account.
+- `supabase/tests/rls/ops_finance_ledger.sql`, `ops_invoices.sql`, `ops_receivables.sql`, `ops_payouts.sql`, `ops_finance_close.sql`: no direct writes, balanced and final journal, CA lock, gapless numbers, tax splits, over-allocation, credit control, TDS limits, second approver, bank file, month lock, exports.
+- `apps/admin/e2e/phase1.spec.ts` to `phase9-month-end.spec.ts` check the rules through the real UI, in the sandbox account.
 
 Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 83 `ops_*` functions (staging and production, after Phase 7). This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261209090600_ops_mock_sends_held.sql`; rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261216090400_ops_finance_close.sql` (the `20261216*` files are on staging only); rollbacks in `supabase/rollbacks/`.
 
 ---
 

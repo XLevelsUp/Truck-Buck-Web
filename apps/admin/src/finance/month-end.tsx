@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
+import { cn } from "@truckbuck/ui/lib/utils";
 import { useToast } from "@truckbuck/ui/toaster";
 import { formatDateIST, formatINR, toISTDateKey } from "@truckbuck/utils";
 
@@ -42,7 +43,7 @@ export function MonthEndTab() {
         Month
         <input
           type="month"
-          className={`${INPUT_CLASS} w-44`}
+          className={cn(INPUT_CLASS, "w-44")}
           value={month}
           max={toISTDateKey(new Date()).slice(0, 7)}
           onChange={(e) => e.target.value && setMonth(e.target.value)}

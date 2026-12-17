@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
+import { cn } from "@truckbuck/ui/lib/utils";
 import { formatDateIST, formatINR } from "@truckbuck/utils";
 
 import { useOpenFile } from "@/comms/use-open-media";
@@ -146,7 +147,7 @@ function InvoiceList() {
           <input
             aria-label="Search invoices"
             placeholder="Number, shipper or booking"
-            className={`${INPUT_CLASS} w-56`}
+            className={cn(INPUT_CLASS, "w-56")}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

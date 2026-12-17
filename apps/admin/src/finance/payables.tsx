@@ -180,8 +180,9 @@ export function PayablesPanel() {
             <span className="text-danger">{preview.error.message}</span>
           ) : (
             <span className="tabular-nums">
-              {plan.length} transporters: {formatINR(plan.reduce((s, p) => s + p.grossPaise, 0))}{" "}
-              less TDS {formatINR(plan.reduce((s, p) => s + p.tdsPaise, 0))} ={" "}
+              {plan.length === 1 ? "1 transporter" : `${plan.length} transporters`}:{" "}
+              {formatINR(plan.reduce((s, p) => s + p.grossPaise, 0))} less TDS{" "}
+              {formatINR(plan.reduce((s, p) => s + p.tdsPaise, 0))} ={" "}
               <strong>{formatINR(plan.reduce((s, p) => s + p.netPaise, 0))}</strong>
             </span>
           )}

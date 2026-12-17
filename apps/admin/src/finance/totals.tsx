@@ -13,7 +13,7 @@ export function Totals({ totals }: { totals: MonthTotals }) {
     ["Paid out", totals.paidPaise],
   ];
   return (
-    <dl className="sm:grid-cols-4 grid grid-cols-2 gap-2 text-sm xl:grid-cols-7">
+    <dl className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4 xl:grid-cols-7">
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt className="text-muted-foreground">{label}</dt>
