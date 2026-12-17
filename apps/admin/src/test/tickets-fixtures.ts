@@ -20,6 +20,7 @@ export function ticketRow(overrides: Partial<TicketRow> = {}): TicketRow {
     replyDueAt: inMinutes(20),
     firstRepliedAt: null,
     late: false,
+    escalationLevel: 0,
     updatedAt: inMinutes(-5),
     ...overrides,
   };
@@ -99,6 +100,10 @@ export function createFakeTicketsApi() {
     assignTicket: (...args) => log("assignTicket", ...args),
     updateTicket: (...args) => log("updateTicket", ...args),
     addTicketNote: (...args) => log("addTicketNote", ...args),
+    escalateTicket: async (...args) => {
+      await log("escalateTicket", ...args);
+      return 2;
+    },
     moveTicket: (...args) => log("moveTicket", ...args),
   };
   return { api, state };

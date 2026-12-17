@@ -46,7 +46,13 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
   {
     title: "Tickets",
     description: "Deadlines count business hours only (Operations) and skip holidays.",
-    keys: ["ticket_sla", "ticket_reopen_days", "ticket_resolution_codes"],
+    keys: [
+      "ticket_sla",
+      "ticket_escalation",
+      "ticket_autoclose_days",
+      "ticket_reopen_days",
+      "ticket_resolution_codes",
+    ],
   },
   {
     title: "Finance rules",

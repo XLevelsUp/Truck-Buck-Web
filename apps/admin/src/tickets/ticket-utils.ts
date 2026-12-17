@@ -25,6 +25,10 @@ export const categoryLabel = (key: string) =>
 
 export const PRIORITIES: TicketPriority[] = ["urgent", "high", "normal", "low"];
 
+/** Who has been alerted, from the second level up (the first only warns the owner). */
+const LEVELS: Record<number, string> = { 2: "team leads", 3: "ops managers", 4: "super admins" };
+export const levelLabel = (level: number): string | null => LEVELS[level] ?? null;
+
 type Deadlines = Pick<TicketRow, "status" | "dueAt" | "replyDueAt" | "firstRepliedAt">;
 
 /** The deadline that matters now: the first reply until it is given, then the solution. */
@@ -63,6 +67,12 @@ export function timelineTitle(e: TicketTimelineEntry): string {
         : text(p.to)
           ? "Opened"
           : "Changed";
+    case "escalation": {
+      if (p.step === "reply") return "No first reply in time";
+      const who = typeof p.level === "number" ? levelLabel(p.level) : null;
+      if (p.step === "asked") return `Asked ${who ?? "the next level"} for help`;
+      return who ? `Late: ${who} alerted` : "Soon late: owner warned";
+    }
     case "call":
       return `${p.direction === "inbound" ? "Call from them" : "Call to them"}${
         text(p.outcome) ? `: ${humanize(String(p.outcome)).toLowerCase()}` : ""

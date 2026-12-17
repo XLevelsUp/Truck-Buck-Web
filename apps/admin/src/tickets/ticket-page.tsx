@@ -27,6 +27,7 @@ import { TicketNoteBox } from "./ticket-note-box";
 import {
   CATEGORIES,
   categoryLabel,
+  levelLabel,
   PRIORITIES,
   ticketDue,
   timelineTitle,
@@ -63,7 +64,7 @@ export function TicketPage() {
 
 type Asking =
   | { kind: "resolve" | "handover" }
-  | { kind: "reopen" | "takeover" }
+  | { kind: "reopen" | "takeover" | "escalate" }
   | { kind: "priority"; priority: TicketPriority };
 
 function TicketView({ ticket: t }: { ticket: Ticket }) {
@@ -94,6 +95,10 @@ function TicketView({ ticket: t }: { ticket: Ticket }) {
         a.reason,
       ),
     () => "Saved",
+  );
+  const escalate = useTicketWrite(
+    (reason: string) => api.escalateTicket(t.id, reason),
+    (level) => `Alerted ${levelLabel(level) ?? "the next level"}`,
   );
   const busy = move.isPending || assign.isPending || update.isPending;
 
@@ -165,12 +170,18 @@ function TicketView({ ticket: t }: { ticket: Ticket }) {
         {t.canEdit && !done && !t.mine && t.ownerId
           ? button("Take over", () => setAsking({ kind: "takeover" }))
           : null}
+        {t.canEdit && !done && t.escalationLevel < 4
+          ? button("Escalate", () => setAsking({ kind: "escalate" }))
+          : null}
         {t.canWork && done ? button("Reopen", () => setAsking({ kind: "reopen" })) : null}
         {t.canWork && t.status === "resolved"
           ? button("Close", () => move.mutate({ to: "closed" }))
           : null}
         <span className={cn("text-sm", due.overdue && "font-medium text-danger")}>
           {done ? "" : due.text}
+          {!done && levelLabel(t.escalationLevel)
+            ? ` · with ${levelLabel(t.escalationLevel) ?? ""}`
+            : ""}
         </span>
       </div>
 
@@ -343,6 +354,16 @@ function TicketView({ ticket: t }: { ticket: Ticket }) {
         onConfirm={async (reason) => {
           if (asking?.kind === "reopen") await move.mutateAsync({ to: "open", note: reason });
           else await assign.mutateAsync({ to: staffId, reason });
+        }}
+      />
+      <ReasonDialog
+        open={asking?.kind === "escalate"}
+        onOpenChange={(o) => !o && setAsking(null)}
+        title={`Escalate ${t.ref}`}
+        description={`It alerts ${levelLabel(Math.max(t.escalationLevel + 1, 2)) ?? "the next level"}. The ticket stays with its owner.`}
+        confirmLabel="Escalate"
+        onConfirm={async (reason) => {
+          await escalate.mutateAsync(reason);
         }}
       />
       <ReasonDialog

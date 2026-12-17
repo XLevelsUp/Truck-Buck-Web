@@ -22,6 +22,8 @@ export interface TicketRow {
   replyDueAt: string | null;
   firstRepliedAt: string | null;
   late: boolean;
+  /** 0 none, 1 owner warned, 2 team leads, 3 ops managers, 4 super admins. */
+  escalationLevel: number;
   updatedAt: string;
 }
 
@@ -117,5 +119,7 @@ export interface TicketsApi {
     id: string,
     note: { body: string; told: boolean; mentions: string[] },
   ) => Promise<void>;
+  /** Alerts the next level up; returns the level reached. */
+  escalateTicket: (id: string, reason: string) => Promise<number>;
   moveTicket: (id: string, to: TicketStatus, note?: string, code?: string) => Promise<void>;
 }

@@ -82,6 +82,12 @@ export function createSupabaseTicketsApi(supabase: OpsSupabase): TicketsApi {
       );
     },
 
+    async escalateTicket(id, reason) {
+      return unwrapRequired(
+        await supabase.rpc("ops_escalate_ticket", { p_id: id, p_reason: reason }),
+      );
+    },
+
     async moveTicket(id, to, note, code) {
       unwrap(
         await supabase.rpc("ops_move_ticket", {

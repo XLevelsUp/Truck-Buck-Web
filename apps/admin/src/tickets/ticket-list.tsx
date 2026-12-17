@@ -18,7 +18,7 @@ import { humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
 import { TicketButton } from "./ticket-button";
-import { categoryLabel, ticketDue } from "./ticket-utils";
+import { categoryLabel, levelLabel, ticketDue } from "./ticket-utils";
 
 const SCOPES: { key: TicketScope; label: string }[] = [
   { key: "mine", label: "Mine" },
@@ -190,6 +190,9 @@ export function TicketList() {
                     </td>
                     <td className="px-2 py-1">
                       <StatusBadge status={t.status} />
+                      {levelLabel(t.escalationLevel) ? (
+                        <p className="text-xs text-danger">With {levelLabel(t.escalationLevel)}</p>
+                      ) : null}
                     </td>
                     <td className="px-2 py-1">{t.owner ?? "Nobody"}</td>
                   </tr>

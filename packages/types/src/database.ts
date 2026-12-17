@@ -4688,6 +4688,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           due_at: string | null
+          escalation_level: number
           first_replied_at: string | null
           id: string
           owner_id: string | null
@@ -4696,6 +4697,7 @@ export type Database = {
           priority: string
           ref: string
           reopened_count: number
+          reply_alerted_at: string | null
           reply_due_at: string | null
           resolution_code: string | null
           resolution_note: string | null
@@ -4721,6 +4723,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           due_at?: string | null
+          escalation_level?: number
           first_replied_at?: string | null
           id?: string
           owner_id?: string | null
@@ -4729,6 +4732,7 @@ export type Database = {
           priority?: string
           ref: string
           reopened_count?: number
+          reply_alerted_at?: string | null
           reply_due_at?: string | null
           resolution_code?: string | null
           resolution_note?: string | null
@@ -4753,6 +4757,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           due_at?: string | null
+          escalation_level?: number
           first_replied_at?: string | null
           id?: string
           owner_id?: string | null
@@ -4761,6 +4766,7 @@ export type Database = {
           priority?: string
           ref?: string
           reopened_count?: number
+          reply_alerted_at?: string | null
           reply_due_at?: string | null
           resolution_code?: string | null
           resolution_note?: string | null
@@ -6169,6 +6175,10 @@ export type Database = {
           mime_type: string
           storage_path: string
         }[]
+      }
+      ops_escalate_ticket: {
+        Args: { p_id: string; p_reason: string }
+        Returns: number
       }
       ops_finance_overview: { Args: { p_account: string }; Returns: Json }
       ops_finance_rules: { Args: { p_account: string }; Returns: Json }

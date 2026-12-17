@@ -118,6 +118,23 @@ describe("tickets", () => {
     );
   });
 
+  it("escalates with a reason and shows who is alerted", async () => {
+    const { user, tickets } = await open("shipper_agent", "/tickets/ticket-1", (f) => {
+      f.tickets.ticket = ticket({ status: "open", ownerId: "staff-2", escalationLevel: 2 });
+    });
+    expect(await screen.findByText(/with team leads/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Escalate" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/alerts ops managers/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole("textbox"), "No answer from the hub");
+    await user.click(within(dialog).getByRole("button", { name: "Escalate" }));
+    await waitFor(() =>
+      expect(tickets.writes).toEqual([
+        { name: "escalateTicket", args: ["ticket-1", "No answer from the hub"] },
+      ]),
+    );
+  });
+
   it("only lets people without edit rights add a note", async () => {
     const { user, tickets } = await open("dispatch_agent", "/tickets/ticket-1", (f) => {
       f.tickets.ticket = ticket({ canEdit: false });

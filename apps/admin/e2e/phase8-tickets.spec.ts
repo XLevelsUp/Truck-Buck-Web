@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Phase 8 F1 (ticket desk) against a real Supabase project (staging), sandbox
+ * Phase 8 F1 and F2 (ticket desk, escalation) against a real Supabase project (staging), sandbox
  * account. Needs E2E_STAFF_PASSWORD; skipped without it.
  *
- * A team lead opens an internal ticket, takes it, writes a note, solves it and
- * closes it. Nobody outside is messaged; one closed ticket stays behind.
+ * A team lead opens an internal ticket, takes it, writes a note, escalates,
+ * solves and closes it. Nobody outside is messaged (the sandbox's other team
+ * leads get one alert); one closed ticket stays behind.
  */
 
 const PASSWORD = process.env.E2E_STAFF_PASSWORD ?? "";
@@ -55,6 +56,12 @@ test("a team lead opens, takes, solves and closes a ticket", async ({ page }) =>
   await expect(
     page.getByRole("list", { name: "Timeline" }).getByText("Checked by the browser test"),
   ).toBeVisible({ timeout: 20_000 });
+
+  await actions.getByRole("button", { name: "Escalate" }).click();
+  const ask = page.getByRole("dialog");
+  await ask.getByRole("textbox").fill("Browser test asks for help");
+  await ask.getByRole("button", { name: "Escalate" }).click();
+  await expect(actions.getByText(/with team leads/)).toBeVisible({ timeout: 20_000 });
 
   await actions.getByRole("button", { name: /^Solve/ }).click();
   const solve = page.getByRole("dialog");
