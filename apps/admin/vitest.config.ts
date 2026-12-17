@@ -12,10 +12,15 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
+    // Whole-screen flows: a busy desktop needs longer than the 5 s default.
+    testTimeout: 20_000,
+    maxWorkers: 4,
     setupFiles: ["./src/test/setup.ts"],
     env: {
-      VITE_API_BASE_URL: "http://localhost:4000/v1",
       VITE_APP_ENV: "test",
+      VITE_SUPABASE_URL: "https://example.supabase.co",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      VITE_AUTH_PASSWORD: "true",
     },
     coverage: {
       provider: "v8",

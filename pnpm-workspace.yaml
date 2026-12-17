@@ -42,12 +42,21 @@ catalog:
   "@tanstack/react-query-devtools": ^5.105.0
   react-hook-form: ^7.91.0
   "@hookform/resolvers": ^6.0.2
+  # Ops Console (apps/admin)
+  "@supabase/supabase-js": ^2.120.0
+  cmdk: ^1.1.1
+  # v9 is out; stay on 8 until the admin tables are migrated deliberately.
+  "@tanstack/react-table": ^8.21.3
+  # Trip map (OpenStreetMap tiles); lazy-loaded behind src/lib/map.
+  leaflet: ^1.9.4
+  "@types/leaflet": ^1.9.23
 
   # Build
   # TypeScript 7 (native compiler) is out, but typescript-eslint's typed
   # linting supports `>=4.8.4 <6.1.0`. Pin to 6.0.x until it supports 7.
   typescript: ~6.0.3
-  vite: ^8.3.5
+  # ~ keeps security patches (GHSA-p4f5-76q4-ffq7, fixed in 8.3.7) without a new minor.
+  vite: ~8.3.7
   "@vitejs/plugin-react": ^6.1.2
   tailwindcss: ^4.3.3
   "@tailwindcss/vite": ^4.3.3
@@ -90,3 +99,5 @@ catalog:
   "@testing-library/user-event": ^14.6.8
   "@playwright/test": ^1.64.1
   "@axe-core/playwright": ^4.14.0
+  # RLS test runner (scripts/test-rls.mjs)
+  postgres: ^3.4.10

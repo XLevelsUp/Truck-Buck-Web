@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1.7
 # Build from the REPO ROOT:
 #   docker build -f apps/admin/Dockerfile \
-#     --build-arg VITE_API_BASE_URL=https://api.truckbuck.in/v1 \
+#     --build-arg VITE_SUPABASE_URL=https://piomhjqpszgovxsqpuyo.supabase.co \
+#     --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_... \
+#     --build-arg VITE_STAFF_GOOGLE_DOMAIN=truckbuck.in \
 #     --build-arg VITE_APP_ENV=production \
 #     -t truckbuck/admin .
 #
@@ -30,9 +32,17 @@ COPY --from=pruner /repo/out/json/ .
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile
 COPY --from=pruner /repo/out/full/ .
-ARG VITE_API_BASE_URL
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
+ARG VITE_STAFF_GOOGLE_DOMAIN=
+ARG VITE_AUTH_EMAIL_OTP=false
 ARG VITE_APP_ENV=production
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+# Password sign-in is development/E2E only: always off in images.
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
+    VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY \
+    VITE_STAFF_GOOGLE_DOMAIN=$VITE_STAFF_GOOGLE_DOMAIN \
+    VITE_AUTH_EMAIL_OTP=$VITE_AUTH_EMAIL_OTP \
+    VITE_AUTH_PASSWORD=false \
     VITE_APP_ENV=$VITE_APP_ENV
 RUN pnpm turbo run build --filter=@truckbuck/admin
 

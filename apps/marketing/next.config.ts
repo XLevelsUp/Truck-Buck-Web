@@ -67,6 +67,16 @@ const nextConfig: NextConfig = {
           gtm: Boolean(process.env.NEXT_PUBLIC_GTM_ID),
         }),
       },
+      // Shipper tracking pages: private to the link holder (after the site-wide
+      // headers, so its Referrer-Policy wins).
+      {
+        source: "/track/:token",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
     ]);
   },
 };

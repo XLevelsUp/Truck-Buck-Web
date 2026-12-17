@@ -1,0 +1,109 @@
+import type { ReactNode } from "react";
+
+import { roleLabel } from "@truckbuck/types/ops";
+
+import { ListPage } from "@/components/list-page";
+import { PageHeader } from "@/components/page-header";
+import { RecordPage } from "@/components/record-page";
+import type { RecordScreen } from "@/data/console-api";
+import { BookingListActions, DuplicatesLink, ShipperListActions } from "@/directory/list-actions";
+import { usePermission } from "@/hooks/use-permission";
+import { SCREEN_QUERIES } from "@/records/screen-queries";
+import { ComingSoonPage } from "@/routes/coming-soon";
+import { useActiveMembership } from "@/tenant/tenant-context";
+
+/** Hides a screen from roles without any of the permissions. The database refuses them anyway. */
+export function RequirePermission({
+  anyOf,
+  children,
+}: {
+  anyOf: readonly string[];
+  children: ReactNode;
+}) {
+  const allowed = usePermission(anyOf);
+  const { roleKey, roleName } = useActiveMembership();
+  if (allowed) return children;
+  return (
+    <>
+      <PageHeader title="Not available for your role" />
+      <p className="text-sm text-muted-foreground">
+        {roleLabel(roleKey, roleName)} can&apos;t open this screen. Ask your ops manager if you need
+        it.
+      </p>
+    </>
+  );
+}
+
+function ScreenRoute({
+  screen,
+  kind,
+  actions,
+}: {
+  screen: RecordScreen;
+  kind: "list" | "record";
+  actions?: ReactNode;
+}) {
+  return (
+    <RequirePermission anyOf={[`${SCREEN_QUERIES[screen].module}.view`]}>
+      {kind === "list" ? (
+        <ListPage key={screen} screen={screen} actions={actions} />
+      ) : (
+        <RecordPage screen={screen} />
+      )}
+    </RequirePermission>
+  );
+}
+
+export function EnquiriesRoute() {
+  return <ScreenRoute screen="enquiries" kind="list" />;
+}
+
+export function EnquiryRoute() {
+  return <ScreenRoute screen="enquiries" kind="record" />;
+}
+
+export function BookingsRoute() {
+  return <ScreenRoute screen="bookings" kind="list" actions={<BookingListActions />} />;
+}
+
+export function BookingRoute() {
+  return <ScreenRoute screen="bookings" kind="record" />;
+}
+
+export function ShippersRoute() {
+  return <ScreenRoute screen="shippers" kind="list" actions={<ShipperListActions />} />;
+}
+
+export function ShipperRoute() {
+  return <ScreenRoute screen="shippers" kind="record" />;
+}
+
+export function TransportersRoute() {
+  return (
+    <ScreenRoute
+      screen="transporters"
+      kind="list"
+      actions={<DuplicatesLink kind="transporter" permission="transporters.edit" />}
+    />
+  );
+}
+
+export function TransporterRoute() {
+  return <ScreenRoute screen="transporters" kind="record" />;
+}
+
+export function TicketsRoute() {
+  return <ScreenRoute screen="tickets" kind="list" />;
+}
+
+export function ReportsRoute() {
+  return (
+    <RequirePermission anyOf={["reports.view"]}>
+      <ComingSoonPage
+        title="Reports"
+        phase={11}
+        summary="Role-aware dashboards and standard reports (funnel, lanes, transporter and shipper scorecards, finance, workforce)."
+      />
+    </RequirePermission>
+  );
+}

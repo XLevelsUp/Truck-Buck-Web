@@ -158,7 +158,7 @@ HTML where the browser already does it better. Every user-visible default string
 | `PriceBreakdown(Row)`                       | `dl`                  | Integer paise in; `₹1,23,456` out (`formatINR`). `line` · `discount` · `total`.                                                                                                                                                 |
 | `MapContainer`                              | `figure`              | Reserves the ratio, shows a static placeholder, always has a text label. Maps JS loads on interaction (Phase 4).                                                                                                                |
 | `StatusTimeline`                            | `ol`                  | Requested → Accepted → Driver assigned → In transit → Delivered.                                                                                                                                                                |
-| `Logo`                                      | inline SVG            | `horizontal` · `stacked` · `mark`; themed by tokens.                                                                                                                                                                            |
+| `Logo`                                      | inline SVG            | `stacked` (default) · `mark`; themed by tokens.                                                                                                                                                                                 |
 
 ## 6. Iconography
 
@@ -172,25 +172,28 @@ HTML where the browser already does it better. Every user-visible default string
 
 ## 7. Logo
 
-**Construction.** A rounded road-blue tile, a geometric white **TB** monogram, and three amber
-**lane dashes**: the road the network runs on. The wordmark "TruckBuck" is drawn from the same
-stroke system rather than set in a font, so it renders identically everywhere and needs no font
-licence.
+**Construction.** The client-supplied mark: an orange **buck** (antlers and head, the brand
+name) leaping over a black **swoosh** (the road). The wordmark is "TRUCK" in ink and "BUCK" in
+logo orange (`#FC8603`, token `logo-accent`). Paths are traced from the approved artwork in
+`docs/brand/` into `packages/ui/src/brand/logo-geometry.ts`, so it renders identically everywhere
+and needs no font. In dark mode the ink (swoosh, "TRUCK") turns white; orange stays. Logo orange is
+for the logo only: the site keeps its blue primary and amber CTA.
 
-| Lockup      | Use                              | File                                                                                                                                |
-| ----------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Horizontal  | Header, footer, documents        | `/brand/truckbuck-horizontal.svg` · `-reversed.svg`                                                                                 |
-| Stacked     | Splash, square placements, merch | `/brand/truckbuck-stacked.svg` · `-reversed.svg`                                                                                    |
-| Mark        | Favicon, app icon, avatars       | `/brand/truckbuck-mark.svg`                                                                                                         |
-| Favicon set | Browser tab, iOS, Android        | `favicon.svg`, `icon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (80% safe zone) |
-| OG template | Share previews                   | `src/lib/og.tsx`: brand-blue field, headline, lane dashes. One call per route.                                                      |
+| Lockup      | Use                               | File                                                                                                                                |
+| ----------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Stacked     | Header, footer, documents, splash | `/brand/truckbuck-stacked.svg` · `-reversed.svg`                                                                                    |
+| Mark        | Favicon, app icon, avatars        | `/brand/truckbuck-mark.svg`                                                                                                         |
+| Favicon set | Browser tab, iOS, Android         | `favicon.svg`, `icon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (80% safe zone) |
+| OG template | Share previews                    | `src/lib/og.tsx`: brand-blue field, reversed logo, headline. One call per route.                                                    |
 
 All are generated at build time from `logo-geometry.ts` + tokens. Nothing is hand-exported.
 
-- **Clear space:** at least twice the lane-dash height on every side.
-- **Minimum size:** mark 16px; horizontal lockup 96px wide.
-- **Don't:** recolour the tile, rotate or stretch it, add effects or shadows, place the
-  positive lockup on photos (use `-reversed`), or rebuild the wordmark in a font.
+- **Clear space:** at least the height of the "TRUCK" letters on every side.
+- **Minimum size:** mark 16px; stacked lockup 40px tall. Below that, use the mark alone.
+- **Layout:** always the buck above "TRUCK BUCK", as supplied. There is no side-by-side version.
+- **Don't:** recolour the buck or the wordmark, rotate or stretch it, add effects or shadows,
+  place the positive lockup on dark backgrounds or photos (use `-reversed`), or rebuild the
+  wordmark in a font.
 
 ## 8. Imagery
 

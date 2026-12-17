@@ -2,12 +2,17 @@ import { lazy, type ReactNode, Suspense, useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 
 import { Toaster } from "@truckbuck/ui/toaster";
+import { TooltipProvider } from "@truckbuck/ui/tooltip";
 
-import { ApiClientProvider } from "@/api/api-context";
 import { AuthContextProvider } from "@/auth/auth-context";
 import type { AuthProvider } from "@/auth/auth-provider";
-import { MockAuthProvider } from "@/auth/mock-auth-provider";
-import { TenantProvider } from "@/tenant/tenant-context";
+import { SupabaseAuthProvider } from "@/auth/supabase-auth-provider";
+import type { ConsoleApi } from "@/data/console-api";
+import { ConsoleApiProvider } from "@/data/console-api-context";
+import { createSupabaseConsoleApi } from "@/data/supabase-console-api";
+import { HotkeysProvider } from "@/hotkeys/use-hotkeys";
+import { getOpsSupabase } from "@/lib/supabase";
+import { AccountProvider } from "@/tenant/tenant-context";
 
 import { createQueryClient } from "./query-client";
 
@@ -21,22 +26,33 @@ const ReactQueryDevtools = import.meta.env.DEV
 
 interface AppProvidersProps {
   children: ReactNode;
-  /** Injectable for tests. Defaults to the mock until the real API exists. */
+  /** Injectable for tests. Default: Supabase Auth. */
   authProvider?: AuthProvider;
+  /** Injectable for tests. Default: Supabase (RLS-enforced). */
+  api?: ConsoleApi;
 }
 
-export function AppProviders({ children, authProvider }: AppProvidersProps) {
+export function AppProviders({ children, authProvider, api }: AppProvidersProps) {
   const [queryClient] = useState(createQueryClient);
-  const [auth] = useState<AuthProvider>(() => authProvider ?? new MockAuthProvider());
+  const [auth] = useState<AuthProvider>(
+    () => authProvider ?? new SupabaseAuthProvider(getOpsSupabase()),
+  );
+  const [consoleApi] = useState<ConsoleApi>(
+    () => api ?? createSupabaseConsoleApi(getOpsSupabase()),
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider provider={auth}>
-        <TenantProvider>
-          <ApiClientProvider>
-            <Toaster>{children}</Toaster>
-          </ApiClientProvider>
-        </TenantProvider>
+        <AccountProvider>
+          <ConsoleApiProvider api={consoleApi}>
+            <TooltipProvider delayDuration={300}>
+              <HotkeysProvider>
+                <Toaster>{children}</Toaster>
+              </HotkeysProvider>
+            </TooltipProvider>
+          </ConsoleApiProvider>
+        </AccountProvider>
       </AuthContextProvider>
       <Suspense>
         <ReactQueryDevtools buttonPosition="bottom-left" />

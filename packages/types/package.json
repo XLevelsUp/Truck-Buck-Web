@@ -6,7 +6,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./database": "./src/database.ts",
+    "./ops": "./src/ops.ts",
+    "./booking-states": "./src/booking-states.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings=0",

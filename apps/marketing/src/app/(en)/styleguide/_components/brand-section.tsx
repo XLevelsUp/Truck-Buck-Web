@@ -30,8 +30,6 @@ const lucideSample = [
 ] as const;
 
 const assets = [
-  "truckbuck-horizontal.svg",
-  "truckbuck-horizontal-reversed.svg",
   "truckbuck-stacked.svg",
   "truckbuck-stacked-reversed.svg",
   "truckbuck-mark.svg",
@@ -52,20 +50,20 @@ export function BrandSection() {
     >
       <Demo
         title="Lockups"
-        note="Clear space around the logo: at least the height of the lane dashes × 2. Minimum size: mark 16px, horizontal 96px wide."
+        note="Clear space around the logo: at least the height of the TRUCK letters. Minimum size: mark 16px, stacked lockup 40px tall."
       >
         <div className="grid gap-6 md:grid-cols-2">
           <div className="grid place-items-center gap-6 rounded-lg border bg-background p-8">
-            <Logo className="h-10" title="TruckBuck — horizontal" />
-            <Logo variant="stacked" className="h-24" title="TruckBuck — stacked" />
+            <Logo className="h-24" title="TruckBuck — stacked" />
+            <Logo className="h-12" title="TruckBuck — stacked, header size" />
             <Logo variant="mark" className="h-14" title="TruckBuck — mark" />
           </div>
           <div
             data-theme="dark"
             className="grid place-items-center gap-6 rounded-lg border bg-background p-8"
           >
-            <Logo className="h-10" title="TruckBuck — horizontal, reversed" />
-            <Logo variant="stacked" className="h-24" title="TruckBuck — stacked, reversed" />
+            <Logo className="h-24" title="TruckBuck — stacked, reversed" />
+            <Logo className="h-12" title="TruckBuck — stacked, reversed, header size" />
             <Logo variant="mark" className="h-14" title="TruckBuck — mark on dark" />
           </div>
         </div>
@@ -82,7 +80,7 @@ export function BrandSection() {
                 href={`/brand/${file}`}
                 className="grid h-24 place-items-center rounded-lg border bg-surface-muted p-3 focus-ring"
               >
-                <img src={`/brand/${file}`} alt={file} className="max-h-full max-w-full" />
+                <img src={`/brand/${file}`} alt={file} className="max-h-18 max-w-full" />
               </a>
               <span className="font-mono break-all">{file}</span>
             </li>

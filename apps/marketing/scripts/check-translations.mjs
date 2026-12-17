@@ -32,6 +32,7 @@ const SCOPES = [
   "pageFaqs.home",
   "pageFaqs.transporters",
   "pageFaqs.drivers",
+  "tracking",
 ];
 
 /** Brand names and number formats: identical in every language, so English is correct. */

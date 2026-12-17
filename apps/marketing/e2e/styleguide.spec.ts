@@ -88,7 +88,7 @@ test("open overlays pass axe and trap focus", async ({ page }) => {
 });
 
 test("brand assets are served with the right types", async ({ request }) => {
-  const svg = await request.get("/brand/truckbuck-horizontal.svg");
+  const svg = await request.get("/brand/truckbuck-stacked.svg");
   expect(svg.status()).toBe(200);
   expect(svg.headers()["content-type"]).toContain("image/svg+xml");
   expect(await svg.text()).toContain("<title>TruckBuck</title>");

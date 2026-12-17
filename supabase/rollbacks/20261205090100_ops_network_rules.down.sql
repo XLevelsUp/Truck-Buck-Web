@@ -1,0 +1,21 @@
+-- Rollback of 20261205090100_ops_network_rules.sql
+select cron.unschedule('ops-document-expiry');
+drop function if exists public.ops_transporter_stats(uuid);
+drop function if exists public.ops_quick_create_shipper(uuid, text, text, text);
+drop trigger if exists documents_verification_task on public.documents;
+drop function if exists app.documents_verification_task();
+drop function if exists app.run_document_expiry(date);
+drop trigger if exists trucks_block_reason on public.trucks;
+drop function if exists app.trucks_block_reason();
+drop function if exists app.truck_block_reason(public.trucks, date);
+alter table public.trucks drop column if exists blocked_reason;
+drop trigger if exists bookings_truck_guard on public.bookings;
+drop function if exists app.bookings_truck_guard();
+drop trigger if exists booking_offers_guard on public.booking_offers;
+drop function if exists app.booking_offers_guard();
+drop function if exists public.ops_set_transporter_status(uuid, text, text);
+drop trigger if exists transporters_status_guard on public.transporters;
+drop function if exists app.transporters_status_guard();
+grant update (status, status_reason) on public.transporters to authenticated;
+alter table public.transporters drop column if exists merged_into;
+alter table public.shippers drop column if exists merged_into, drop column if exists usual_lanes;

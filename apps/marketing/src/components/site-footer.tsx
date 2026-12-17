@@ -172,7 +172,7 @@ export function SiteFooter({
       <div className="border-t">
         <div className="mx-auto grid max-w-(--container-content) gap-4 page-gutter py-6 text-sm text-muted-foreground md:grid-cols-[auto_1fr] md:items-start md:gap-8">
           <div className="grid content-start gap-4">
-            <Logo title="" className="h-6" />
+            <Logo title="" className="h-12" />
             <LanguageSwitcher
               current={locale}
               available={availableLocales}
