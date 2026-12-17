@@ -1,9 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useToast } from "@truckbuck/ui/toaster";
+import { formatINR } from "@truckbuck/utils";
 
 import { queryKeys } from "@/data/query-keys";
-import type { TicketPriority, TicketRow, TicketTimelineEntry } from "@/data/tickets-api";
+import type {
+  AdjustmentKind,
+  TicketPriority,
+  TicketRow,
+  TicketTimelineEntry,
+} from "@/data/tickets-api";
 import { errorMessage } from "@/directory/directory-utils";
 import { formatDue, humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
@@ -28,6 +34,19 @@ export const PRIORITIES: TicketPriority[] = ["urgent", "high", "normal", "low"];
 /** Who has been alerted, from the second level up (the first only warns the owner). */
 const LEVELS: Record<number, string> = { 2: "team leads", 3: "ops managers", 4: "super admins" };
 export const levelLabel = (level: number): string | null => LEVELS[level] ?? null;
+
+export const moneyLabel = (kind: AdjustmentKind): string =>
+  kind === "credit_shipper" ? "Credit the shipper" : "Deduct from the transporter";
+
+const MONEY_STEPS: Record<string, string> = {
+  proposed: "Proposed",
+  approved: "Approved",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
+  applied: "Applied by finance",
+  credit_note_requested: "Credit note prepared",
+  credit_note_rejected: "Credit note rejected",
+};
 
 type Deadlines = Pick<TicketRow, "status" | "dueAt" | "replyDueAt" | "firstRepliedAt">;
 
@@ -72,6 +91,12 @@ export function timelineTitle(e: TicketTimelineEntry): string {
       const who = typeof p.level === "number" ? levelLabel(p.level) : null;
       if (p.step === "asked") return `Asked ${who ?? "the next level"} for help`;
       return who ? `Late: ${who} alerted` : "Soon late: owner warned";
+    }
+    case "decision": {
+      const step = MONEY_STEPS[String(p.step)] ?? "Money";
+      if (typeof p.amountPaise !== "number") return step;
+      const what = p.money === "deduct_transporter" ? "deduction" : "credit";
+      return `${step}: ${what} of ${formatINR(p.amountPaise)}`;
     }
     case "call":
       return `${p.direction === "inbound" ? "Call from them" : "Call to them"}${

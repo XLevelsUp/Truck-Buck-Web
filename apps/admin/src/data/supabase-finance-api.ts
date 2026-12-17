@@ -43,6 +43,17 @@ export function createSupabaseFinanceApi(supabase: OpsSupabase): FinanceApi {
       );
     },
 
+    async disputeMoney(accountId) {
+      return camel(
+        unwrapRequired(await supabase.rpc("ops_dispute_money", { p_account: accountId })),
+      );
+    },
+
+    async applyAdjustment(id) {
+      return unwrapRequired(await supabase.rpc("ops_apply_adjustment", { p_id: id })) as
+        "credit_note" | "deduct";
+    },
+
     async margins(accountId, from, to) {
       return camel(
         unwrapRequired(

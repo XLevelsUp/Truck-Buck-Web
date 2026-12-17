@@ -52,6 +52,7 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
       "ticket_autoclose_days",
       "ticket_reopen_days",
       "ticket_resolution_codes",
+      "dispute_approval_limits",
     ],
   },
   {

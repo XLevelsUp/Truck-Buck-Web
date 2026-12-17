@@ -24,6 +24,7 @@ const SCOPES: { key: TicketScope; label: string }[] = [
   { key: "mine", label: "Mine" },
   { key: "unassigned", label: "Unassigned" },
   { key: "late", label: "Late" },
+  { key: "approval", label: "Money to approve" },
   { key: "open", label: "All open" },
   { key: "done", label: "Done" },
 ];
@@ -32,6 +33,7 @@ const EMPTY: Record<TicketScope, string> = {
   mine: "No tickets are yours. Look in Unassigned for the next one.",
   unassigned: "Every open ticket has an owner.",
   late: "Nothing is late.",
+  approval: "No money is waiting for approval.",
   open: "No open tickets.",
   done: "No solved tickets yet.",
 };

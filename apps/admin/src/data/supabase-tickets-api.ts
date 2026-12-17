@@ -88,6 +88,31 @@ export function createSupabaseTicketsApi(supabase: OpsSupabase): TicketsApi {
       );
     },
 
+    async proposeAdjustment(ticketId, kind, amountPaise, reason) {
+      unwrapRequired(
+        await supabase.rpc("ops_propose_adjustment", {
+          p_ticket: ticketId,
+          p_kind: kind,
+          p_amount_paise: amountPaise,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async decideAdjustment(id, approve, reason) {
+      unwrap(
+        await supabase.rpc("ops_decide_adjustment", {
+          p_id: id,
+          p_approve: approve,
+          p_note: reason,
+        }),
+      );
+    },
+
+    async withdrawAdjustment(id, reason) {
+      unwrap(await supabase.rpc("ops_withdraw_adjustment", { p_id: id, p_reason: reason }));
+    },
+
     async moveTicket(id, to, note, code) {
       unwrap(
         await supabase.rpc("ops_move_ticket", {

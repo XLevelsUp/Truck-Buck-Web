@@ -1,4 +1,4 @@
-import type { Ticket, TicketRow, TicketsApi } from "@/data/tickets-api";
+import type { Ticket, TicketAdjustment, TicketRow, TicketsApi } from "@/data/tickets-api";
 
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
 
@@ -22,6 +22,24 @@ export function ticketRow(overrides: Partial<TicketRow> = {}): TicketRow {
     late: false,
     escalationLevel: 0,
     updatedAt: inMinutes(-5),
+    ...overrides,
+  };
+}
+
+export function adjustment(overrides: Partial<TicketAdjustment> = {}): TicketAdjustment {
+  return {
+    id: "adjustment-1",
+    kind: "credit_shipper",
+    amountPaise: 400_000,
+    reason: "Two of 100 bags missing",
+    status: "proposed",
+    proposedBy: "Asha",
+    decidedBy: null,
+    decisionNote: null,
+    withFinance: false,
+    canApprove: true,
+    canReject: true,
+    canWithdraw: true,
     ...overrides,
   };
 }
@@ -55,6 +73,15 @@ export function ticket(overrides: Partial<Ticket> = {}): Ticket {
       transporter: "Sri Murugan Roadlines",
       pickupAt: inMinutes(-2000),
     },
+    money: {
+      farePaise: 2_500_000,
+      costPaise: 2_000_000,
+      creditRoomPaise: 2_499_999,
+      deductRoomPaise: 2_000_000,
+      invoice: null,
+      payables: [{ kind: "balance", amountPaise: 1_400_000, deductionsPaise: 0, status: "open" }],
+    },
+    adjustments: [],
     staff: [{ id: "staff-2", name: "Ravi", canOwn: true }],
     codes: [
       { key: "fixed", label: "Fixed" },
@@ -89,7 +116,7 @@ export function createFakeTicketsApi() {
   const api: TicketsApi = {
     listTickets: () =>
       Promise.resolve({
-        counts: { mine: 0, unassigned: 1, late: 0, open: 1 },
+        counts: { mine: 0, unassigned: 1, late: 0, approval: 0, open: 1 },
         rows: state.rows,
       }),
     getTicket: () => Promise.resolve(state.ticket),
@@ -104,6 +131,9 @@ export function createFakeTicketsApi() {
       await log("escalateTicket", ...args);
       return 2;
     },
+    proposeAdjustment: (...args) => log("proposeAdjustment", ...args),
+    decideAdjustment: (...args) => log("decideAdjustment", ...args),
+    withdrawAdjustment: (...args) => log("withdrawAdjustment", ...args),
     moveTicket: (...args) => log("moveTicket", ...args),
   };
   return { api, state };

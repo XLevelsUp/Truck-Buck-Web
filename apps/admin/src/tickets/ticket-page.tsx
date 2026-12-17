@@ -23,6 +23,7 @@ import { formatDue, formatShortIST, humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
 import { HandOverTicketDialog, ResolveTicketDialog } from "./ticket-dialogs";
+import { TicketMoneyPanel } from "./ticket-money-panel";
 import { TicketNoteBox } from "./ticket-note-box";
 import {
   CATEGORIES,
@@ -324,6 +325,7 @@ function TicketView({ ticket: t }: { ticket: Ticket }) {
               </dl>
             </Panel>
           ) : null}
+          {t.money ? <TicketMoneyPanel ticket={t} money={t.money} /> : null}
         </div>
       </div>
 

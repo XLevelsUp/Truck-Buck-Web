@@ -1,6 +1,7 @@
 import type {
   AgeingRow,
   BookingMoney,
+  DisputeMoneyRow,
   FinanceApi,
   FinanceRules,
   InvoicePreview,
@@ -284,6 +285,7 @@ export function createFakeFinanceApi() {
     ageing: [ageingRow()],
     writeOffs: [] as WriteOffRow[],
     account: shipperAccount(),
+    disputeMoney: [] as DisputeMoneyRow[],
     invoiceQueue: [invoiceQueueRow()],
     preview: invoicePreview(),
     invoices: [invoiceRow()],
@@ -309,6 +311,11 @@ export function createFakeFinanceApi() {
         month: TOTALS,
         lastMonth: { month: "2026-11-01", status: "open" },
       }),
+    disputeMoney: () => Promise.resolve(state.disputeMoney),
+    applyAdjustment: async (...args) => {
+      await log("applyAdjustment", ...args);
+      return "deduct";
+    },
     margins: () => Promise.resolve([]),
     monthEnd: () => Promise.resolve(state.monthEnd),
     requestMonthLock: (...args) => log("requestMonthLock", ...args),

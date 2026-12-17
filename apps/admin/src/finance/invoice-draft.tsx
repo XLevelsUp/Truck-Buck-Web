@@ -158,7 +158,7 @@ export function InvoiceDraft({ row, onClose }: { row: InvoiceQueueRow; onClose: 
                 <li key={`${line.description}-${i}`} className="flex items-baseline gap-2">
                   <span className="flex-1">{line.description}</span>
                   <span className="tabular-nums">{formatINR(line.amountPaise)}</span>
-                  {i > 0 ? (
+                  {i > 0 && !line.dispute ? (
                     <button
                       type="button"
                       className="text-xs underline focus-ring"

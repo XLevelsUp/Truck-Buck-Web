@@ -88,7 +88,14 @@ export interface InvoicePreview {
   ratePct: number;
   placeCode: string | null;
   placeName: string | null;
-  lines: { source: string; description: string; sac: string; amountPaise: number }[];
+  lines: {
+    source: string;
+    description: string;
+    sac: string;
+    amountPaise: number;
+    /** A credit approved on a ticket: added by the database, not removable here. */
+    dispute?: boolean;
+  }[];
   subtotalPaise: number;
   cgstPaise: number;
   sgstPaise: number;
@@ -304,6 +311,30 @@ export interface FinanceOverview {
   lastMonth: { month: string; status: string };
 }
 
+/** What finance can do now with money approved on a ticket. */
+export type DisputeStep =
+  | "credit_note"
+  | "deduct"
+  | "waiting_approval"
+  | "next_invoice"
+  | "in_payout"
+  | "too_small"
+  | "paid"
+  | "no_payable";
+
+export interface DisputeMoneyRow {
+  id: string;
+  kind: "credit_shipper" | "deduct_transporter";
+  amountPaise: number;
+  reason: string;
+  decidedBy: string | null;
+  ticketId: string;
+  ticketRef: string;
+  bookingRef: string;
+  party: string;
+  step: DisputeStep;
+}
+
 export interface MarginRow {
   bookingId: string;
   ref: string;
@@ -353,6 +384,8 @@ export interface TdsRegisterRow {
 
 export interface FinanceApi {
   financeOverview(accountId: string): Promise<FinanceOverview>;
+  disputeMoney(accountId: string): Promise<DisputeMoneyRow[]>;
+  applyAdjustment(id: string): Promise<"credit_note" | "deduct">;
   margins(accountId: string, from: string, to: string): Promise<MarginRow[]>;
   monthEnd(accountId: string, month: string): Promise<MonthEnd>;
   requestMonthLock(accountId: string, month: string, note: string): Promise<void>;

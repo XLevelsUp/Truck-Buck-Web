@@ -4626,6 +4626,143 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_adjustments: {
+        Row: {
+          amount_paise: number
+          applied_at: string | null
+          applied_by: string | null
+          booking_id: string
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          id: string
+          invoice_id: string | null
+          kind: string
+          payable_id: string | null
+          proposed_by: string
+          reason: string
+          status: string
+          ticket_id: string
+          transporter_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          applied_at?: string | null
+          applied_by?: string | null
+          booking_id: string
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          invoice_id?: string | null
+          kind: string
+          payable_id?: string | null
+          proposed_by: string
+          reason: string
+          status?: string
+          ticket_id: string
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          applied_at?: string | null
+          applied_by?: string | null
+          booking_id?: string
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          invoice_id?: string | null
+          kind?: string
+          payable_id?: string | null
+          proposed_by?: string
+          reason?: string
+          status?: string
+          ticket_id?: string
+          transporter_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_adjustments_applied_by_fkey"
+            columns: ["applied_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_booking_id_client_account_id_fkey"
+            columns: ["booking_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_invoice_id_client_account_id_fkey"
+            columns: ["invoice_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_payable_id_client_account_id_fkey"
+            columns: ["payable_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "payables"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_ticket_id_client_account_id_fkey"
+            columns: ["ticket_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
+            foreignKeyName: "ticket_adjustments_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       ticket_events: {
         Row: {
           body: string | null
@@ -5910,6 +6047,7 @@ export type Database = {
         Args: { p_allocations: Json; p_payment: string }
         Returns: undefined
       }
+      ops_apply_adjustment: { Args: { p_id: string }; Returns: string }
       ops_assign_conversation: {
         Args: { p_id: string; p_reason?: string; p_staff: string }
         Returns: undefined
@@ -6080,6 +6218,10 @@ export type Database = {
         Args: { p_booking: string; p_send?: boolean }
         Returns: Json
       }
+      ops_decide_adjustment: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
+        Returns: undefined
+      }
       ops_decide_bank_change: {
         Args: { p_approve: boolean; p_id: string; p_reason: string }
         Returns: undefined
@@ -6167,6 +6309,7 @@ export type Database = {
           weight_tonnes: number
         }[]
       }
+      ops_dispute_money: { Args: { p_account: string }; Returns: Json }
       ops_document_access: {
         Args: { p_document_id: string }
         Returns: {
@@ -6432,6 +6575,15 @@ export type Database = {
       ops_prepare_quote_send: {
         Args: { p_fare: number; p_quote: string }
         Returns: Json
+      }
+      ops_propose_adjustment: {
+        Args: {
+          p_amount_paise: number
+          p_kind: string
+          p_reason: string
+          p_ticket: string
+        }
+        Returns: string
       }
       ops_quick_create_shipper: {
         Args: {
@@ -6822,6 +6974,10 @@ export type Database = {
       ops_update_trip: { Args: { p: Json; p_booking: string }; Returns: Json }
       ops_verify_pod: {
         Args: { p_approve: boolean; p_pod: string; p_reason?: string }
+        Returns: undefined
+      }
+      ops_withdraw_adjustment: {
+        Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
       ops_withdraw_offer: {

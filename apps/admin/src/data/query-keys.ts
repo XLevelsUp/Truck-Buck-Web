@@ -102,6 +102,7 @@ export const queryKeys = {
   bookingMoney: (accountId: string, id: string) => [accountId, "finance", "booking", id] as const,
   financeRules: (accountId: string) => [accountId, "finance", "rules"] as const,
   gstStates: (accountId: string) => [accountId, "gst-states"] as const,
+  disputeMoney: (accountId: string) => [accountId, "finance", "disputes"] as const,
   financeOverview: (accountId: string) => [accountId, "finance", "overview"] as const,
   monthEnd: (accountId: string, month: string) =>
     [accountId, "finance", "month-end", month] as const,

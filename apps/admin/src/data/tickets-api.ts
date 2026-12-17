@@ -2,7 +2,7 @@ export type TicketSide = "shipper" | "transporter" | "driver" | "internal";
 export type TicketPriority = "low" | "normal" | "high" | "urgent";
 export type TicketStatus =
   "new" | "open" | "waiting_customer" | "waiting_internal" | "resolved" | "closed";
-export type TicketScope = "mine" | "unassigned" | "late" | "open" | "done";
+export type TicketScope = "mine" | "unassigned" | "late" | "approval" | "open" | "done";
 
 export interface TicketRow {
   id: string;
@@ -28,8 +28,37 @@ export interface TicketRow {
 }
 
 export interface TicketList {
-  counts: { mine: number; unassigned: number; late: number; open: number };
+  counts: { mine: number; unassigned: number; late: number; approval: number; open: number };
   rows: TicketRow[];
+}
+
+export type AdjustmentKind = "credit_shipper" | "deduct_transporter";
+
+/** Money agreed on a ticket: proposed, approved by someone else, applied by finance. */
+export interface TicketAdjustment {
+  id: string;
+  kind: AdjustmentKind;
+  amountPaise: number;
+  reason: string;
+  status: "proposed" | "approved" | "rejected" | "withdrawn" | "applied";
+  proposedBy: string;
+  decidedBy: string | null;
+  decisionNote: string | null;
+  /** The credit note is asked for and waits for finance's second person. */
+  withFinance: boolean;
+  canApprove: boolean;
+  canReject: boolean;
+  canWithdraw: boolean;
+}
+
+/** What the trip earned and cost, and how much can still be credited or deducted. */
+export interface TicketMoney {
+  farePaise: number;
+  costPaise: number | null;
+  creditRoomPaise: number;
+  deductRoomPaise: number;
+  invoice: { number: string; totalPaise: number; outstandingPaise: number | null } | null;
+  payables: { kind: string; amountPaise: number; deductionsPaise: number; status: string }[];
 }
 
 export interface TicketTimelineEntry {
@@ -82,6 +111,9 @@ export interface Ticket extends Omit<TicketRow, "bookingRef"> {
     transporter: string | null;
     pickupAt: string | null;
   } | null;
+  /** Null without a booking, or for people who only read tickets. */
+  money: TicketMoney | null;
+  adjustments: TicketAdjustment[];
   staff: { id: string; name: string; canOwn: boolean }[];
   codes: { key: string; label: string }[];
   timeline: TicketTimelineEntry[];
@@ -121,5 +153,13 @@ export interface TicketsApi {
   ) => Promise<void>;
   /** Alerts the next level up; returns the level reached. */
   escalateTicket: (id: string, reason: string) => Promise<number>;
+  proposeAdjustment: (
+    ticketId: string,
+    kind: AdjustmentKind,
+    amountPaise: number,
+    reason: string,
+  ) => Promise<void>;
+  decideAdjustment: (id: string, approve: boolean, reason: string) => Promise<void>;
+  withdrawAdjustment: (id: string, reason: string) => Promise<void>;
   moveTicket: (id: string, to: TicketStatus, note?: string, code?: string) => Promise<void>;
 }

@@ -7,7 +7,7 @@ import type { StaffRole } from "@truckbuck/types/ops";
 
 import { MockAuthProvider } from "@/auth/mock-auth-provider";
 import { createFakeApi, membership } from "@/test/fixtures";
-import { ticket, ticketRow } from "@/test/tickets-fixtures";
+import { adjustment, ticket, ticketRow } from "@/test/tickets-fixtures";
 import { ticketDue, timelineTitle } from "@/tickets/ticket-utils";
 
 import { AppProviders } from "./providers";
@@ -131,6 +131,54 @@ describe("tickets", () => {
     await waitFor(() =>
       expect(tickets.writes).toEqual([
         { name: "escalateTicket", args: ["ticket-1", "No answer from the hub"] },
+      ]),
+    );
+  });
+
+  it("proposes an amount, never more than is left", async () => {
+    const { user, tickets } = await open("shipper_agent", "/tickets/ticket-1", (f) => {
+      f.tickets.ticket = ticket({ status: "open", ownerId: "staff-1", canWork: true });
+    });
+    await user.click(await screen.findByRole("button", { name: "Propose amount" }));
+    const form = screen.getByRole("form", { name: "Propose amount" });
+    await user.type(within(form).getByLabelText("Amount before GST (₹)"), "25000");
+    await user.type(within(form).getByLabelText("Why this amount"), "Two bags missing");
+    await user.click(within(form).getByRole("button", { name: "Send for approval" }));
+    expect(await within(form).findByRole("alert")).toHaveTextContent("₹24,999.99");
+    await user.clear(within(form).getByLabelText("Amount before GST (₹)"));
+    await user.type(within(form).getByLabelText("Amount before GST (₹)"), "1,250.50");
+    await user.click(within(form).getByRole("button", { name: "Send for approval" }));
+    await waitFor(() =>
+      expect(tickets.writes).toEqual([
+        {
+          name: "proposeAdjustment",
+          args: ["ticket-1", "credit_shipper", 125_050, "Two bags missing"],
+        },
+      ]),
+    );
+  });
+
+  it("shows the approve button only within the limit, and asks for a reason", async () => {
+    const { user, tickets } = await open("team_lead", "/tickets/ticket-1", (f) => {
+      f.tickets.ticket = ticket({
+        status: "open",
+        ownerId: "staff-2",
+        adjustments: [
+          adjustment(),
+          adjustment({ id: "adjustment-2", kind: "deduct_transporter", canApprove: false }),
+        ],
+      });
+    });
+    expect(await screen.findByText(/Above your limit/)).toBeInTheDocument();
+    const approve = screen.getAllByRole("button", { name: "Approve" });
+    expect(approve).toHaveLength(1);
+    await user.click(approve[0]!);
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByRole("textbox"), "Counted at the dock");
+    await user.click(within(dialog).getByRole("button", { name: "Approve" }));
+    await waitFor(() =>
+      expect(tickets.writes).toEqual([
+        { name: "decideAdjustment", args: ["adjustment-1", true, "Counted at the dock"] },
       ]),
     );
   });

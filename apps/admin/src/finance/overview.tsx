@@ -9,6 +9,7 @@ import { queryKeys } from "@/data/query-keys";
 import { Panel } from "@/directory/form-bits";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
+import { DisputeMoneyPanel } from "./dispute-money";
 import { Totals } from "./totals";
 
 /** What needs finance today, each linking to where it is done. */
@@ -69,6 +70,7 @@ export function OverviewTab() {
           </li>
         ))}
       </ul>
+      <DisputeMoneyPanel />
       <Panel
         title="This month so far"
         id="finance-month"
