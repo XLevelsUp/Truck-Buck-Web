@@ -29,8 +29,26 @@ export interface TicketRow {
 
 export interface TicketList {
   counts: { mine: number; unassigned: number; late: number; approval: number; open: number };
+  /** The last 30 days. */
+  summary: {
+    solved: number;
+    onTime: number;
+    ticketScore: number | null;
+    ticketScores: number;
+    tripScore: number | null;
+  };
   rows: TicketRow[];
 }
+
+/** What a customer said, 1 to 5. */
+export interface Score {
+  score: number;
+  source: "whatsapp" | "call";
+  comment: string | null;
+  at: string;
+}
+export type ScoreTarget =
+  { ticketId: string; bookingId?: undefined } | { bookingId: string; ticketId?: undefined };
 
 export type AdjustmentKind = "credit_shipper" | "deduct_transporter";
 
@@ -94,6 +112,10 @@ export interface Ticket extends Omit<TicketRow, "bookingRef"> {
   resolutionNote: string | null;
   resolvedAt: string | null;
   reopenedCount: number;
+  score: number | null;
+  scoreSource: Score["source"] | null;
+  scoreComment: string | null;
+  scoredAt: string | null;
   createdAt: string;
   openedBy: string | null;
   mine: boolean;
@@ -161,5 +183,7 @@ export interface TicketsApi {
   ) => Promise<void>;
   decideAdjustment: (id: string, approve: boolean, reason: string) => Promise<void>;
   withdrawAdjustment: (id: string, reason: string) => Promise<void>;
+  recordScore: (target: ScoreTarget, score: number, comment: string | null) => Promise<void>;
+  getTripScore: (bookingId: string) => Promise<Score | null>;
   moveTicket: (id: string, to: TicketStatus, note?: string, code?: string) => Promise<void>;
 }

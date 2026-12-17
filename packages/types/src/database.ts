@@ -3556,6 +3556,7 @@ export type Database = {
           ratee_type: string
           rater_type: string
           score: number
+          source: string
           updated_at: string
           updated_by: string | null
         }
@@ -3571,6 +3572,7 @@ export type Database = {
           ratee_type: string
           rater_type: string
           score: number
+          source?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -3585,6 +3587,7 @@ export type Database = {
           ratee_type?: string
           rater_type?: string
           score?: number
+          source?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -4840,6 +4843,10 @@ export type Database = {
           resolution_note: string | null
           resolved_at: string | null
           resolved_by: string | null
+          score: number | null
+          score_comment: string | null
+          score_source: string | null
+          scored_at: string | null
           side: string
           source: string
           status: string
@@ -4875,6 +4882,10 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          score?: number | null
+          score_comment?: string | null
+          score_source?: string | null
+          scored_at?: string | null
           side: string
           source?: string
           status?: string
@@ -4909,6 +4920,10 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
+          score?: number | null
+          score_comment?: string | null
+          score_source?: string | null
+          scored_at?: string | null
           side?: string
           source?: string
           status?: string
@@ -6649,6 +6664,15 @@ export type Database = {
           p_paid_on: string
           p_reason: string
           p_utr: string
+        }
+        Returns: undefined
+      }
+      ops_record_score: {
+        Args: {
+          p_booking: string
+          p_comment?: string
+          p_score: number
+          p_ticket: string
         }
         Returns: undefined
       }

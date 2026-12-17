@@ -29,10 +29,21 @@ import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
 import { BookingTicketsPanel } from "@/tickets/booking-tickets-panel";
+import { TripScorePanel } from "@/tickets/score-panel";
 import { TicketButton } from "@/tickets/ticket-button";
 import { BookingTripPanel } from "@/trips/booking-trip-panel";
 import { TRIP_MOVES, TRIP_STATES } from "@/trips/trip-utils";
 
+/** Delivered: the shipper can say how the trip was. */
+const SCORED_STATES = new Set([
+  "unloaded",
+  "pod_collected",
+  "pod_verified",
+  "invoiced",
+  "paid",
+  "settled",
+  "closed",
+]);
 /** These follow the invoice, the receipt and the payout (Finance). */
 const FINANCE_MOVES = new Set(["invoiced", "paid", "settled"]);
 const DISPATCH_MOVES = new Set(["offered", "accepted", "assigned"]);
@@ -183,6 +194,9 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
               bookingId={row.id}
               bookingRef={typeof row.ref === "string" ? row.ref : null}
             />
+          ) : null}
+          {screen === "bookings" && status && SCORED_STATES.has(status) ? (
+            <TripScorePanel bookingId={row.id} />
           ) : null}
           {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
           {screen === "bookings" ? <MessagesPanel scope={{ bookingId: row.id }} /> : null}

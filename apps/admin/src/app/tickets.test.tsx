@@ -183,6 +183,36 @@ describe("tickets", () => {
     );
   });
 
+  it("types in a score once; only a team lead may change it", async () => {
+    const { user, tickets } = await open("shipper_agent", "/tickets/ticket-1", (f) => {
+      f.tickets.ticket = ticket({ status: "resolved", ownerId: "staff-1", canWork: true });
+    });
+    await user.click(await screen.findByRole("button", { name: "Type in score" }));
+    const form = screen.getByRole("form", { name: "Customer's score" });
+    await user.click(within(form).getByRole("button", { name: "Save score" }));
+    expect(within(form).getByRole("alert")).toHaveTextContent("Choose 1 to 5");
+    await user.selectOptions(within(form).getByLabelText("What they said"), "4");
+    await user.click(within(form).getByRole("button", { name: "Save score" }));
+    await waitFor(() =>
+      expect(tickets.writes).toEqual([
+        { name: "recordScore", args: [{ ticketId: "ticket-1" }, 4, null] },
+      ]),
+    );
+  });
+
+  it("shows a given score without a change button for an agent", async () => {
+    await open("shipper_agent", "/tickets/ticket-1", (f) => {
+      f.tickets.ticket = ticket({
+        status: "closed",
+        score: 2,
+        scoreSource: "whatsapp",
+        scoredAt: "2026-12-17T10:00:00Z",
+      });
+    });
+    expect(await screen.findByText("2 of 5")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change score" })).not.toBeInTheDocument();
+  });
+
   it("only lets people without edit rights add a note", async () => {
     const { user, tickets } = await open("dispatch_agent", "/tickets/ticket-1", (f) => {
       f.tickets.ticket = ticket({ canEdit: false });

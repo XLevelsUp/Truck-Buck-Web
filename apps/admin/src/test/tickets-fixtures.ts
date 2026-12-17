@@ -57,6 +57,10 @@ export function ticket(overrides: Partial<Ticket> = {}): Ticket {
     resolutionNote: null,
     resolvedAt: null,
     reopenedCount: 0,
+    score: null,
+    scoreSource: null,
+    scoreComment: null,
+    scoredAt: null,
     createdAt: inMinutes(-5),
     openedBy: "Asha",
     mine: false,
@@ -117,6 +121,7 @@ export function createFakeTicketsApi() {
     listTickets: () =>
       Promise.resolve({
         counts: { mine: 0, unassigned: 1, late: 0, approval: 0, open: 1 },
+        summary: { solved: 10, onTime: 9, ticketScore: 4.2, ticketScores: 5, tripScore: 3.9 },
         rows: state.rows,
       }),
     getTicket: () => Promise.resolve(state.ticket),
@@ -134,6 +139,8 @@ export function createFakeTicketsApi() {
     proposeAdjustment: (...args) => log("proposeAdjustment", ...args),
     decideAdjustment: (...args) => log("decideAdjustment", ...args),
     withdrawAdjustment: (...args) => log("withdrawAdjustment", ...args),
+    recordScore: (...args) => log("recordScore", ...args),
+    getTripScore: () => Promise.resolve(null),
     moveTicket: (...args) => log("moveTicket", ...args),
   };
   return { api, state };

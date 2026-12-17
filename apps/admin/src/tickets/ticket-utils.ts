@@ -77,6 +77,7 @@ export function timelineTitle(e: TicketTimelineEntry): string {
   const p = e.payload;
   switch (e.kind) {
     case "note":
+      if (typeof p.score === "number") return `They gave ${p.score} of 5`;
       return e.internal ? "Note" : "Told the customer";
     case "assignment":
       return text(p.toName) ? `Given to ${text(p.toName)}` : "Put back to unassigned";

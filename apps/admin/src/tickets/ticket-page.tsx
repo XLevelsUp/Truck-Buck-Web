@@ -22,6 +22,7 @@ import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatDue, formatShortIST, humanize } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
+import { ScorePanel } from "./score-panel";
 import { HandOverTicketDialog, ResolveTicketDialog } from "./ticket-dialogs";
 import { TicketMoneyPanel } from "./ticket-money-panel";
 import { TicketNoteBox } from "./ticket-note-box";
@@ -324,6 +325,22 @@ function TicketView({ ticket: t }: { ticket: Ticket }) {
                 <Fact label="Transporter">{t.booking.transporter ?? "Not assigned"}</Fact>
               </dl>
             </Panel>
+          ) : null}
+          {done && t.side !== "internal" ? (
+            <ScorePanel
+              title="Customer's score"
+              target={{ ticketId: t.id }}
+              score={
+                t.score !== null && t.scoreSource && t.scoredAt
+                  ? {
+                      score: t.score,
+                      source: t.scoreSource,
+                      comment: t.scoreComment,
+                      at: t.scoredAt,
+                    }
+                  : null
+              }
+            />
           ) : null}
           {t.money ? <TicketMoneyPanel ticket={t} money={t.money} /> : null}
         </div>

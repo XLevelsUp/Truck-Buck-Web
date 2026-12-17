@@ -2,7 +2,7 @@ import { unwrap, unwrapRequired } from "@/lib/errors";
 import type { OpsSupabase } from "@/lib/supabase";
 
 import { camel } from "./supabase-finance-api";
-import type { TicketsApi } from "./tickets-api";
+import type { Score, TicketsApi } from "./tickets-api";
 
 export function createSupabaseTicketsApi(supabase: OpsSupabase): TicketsApi {
   return {
@@ -111,6 +111,37 @@ export function createSupabaseTicketsApi(supabase: OpsSupabase): TicketsApi {
 
     async withdrawAdjustment(id, reason) {
       unwrap(await supabase.rpc("ops_withdraw_adjustment", { p_id: id, p_reason: reason }));
+    },
+
+    async recordScore(target, score, comment) {
+      unwrap(
+        await supabase.rpc("ops_record_score", {
+          // One of the two is null; the generated type does not know it may be.
+          p_ticket: (target.ticketId ?? null) as string,
+          p_booking: (target.bookingId ?? null) as string,
+          p_score: score,
+          ...(comment ? { p_comment: comment } : {}),
+        }),
+      );
+    },
+
+    async getTripScore(bookingId) {
+      const { data, error } = await supabase
+        .from("ratings")
+        .select("score, source, comment, updated_at")
+        .eq("booking_id", bookingId)
+        .eq("rater_type", "shipper")
+        .eq("ratee_type", "transporter")
+        .maybeSingle();
+      if (error) throw error;
+      return data
+        ? {
+            score: data.score,
+            source: data.source as Score["source"],
+            comment: data.comment,
+            at: data.updated_at,
+          }
+        : null;
     },
 
     async moveTicket(id, to, note, code) {

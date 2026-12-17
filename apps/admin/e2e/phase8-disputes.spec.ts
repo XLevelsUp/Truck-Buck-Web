@@ -1,12 +1,13 @@
 import { type Browser, expect, test } from "@playwright/test";
 
 /**
- * Phase 8 F3 (disputes) against a real Supabase project (staging), sandbox
+ * Phase 8 F3 and F4 (disputes, scores) against a real Supabase project (staging), sandbox
  * account. Needs E2E_STAFF_PASSWORD; skipped without it.
  *
  * A team lead proposes ₹1 off for a shipper and cannot approve it, a super
  * admin approves, finance sees what to do with it, and the super admin takes
- * it back. Nothing is credited and the ticket ends closed.
+ * it back. Nothing is credited. The lead types in a score of 5 and closes the
+ * ticket; that closed ticket and its score stay in the sandbox.
  */
 
 const PASSWORD = process.env.E2E_STAFF_PASSWORD ?? "";
@@ -78,6 +79,12 @@ test("money on a ticket needs a second person and reaches finance", async ({ bro
   await solve.getByLabel("How it ended").selectOption("fixed");
   await solve.getByLabel("What was done").fill("Nothing, this is a test");
   await solve.getByRole("button", { name: "Mark solved" }).click();
+  await lead.getByRole("button", { name: "Type in score" }).click();
+  const score = lead.getByRole("form", { name: "Customer's score" });
+  await score.getByLabel("What they said").selectOption("5");
+  await score.getByLabel("Their words (optional)").fill("Browser test, not a customer");
+  await score.getByRole("button", { name: "Save score" }).click();
+  await expect(lead.getByText("5 of 5", { exact: true })).toBeVisible({ timeout: 20_000 });
   await actions.getByRole("button", { name: "Close" }).click();
   await expect(actions.getByRole("button", { name: "Close" })).toBeHidden({ timeout: 20_000 });
 });

@@ -1,4 +1,4 @@
-import { useDeferredValue, useRef, useState } from "react";
+import { type ReactNode, useDeferredValue, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
@@ -58,6 +58,7 @@ export function TicketList() {
   });
   const rows = query.data?.rows ?? [];
   const counts = query.data?.counts;
+  const summary = query.data?.summary;
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
 
   useHotkeys({
@@ -89,6 +90,25 @@ export function TicketList() {
           </>
         }
       />
+      {summary ? (
+        <dl
+          aria-label="Last 30 days"
+          className="mb-2 flex flex-wrap gap-x-6 gap-y-1 rounded-lg border bg-surface px-3 py-2 text-sm"
+        >
+          <Figure label="Solved in 30 days">{summary.solved}</Figure>
+          <Figure label="Solved on time">
+            {summary.solved > 0 ? `${Math.round((100 * summary.onTime) / summary.solved)}%` : "—"}
+          </Figure>
+          <Figure label="Ticket score">
+            {summary.ticketScore === null
+              ? "—"
+              : `${summary.ticketScore} of 5 (${summary.ticketScores})`}
+          </Figure>
+          <Figure label="Trip score">
+            {summary.tripScore === null ? "—" : `${summary.tripScore} of 5`}
+          </Figure>
+        </dl>
+      ) : null}
       <div className="mb-2 flex flex-wrap items-center gap-1">
         <div role="tablist" aria-label="Tickets" className="flex flex-wrap gap-1">
           {SCOPES.map((s) => (
@@ -208,5 +228,14 @@ export function TicketList() {
         <Kbd keys="j" /> <Kbd keys="k" /> move · <Kbd keys="Enter" /> open · <Kbd keys="f" /> find
       </p>
     </>
+  );
+}
+
+function Figure({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-semibold tabular-nums">{children}</dd>
+    </div>
   );
 }
