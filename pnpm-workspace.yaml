@@ -55,7 +55,8 @@ catalog:
   # TypeScript 7 (native compiler) is out, but typescript-eslint's typed
   # linting supports `>=4.8.4 <6.1.0`. Pin to 6.0.x until it supports 7.
   typescript: ~6.0.3
-  vite: ^8.3.5
+  # ~ keeps security patches (GHSA-p4f5-76q4-ffq7, fixed in 8.3.7) without a new minor.
+  vite: ~8.3.7
   "@vitejs/plugin-react": ^6.1.2
   tailwindcss: ^4.3.3
   "@tailwindcss/vite": ^4.3.3
