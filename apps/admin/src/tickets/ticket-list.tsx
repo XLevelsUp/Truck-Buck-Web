@@ -212,7 +212,9 @@ export function TicketList() {
                     </td>
                     <td className="px-2 py-1">
                       <StatusBadge status={t.status} />
-                      {levelLabel(t.escalationLevel) ? (
+                      {t.status !== "resolved" &&
+                      t.status !== "closed" &&
+                      levelLabel(t.escalationLevel) ? (
                         <p className="text-xs text-danger">With {levelLabel(t.escalationLevel)}</p>
                       ) : null}
                     </td>

@@ -216,6 +216,13 @@ A reason of 5+ characters (set with `set_config('app.reason', ...)` in the same 
 - **Exports** (registers, Tally, ageing, statements, margins) need `finance.export` and are logged. The TDS register holds full PANs, because the return needs them.
 - **Invoice PDFs** sit in the private bucket `invoice-pdfs` and open through short-lived links from `invoice-pdf`.
 
+### Tickets and disputes (Phase 8, staging only so far)
+
+- **Written only by functions.** Direct inserts and updates on `tickets`, `ticket_events`, `ticket_adjustments` and `ratings` are revoked. Working a ticket needs `tickets.edit` and being its owner, or `tickets.approve`.
+- **Dispute money needs two people.** The proposer can never approve, limits come from `dispute_approval_limits` by role, and a reason is always required. Finance applies approved amounts through the Phase 9 functions, so credit notes still need their own second approver.
+- **Scores.** A WhatsApp number counts only as a clear answer to our question, read by the service role. Agents can type in a score once; replacing one needs `tickets.approve` and a reason.
+- **The sweep** (`app.run_ticket_sweep`, pg_cron `ops-ticket-sweep`, every 5 minutes) is service-role only.
+
 ### Tests and advisors
 
 Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transaction and rolls back.
@@ -229,11 +236,12 @@ Run with `pnpm test:rls` (needs `SUPABASE_DB_URL`). Each file runs in one transa
 - `supabase/tests/rls/ops_trip_control.sql`: trip role matrix, POD maker-checker, blocking exceptions and resume, sweep idempotency, overdue flag, detention events, tracking link hash / expiry / revoke, no phone or price on the public view.
 - `supabase/tests/rls/ops_comms.sql`, `ops_comms_inbox.sql`, `ops_templates.sql`, `ops_telephony.sql`, `ops_notification_rules.sql`: sender functions out of staff reach, no double send, replies through the same offer rules, 24-hour rule, template maker-checker, call outcomes and recordings, SMS fallback once, quiet hours.
 - `supabase/tests/rls/ops_finance_ledger.sql`, `ops_invoices.sql`, `ops_receivables.sql`, `ops_payouts.sql`, `ops_finance_close.sql`: no direct writes, balanced and final journal, CA lock, gapless numbers, tax splits, over-allocation, credit control, TDS limits, second approver, bank file, month lock, exports.
+- `supabase/tests/rls/ops_tickets.sql`, `ops_ticket_escalation.sql`, `ops_disputes.sql`, `ops_ratings.sql`: no direct writes, business clock, pause and resume, each escalation once, approval limits, own proposal refused, finance hand-over, replies that must and must not count as scores.
 - `apps/admin/e2e/phase1.spec.ts` to `phase9-month-end.spec.ts` check the rules through the real UI, in the sandbox account.
 
 Supabase advisors: WARN "authenticated can execute SECURITY DEFINER" on the 83 `ops_*` functions (staging and production, after Phase 7). This is intentional: each one checks permissions first. INFO "RLS enabled, no policy" on `ref_counters` and `search_index` (internal, deny-all; search goes through `ops_global_search`). WARN "leaked password protection disabled" (Auth setting, see the checklist).
 
-Migrations: `supabase/migrations/20261202090000_*` to `20261216090400_ops_finance_close.sql` (the `20261216*` files are on staging only); rollbacks in `supabase/rollbacks/`.
+Migrations: `supabase/migrations/20261202090000_*` to `20261217090300_ops_ratings.sql` (the `20261216*` and `20261217*` files are on staging only); rollbacks in `supabase/rollbacks/`.
 
 ---
 

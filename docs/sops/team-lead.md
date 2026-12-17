@@ -14,6 +14,7 @@ reason on every override.
 - Fare below floor or beyond an agent's discount limit.
 - Counter-offers beyond the margin rule.
 - Cancellations after a truck is assigned.
+- Credits and deductions on tickets up to ₹5,000 ([tickets.md](tickets.md)).
 - POD verification, and resuming a booking from an exception.
 
 Every approval needs a reason in your own words; it is stored with your name.
@@ -22,4 +23,4 @@ Every approval needs a reason in your own words; it is stored with your name.
 
 - a shipper or transporter threatens to leave or go to the press;
 - safety incidents (accident, theft);
-- money impact above the dispute threshold.
+- money on a ticket above ₹5,000 (ops manager up to ₹50,000, super admin above).

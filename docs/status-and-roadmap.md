@@ -1,6 +1,6 @@
 # TruckBuck web: status and roadmap
 
-Where the project stands and what comes next. Last updated: 16 December 2026.
+Where the project stands and what comes next. Last updated: 18 December 2026.
 
 Detailed reports live elsewhere; this page links to them rather than repeating them:
 
@@ -58,18 +58,19 @@ E2E tests per phase.
 | 6. Trip control tower, exceptions, POD | **Done**                 | Trip board with overdue lane and delay risk, map (OpenStreetMap), my check-calls queue; check-calls created every 5 min by rule; one-form call outcome; exceptions with playbook, owner and SLA; detention timers; POD upload with maker-checker verify; public tracking link | [phase-6](ops-console/phase-6.md)                                    |
 | 7. Communication hub                   | **Done, mock providers** | Messages really leave the queue; WhatsApp replies accept offers and move trips; shared inbox; template manager; calls with a required outcome; SMS fallback, quiet hours and rules per message. All on mock providers                                                         | [phase-7](ops-console/phase-7.md)                                    |
 | 9. Finance                             | **Done on staging**      | Invoice on verified POD with GST and a PDF; credit notes; payments, ageing, reminders and credit control; payouts with TDS, a second approver and a bank file; margin, month lock, Tally and tax registers. Real accounts stay locked until the CA confirms the tax rules     | [phase-9](ops-console/phase-9.md)                                    |
-| 8, 10–12                               | Not started              | —                                                                                                                                                                                                                                                                             |                                                                      |
+| 8. Tickets, disputes, escalations      | **Done on staging**      | Tickets with business-hour deadlines from bookings, calls, chats and serious exceptions; automatic escalation; dispute money with approval limits that finance applies; customer scores that feed transporter ratings ([report](ops-console/phase-8.md))                      |
+| 10–12                                  | Not started              | —                                                                                                                                                                                                                                                                             |                                                                      |
 
 Edge Functions in use: `staff-invite`, `document-url`, `kyc-check` (mock provider), `fare-quote`,
 `quote-pdf`; on staging also `comms-send`, `whatsapp-webhook`, `telephony-call`, `telephony-webhook`.
-Scheduled jobs: message sender (every minute, staging), dispatch sweep (every minute), trip sweep (every 5 minutes), document expiry (daily 06:00 IST),
+Scheduled jobs: message sender (every minute, staging), dispatch sweep (every minute), trip sweep (every 5 minutes), ticket sweep (every 5 minutes, staging), document expiry (daily 06:00 IST),
 marketing cache prune (daily 03:00 IST).
 
 ### 2.4 Environments
 
 | Environment | Supabase project                    | Notes                                                                                                                                                                                   |
 | ----------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production  | `piomhjqpszgovxsqpuyo`              | All migrations applied except Phase 9 (`20261216*`). Also holds the sandbox data the E2E tests use, so it has been acting as dev too.                                                   |
+| Production  | `piomhjqpszgovxsqpuyo`              | All migrations applied except Phases 9 and 8 (`20261216*`, `20261217*`). Also holds the sandbox data the E2E tests use, so it has been acting as dev too.                               |
 | Staging     | `dixpimxxwbuvvsfurofj` (new, 8 Dec) | A copy of production: same 41 migrations, data, storage files and edge functions. Scheduled jobs turned on. Claude reaches it through the `supabase-staging` MCP server in `.mcp.json`. |
 
 Git: `staging` is pushed and is 8 commits ahead of `main`. Vercel serves the marketing site's

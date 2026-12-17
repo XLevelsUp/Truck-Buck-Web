@@ -9,6 +9,7 @@ client and the BPO team lead to adapt; scripts need Tamil and Hindi versions bef
 | Dispatch      | [dispatch.md](dispatch.md)           |
 | Trip tracking | [trip-tracking.md](trip-tracking.md) |
 | Verification  | [verification.md](verification.md)   |
+| Tickets       | [tickets.md](tickets.md)             |
 | Finance       | [finance.md](finance.md)             |
 | Team lead     | [team-lead.md](team-lead.md)         |
 | QA / auditor  | [qa-auditor.md](qa-auditor.md)       |
