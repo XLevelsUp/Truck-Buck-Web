@@ -21,7 +21,8 @@ export interface Shortcut {
     | "Booking desk"
     | "Dispatch"
     | "Trips"
-    | "Inbox";
+    | "Inbox"
+    | "Tickets";
 }
 
 export const SHORTCUTS = [
@@ -64,6 +65,9 @@ export const SHORTCUTS = [
   { keys: "a", label: "Take or hand over", group: "Inbox" },
   { keys: "e", label: "Close the conversation", group: "Inbox" },
   { keys: "mod+Enter", label: "Send the reply", group: "Inbox" },
+  { keys: "m", label: "Take the ticket", group: "Tickets" },
+  { keys: "e", label: "Solve the ticket", group: "Tickets" },
+  { keys: "mod+Enter", label: "Add the note", group: "Tickets" },
 ] satisfies readonly Shortcut[];
 
 export function isTypingTarget(target: EventTarget | null): boolean {

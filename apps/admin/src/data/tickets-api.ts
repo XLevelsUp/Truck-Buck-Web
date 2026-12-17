@@ -1,0 +1,121 @@
+export type TicketSide = "shipper" | "transporter" | "driver" | "internal";
+export type TicketPriority = "low" | "normal" | "high" | "urgent";
+export type TicketStatus =
+  "new" | "open" | "waiting_customer" | "waiting_internal" | "resolved" | "closed";
+export type TicketScope = "mine" | "unassigned" | "late" | "open" | "done";
+
+export interface TicketRow {
+  id: string;
+  ref: string;
+  subject: string;
+  category: string;
+  priority: TicketPriority;
+  side: TicketSide;
+  party: string | null;
+  bookingRef: string | null;
+  bookingId: string | null;
+  status: TicketStatus;
+  ownerId: string | null;
+  owner: string | null;
+  /** Empty while we wait for the customer: the clock is stopped. */
+  dueAt: string | null;
+  replyDueAt: string | null;
+  firstRepliedAt: string | null;
+  late: boolean;
+  updatedAt: string;
+}
+
+export interface TicketList {
+  counts: { mine: number; unassigned: number; late: number; open: number };
+  rows: TicketRow[];
+}
+
+export interface TicketTimelineEntry {
+  id: string;
+  at: string;
+  kind:
+    | "note"
+    | "status"
+    | "assignment"
+    | "escalation"
+    | "mention"
+    | "decision"
+    | "call"
+    | "whatsapp"
+    | "sms"
+    | "email"
+    | "trip"
+    | "pod";
+  body: string | null;
+  internal: boolean;
+  actor: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface Ticket extends Omit<TicketRow, "bookingRef"> {
+  subCategory: string | null;
+  description: string | null;
+  source: "agent" | "call" | "whatsapp" | "exception";
+  partyId: string | null;
+  /** Business minutes left when the clock stopped. */
+  pausedLeft: number | null;
+  resolutionCode: string | null;
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  reopenedCount: number;
+  createdAt: string;
+  openedBy: string | null;
+  mine: boolean;
+  canEdit: boolean;
+  /** Its owner, or a team lead. */
+  canWork: boolean;
+  canNote: boolean;
+  canLead: boolean;
+  booking: {
+    id: string;
+    ref: string;
+    status: string;
+    route: string | null;
+    shipper: string;
+    transporter: string | null;
+    pickupAt: string | null;
+  } | null;
+  staff: { id: string; name: string; canOwn: boolean }[];
+  codes: { key: string; label: string }[];
+  timeline: TicketTimelineEntry[];
+}
+
+export interface NewTicket {
+  accountId: string;
+  category: string;
+  priority: TicketPriority;
+  side: TicketSide;
+  subject: string;
+  description: string | null;
+  partyId?: string | null;
+  bookingId?: string | null;
+  callId?: string | null;
+  conversationId?: string | null;
+  exceptionId?: string | null;
+  /** Owned by the person opening it. */
+  take: boolean;
+  /** Tell the customer on WhatsApp. */
+  notify: boolean;
+}
+
+export interface TicketsApi {
+  listTickets: (accountId: string, scope: TicketScope, text: string) => Promise<TicketList>;
+  getTicket: (id: string) => Promise<Ticket>;
+  createTicket: (input: NewTicket) => Promise<{ id: string; ref: string }>;
+  assignTicket: (id: string, staffId: string | null, reason?: string) => Promise<void>;
+  updateTicket: (
+    id: string,
+    changes: { priority?: TicketPriority; category?: string; bookingId?: string | null },
+    reason?: string,
+  ) => Promise<void>;
+  addTicketNote: (
+    id: string,
+    note: { body: string; told: boolean; mentions: string[] },
+  ) => Promise<void>;
+  moveTicket: (id: string, to: TicketStatus, note?: string, code?: string) => Promise<void>;
+}

@@ -93,6 +93,10 @@ export const queryKeys = {
   myCall: (accountId: string) => [accountId, "calls", "my-call"] as const,
   calls: (accountId: string, scope: string) => [accountId, "calls", "list", scope] as const,
   agentPhones: (accountId: string) => [accountId, "agent-phones"] as const,
+  ticketsAll: (accountId: string) => [accountId, "tickets"] as const,
+  tickets: (accountId: string, scope: string, text: string) =>
+    [accountId, "tickets", "list", scope, text] as const,
+  ticket: (accountId: string, id: string) => [accountId, "tickets", id] as const,
   /** Finance (phase 9). Every write refreshes the lot: one payment moves several lists. */
   financeAll: (accountId: string) => [accountId, "finance"] as const,
   bookingMoney: (accountId: string, id: string) => [accountId, "finance", "booking", id] as const,

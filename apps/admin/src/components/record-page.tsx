@@ -28,6 +28,8 @@ import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { SCREEN_VIEWS } from "@/records/screens";
 import { useActiveMembership } from "@/tenant/tenant-context";
+import { BookingTicketsPanel } from "@/tickets/booking-tickets-panel";
+import { TicketButton } from "@/tickets/ticket-button";
 import { BookingTripPanel } from "@/trips/booking-trip-panel";
 import { TRIP_MOVES, TRIP_STATES } from "@/trips/trip-utils";
 
@@ -133,11 +135,20 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
         actions={
           <>
             {screen === "shippers" || screen === "transporters" ? (
-              <CallButton
-                target={screen === "shippers" ? "shipper" : "transporter"}
-                id={row.id}
-                name={view.recordTitle(row)}
-              />
+              <>
+                <TicketButton
+                  start={{
+                    side: screen === "shippers" ? "shipper" : "transporter",
+                    partyId: row.id,
+                    partyName: view.recordTitle(row),
+                  }}
+                />
+                <CallButton
+                  target={screen === "shippers" ? "shipper" : "transporter"}
+                  id={row.id}
+                  name={view.recordTitle(row)}
+                />
+              </>
             ) : null}
             <Link to={view.path} className="text-sm text-link underline">
               Back to {view.title.toLowerCase()} <Kbd keys="Escape" className="ml-1" />
@@ -167,6 +178,12 @@ function RecordView({ screen, row }: { screen: RecordScreen; row: RecordRow }) {
             <BookingTripPanel bookingId={row.id} />
           ) : null}
           {screen === "bookings" ? <MoneyPanel bookingId={row.id} /> : null}
+          {screen === "bookings" ? (
+            <BookingTicketsPanel
+              bookingId={row.id}
+              bookingRef={typeof row.ref === "string" ? row.ref : null}
+            />
+          ) : null}
           {screen === "bookings" ? <BookingTimelinePanel bookingId={row.id} /> : null}
           {screen === "bookings" ? <MessagesPanel scope={{ bookingId: row.id }} /> : null}
           {screen === "shippers" || screen === "transporters" ? (

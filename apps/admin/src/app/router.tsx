@@ -119,11 +119,17 @@ export function createRoutes(): RouteObject[] {
                 },
                 {
                   path: "tickets",
+                  lazy: {
+                    Component: async () => (await import("@/routes/tickets")).TicketDeskRoute,
+                  },
+                },
+                {
+                  path: "tickets/list",
                   lazy: { Component: async () => (await import("@/routes/records")).TicketsRoute },
                 },
                 {
                   path: "tickets/:id",
-                  lazy: { Component: async () => (await import("@/routes/records")).TicketRoute },
+                  lazy: { Component: async () => (await import("@/routes/tickets")).TicketRoute },
                 },
                 {
                   path: "dispatch",

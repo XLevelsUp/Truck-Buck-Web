@@ -1,0 +1,105 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { useToast } from "@truckbuck/ui/toaster";
+
+import { queryKeys } from "@/data/query-keys";
+import type { TicketPriority, TicketRow, TicketTimelineEntry } from "@/data/tickets-api";
+import { errorMessage } from "@/directory/directory-utils";
+import { formatDue, humanize } from "@/lib/format";
+import { useActiveMembership } from "@/tenant/tenant-context";
+
+export const CATEGORIES: [string, string][] = [
+  ["delay", "Delay"],
+  ["damage_shortage", "Damage or shortage"],
+  ["payment", "Payment"],
+  ["invoice_correction", "Invoice correction"],
+  ["booking_change", "Booking change"],
+  ["document_issue", "Document issue"],
+  ["driver_behaviour", "Driver behaviour"],
+  ["dispute", "Dispute"],
+  ["app_help", "App help"],
+  ["other", "Other"],
+];
+export const categoryLabel = (key: string) =>
+  CATEGORIES.find(([k]) => k === key)?.[1] ?? humanize(key);
+
+export const PRIORITIES: TicketPriority[] = ["urgent", "high", "normal", "low"];
+
+type Deadlines = Pick<TicketRow, "status" | "dueAt" | "replyDueAt" | "firstRepliedAt">;
+
+/** The deadline that matters now: the first reply until it is given, then the solution. */
+export function ticketDue(t: Deadlines, now: Date): { text: string; overdue: boolean } {
+  if (t.status === "resolved" || t.status === "closed") return { text: "—", overdue: false };
+  if (
+    !t.firstRepliedAt &&
+    t.replyDueAt &&
+    (!t.dueAt || Date.parse(t.replyDueAt) <= Date.parse(t.dueAt))
+  ) {
+    const reply = formatDue(t.replyDueAt, now);
+    const solve = t.dueAt ? formatDue(t.dueAt, now) : null;
+    // Both missed: the solution is the worse news.
+    if (solve?.overdue) return { text: `Solve: ${solve.text}`, overdue: true };
+    return { text: `Reply: ${reply.text}`, overdue: reply.overdue };
+  }
+  if (!t.dueAt) return { text: "Clock stopped", overdue: false };
+  const due = formatDue(t.dueAt, now);
+  return { text: `Solve: ${due.text}`, overdue: due.overdue };
+}
+
+const text = (value: unknown): string | null =>
+  typeof value === "string" && value !== "" ? value : null;
+
+/** One timeline line in plain words, without its free text. */
+export function timelineTitle(e: TicketTimelineEntry): string {
+  const p = e.payload;
+  switch (e.kind) {
+    case "note":
+      return e.internal ? "Note" : "Told the customer";
+    case "assignment":
+      return text(p.toName) ? `Given to ${text(p.toName)}` : "Put back to unassigned";
+    case "status":
+      return text(p.to) && text(p.from)
+        ? `${humanize(String(p.from))} → ${humanize(String(p.to)).toLowerCase()}`
+        : text(p.to)
+          ? "Opened"
+          : "Changed";
+    case "call":
+      return `${p.direction === "inbound" ? "Call from them" : "Call to them"}${
+        text(p.outcome) ? `: ${humanize(String(p.outcome)).toLowerCase()}` : ""
+      }`;
+    case "whatsapp":
+    case "sms":
+    case "email": {
+      const channel = e.kind === "whatsapp" ? "WhatsApp" : e.kind === "sms" ? "SMS" : "Email";
+      return p.direction === "inbound"
+        ? `${channel} from them`
+        : `${channel} to them${text(p.status) ? ` (${humanize(String(p.status)).toLowerCase()})` : ""}`;
+    }
+    case "trip":
+      return p.event === "exception"
+        ? `Trip exception: ${humanize(text(p.exception) ?? "other").toLowerCase()}`
+        : `Trip: ${humanize(String(p.state ?? p.event)).toLowerCase()}`;
+    case "pod":
+      return `POD ${humanize(String(p.status)).toLowerCase()}`;
+    default:
+      return humanize(e.kind);
+  }
+}
+
+/** A ticket write: refreshes the lists, the ticket and its records, and says what happened. */
+export function useTicketWrite<A, R = void>(run: (args: A) => Promise<R>, done: (r: R) => string) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const account = useActiveMembership().clientAccountId;
+  return useMutation({
+    mutationFn: run,
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.ticketsAll(account) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.recordsAll(account, "tickets") }),
+      ]);
+      toast({ title: done(result), variant: "success" });
+    },
+    onError: (e) => toast({ title: "Not saved", description: errorMessage(e), variant: "danger" }),
+  });
+}

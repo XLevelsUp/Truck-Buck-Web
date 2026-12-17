@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@truckbuck/ui/button";
@@ -17,8 +17,10 @@ import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
 import { errorMessage } from "@/directory/directory-utils";
 import { TextField } from "@/directory/form-bits";
+import { usePermission } from "@/hooks/use-permission";
 import { istLocalToIso } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
+import { CATEGORIES } from "@/tickets/ticket-utils";
 
 import { callLength, callTitle, likelyOutcome } from "./call-utils";
 
@@ -32,11 +34,37 @@ export function OutcomeDialog({ call }: { call: MyCall }) {
   const [bookingId, setBookingId] = useState(call.bookingId ?? "");
   const [callbackAt, setCallbackAt] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const canOwn = usePermission("tickets.edit");
+  const canTicket = usePermission("tickets.create") && call.partyType !== "unknown" && call.partyId;
+  const [ticket, setTicket] = useState(false);
+  const [category, setCategory] = useState("");
+  const [subject, setSubject] = useState("");
+  // Opened once, even when saving the outcome has to be tried again.
+  const opened = useRef(false);
 
   const save = useMutation({
-    mutationFn: (input: Parameters<typeof api.setCallOutcome>[0]) => api.setCallOutcome(input),
+    mutationFn: async (input: Parameters<typeof api.setCallOutcome>[0]) => {
+      if (ticket && !opened.current && call.partyType !== "unknown") {
+        await api.createTicket({
+          accountId: clientAccountId,
+          category,
+          priority: "normal",
+          side: call.partyType,
+          partyId: call.partyId,
+          bookingId: input.bookingId,
+          callId: call.id,
+          subject: subject.trim(),
+          description: input.note,
+          take: canOwn,
+          notify: true,
+        });
+        opened.current = true;
+      }
+      await api.setCallOutcome(input);
+    },
     onSuccess: () =>
       Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.ticketsAll(clientAccountId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.callsAll(clientAccountId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.inboxAll(clientAccountId) }),
       ]),
@@ -47,6 +75,8 @@ export function OutcomeDialog({ call }: { call: MyCall }) {
     if (!outcome) return setError("Choose an outcome");
     const at = outcome === "callback" ? istLocalToIso(callbackAt) : null;
     if (outcome === "callback" && !at) return setError("Choose when to call back");
+    if (ticket && (!category || subject.trim().length < 3))
+      return setError("Say what the ticket is about");
     setError(null);
     save.mutate({
       callId: call.id,
@@ -125,6 +155,40 @@ export function OutcomeDialog({ call }: { call: MyCall }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
+          {canTicket ? (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={ticket}
+                onChange={(e) => setTicket(e.target.checked)}
+              />
+              Open a ticket about this call
+            </label>
+          ) : null}
+          {ticket ? (
+            <div className="grid gap-2">
+              <SelectField
+                aria-label="Ticket about"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="">What is it about?</option>
+                {CATEGORIES.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </SelectField>
+              <TextField
+                id="call-ticket-subject"
+                label="Ticket subject"
+                hint="They get this with the ticket number on WhatsApp."
+                maxLength={200}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+              />
+            </div>
+          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-danger">
               {error}

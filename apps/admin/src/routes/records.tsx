@@ -96,10 +96,6 @@ export function TicketsRoute() {
   return <ScreenRoute screen="tickets" kind="list" />;
 }
 
-export function TicketRoute() {
-  return <ScreenRoute screen="tickets" kind="record" />;
-}
-
 export function ReportsRoute() {
   return (
     <RequirePermission anyOf={["reports.view"]}>

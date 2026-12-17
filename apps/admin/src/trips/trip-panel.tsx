@@ -26,6 +26,7 @@ import { FormDialog } from "@/directory/form-dialog";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { detentionText, formatDue, formatShortIST, istLocalToIso, sinceText } from "@/lib/format";
 import { useActiveMembership } from "@/tenant/tenant-context";
+import { TicketButton } from "@/tickets/ticket-button";
 
 import { CheckCallDialog } from "./check-call-dialog";
 import { PodDialog, PodFileDialog, RaiseExceptionDialog } from "./trip-dialogs";
@@ -317,6 +318,21 @@ function ExceptionsPanel({
                 </span>
               </div>
               {x.notes ? <p className="text-sm text-muted-foreground">{x.notes}</p> : null}
+              {x.ticketId ? (
+                <Link to={`/tickets/${x.ticketId}`} className="text-sm text-link underline">
+                  Ticket {x.ticketRef}
+                </Link>
+              ) : (
+                <TicketButton
+                  label="Open a ticket"
+                  start={{
+                    bookingId: detail.booking.id,
+                    bookingRef: detail.booking.ref,
+                    exceptionId: x.id,
+                    subject: `${x.label} on ${detail.booking.ref}`,
+                  }}
+                />
+              )}
               <ul className="mt-1 grid gap-0.5">
                 {x.checklist.map((c, i) => (
                   <li key={c.item}>

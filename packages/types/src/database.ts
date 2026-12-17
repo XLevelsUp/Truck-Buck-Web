@@ -4683,16 +4683,26 @@ export type Database = {
           booking_id: string | null
           category: string
           client_account_id: string
+          closed_at: string | null
           created_at: string
           created_by: string | null
+          description: string | null
           due_at: string | null
+          first_replied_at: string | null
           id: string
           owner_id: string | null
           party_id: string | null
+          paused_left: number | null
           priority: string
           ref: string
+          reopened_count: number
+          reply_due_at: string | null
           resolution_code: string | null
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
           side: string
+          source: string
           status: string
           sub_category: string | null
           subject: string
@@ -4706,16 +4716,26 @@ export type Database = {
           booking_id?: string | null
           category: string
           client_account_id: string
+          closed_at?: string | null
           created_at?: string
           created_by?: string | null
+          description?: string | null
           due_at?: string | null
+          first_replied_at?: string | null
           id?: string
           owner_id?: string | null
           party_id?: string | null
+          paused_left?: number | null
           priority?: string
           ref: string
+          reopened_count?: number
+          reply_due_at?: string | null
           resolution_code?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           side: string
+          source?: string
           status?: string
           sub_category?: string | null
           subject: string
@@ -4728,16 +4748,26 @@ export type Database = {
           booking_id?: string | null
           category?: string
           client_account_id?: string
+          closed_at?: string | null
           created_at?: string
           created_by?: string | null
+          description?: string | null
           due_at?: string | null
+          first_replied_at?: string | null
           id?: string
           owner_id?: string | null
           party_id?: string | null
+          paused_left?: number | null
           priority?: string
           ref?: string
+          reopened_count?: number
+          reply_due_at?: string | null
           resolution_code?: string | null
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           side?: string
+          source?: string
           status?: string
           sub_category?: string | null
           subject?: string
@@ -4763,6 +4793,13 @@ export type Database = {
           {
             foreignKeyName: "tickets_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_resolved_by_fkey"
+            columns: ["resolved_by"]
             isOneToOne: false
             referencedRelation: "staff"
             referencedColumns: ["id"]
@@ -5341,6 +5378,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "trip_exceptions_ticket_fk"
+            columns: ["ticket_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id", "client_account_id"]
+          },
+          {
             foreignKeyName: "trip_exceptions_trip_id_client_account_id_fkey"
             columns: ["trip_id", "client_account_id"]
             isOneToOne: false
@@ -5864,6 +5908,10 @@ export type Database = {
         Args: { p_id: string; p_reason?: string; p_staff: string }
         Returns: undefined
       }
+      ops_assign_ticket: {
+        Args: { p_id: string; p_reason?: string; p_staff: string }
+        Returns: undefined
+      }
       ops_assign_truck: {
         Args: {
           p_booking: string
@@ -6021,6 +6069,7 @@ export type Database = {
         }[]
       }
       ops_create_booking: { Args: { p: Json }; Returns: string[] }
+      ops_create_ticket: { Args: { p: Json }; Returns: Json }
       ops_create_tracking_link: {
         Args: { p_booking: string; p_send?: boolean }
         Returns: Json
@@ -6291,6 +6340,10 @@ export type Database = {
       ops_month_end: {
         Args: { p_account: string; p_month: string }
         Returns: Json
+      }
+      ops_move_ticket: {
+        Args: { p_code?: string; p_id: string; p_note?: string; p_to: string }
+        Returns: undefined
       }
       ops_my_call: { Args: { p_account: string }; Returns: Json }
       ops_notification_rules: {
@@ -6657,6 +6710,20 @@ export type Database = {
         Args: { p_conversation: string; p_key: string }
         Returns: Json
       }
+      ops_ticket: { Args: { p_id: string }; Returns: Json }
+      ops_ticket_note: {
+        Args: {
+          p_body: string
+          p_id: string
+          p_mentions?: string[]
+          p_told?: boolean
+        }
+        Returns: undefined
+      }
+      ops_tickets: {
+        Args: { p_account: string; p_scope?: string; p_text?: string }
+        Returns: Json
+      }
       ops_transition_booking: {
         Args: {
           p_booking_id: string
@@ -6736,6 +6803,10 @@ export type Database = {
           p_status?: string
           p_unassign?: boolean
         }
+        Returns: undefined
+      }
+      ops_update_ticket: {
+        Args: { p: Json; p_id: string; p_reason?: string }
         Returns: undefined
       }
       ops_update_trip: { Args: { p: Json; p_booking: string }; Returns: Json }

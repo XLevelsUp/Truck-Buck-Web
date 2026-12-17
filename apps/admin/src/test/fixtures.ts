@@ -21,6 +21,7 @@ import { createFakeCallsApi } from "./calls-fixtures";
 import { createFakeCommsApi } from "./comms-fixtures";
 import { createFakeDispatchApi } from "./dispatch-fixtures";
 import { createFakeFinanceApi } from "./finance-fixtures";
+import { createFakeTicketsApi } from "./tickets-fixtures";
 import { createFakeTripsApi } from "./trips-fixtures";
 
 export const ACCOUNT_ID = "acc-1";
@@ -380,6 +381,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
   const comms = createFakeCommsApi();
   const calls = createFakeCallsApi();
   const finance = createFakeFinanceApi();
+  const tickets = createFakeTicketsApi();
   const api: ConsoleApi = {
     ...deskApi,
     ...dispatch.api,
@@ -387,6 +389,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     ...comms.api,
     ...calls.api,
     ...finance.api,
+    ...tickets.api,
     decideFareApproval: (id, approve, note) => {
       if (id === "counter-appr-1") {
         for (const o of dispatch.state.offers) {
@@ -582,5 +585,6 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     comms: comms.state,
     calls: calls.state,
     finance: finance.state,
+    tickets: tickets.state,
   };
 }

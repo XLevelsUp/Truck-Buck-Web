@@ -44,6 +44,11 @@ const GROUPS: { title: string; description: string; keys: string[] }[] = [
     ],
   },
   {
+    title: "Tickets",
+    description: "Deadlines count business hours only (Operations) and skip holidays.",
+    keys: ["ticket_sla", "ticket_reopen_days", "ticket_resolution_codes"],
+  },
+  {
     title: "Finance rules",
     description:
       "Changing GST or TDS rules on a real account locks invoices and payouts until the CA confirms again (Finance > Tax rules).",

@@ -107,6 +107,8 @@ interface DetailJson {
     resolution: string | null;
     resolved_at: string | null;
     raised_by_system: boolean;
+    ticket_id?: string | null;
+    ticket_ref?: string | null;
     created_at: string;
   }[];
   pods: {
@@ -229,6 +231,8 @@ function mapDetail(raw: DetailJson): TripDetail {
       resolution: x.resolution,
       resolvedAt: x.resolved_at,
       raisedBySystem: x.raised_by_system,
+      ticketId: x.ticket_id ?? null,
+      ticketRef: x.ticket_ref ?? null,
       createdAt: x.created_at,
     })),
     pods: raw.pods.map((p): Pod => ({

@@ -103,6 +103,8 @@ export interface TripException {
   resolution: string | null;
   resolvedAt: string | null;
   raisedBySystem: boolean;
+  ticketId: string | null;
+  ticketRef: string | null;
   createdAt: string;
 }
 

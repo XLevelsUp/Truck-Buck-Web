@@ -240,6 +240,8 @@ export function createFakeTripsApi() {
             resolution: null,
             resolvedAt: null,
             raisedBySystem: false,
+            ticketId: null,
+            ticketRef: null,
             createdAt: new Date().toISOString(),
           };
         }),

@@ -24,6 +24,7 @@ import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatDue } from "@/lib/format";
 import { RequirePermission } from "@/routes/records";
 import { useActiveMembership } from "@/tenant/tenant-context";
+import { TicketButton } from "@/tickets/ticket-button";
 
 const SCOPES: { key: ConversationScope; label: string }[] = [
   { key: "mine", label: "Mine" },
@@ -288,6 +289,19 @@ function InboxPage() {
                   id={current.id}
                   name={conversationTitle(current)}
                 />
+                {current.partyType !== "unknown" && current.partyId ? (
+                  <TicketButton
+                    key={current.id}
+                    start={{
+                      side: current.partyType,
+                      partyId: current.partyId,
+                      partyName: current.partyName,
+                      bookingId: current.bookingId,
+                      bookingRef: current.bookingRef,
+                      conversationId: current.id,
+                    }}
+                  />
+                ) : null}
                 {mayAct ? (
                   <>
                     <Button
