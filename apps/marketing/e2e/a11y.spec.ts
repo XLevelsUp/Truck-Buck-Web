@@ -26,7 +26,7 @@ async function everyRoute(request: APIRequestContext): Promise<string[]> {
   paths.add("/truck-booking");
   for (const m of hub.matchAll(/href="(\/truck-booking\/[a-z0-9-]+)"/g)) paths.add(m[1]!);
   for (const locale of ["hi", "ta"]) {
-    for (const path of ["", "/drivers", "/transporters"]) paths.add(`/${locale}${path}`);
+    for (const path of ["", "/drivers", "/find-load"]) paths.add(`/${locale}${path}`);
   }
   paths.add("/no-such-page");
   return [...paths].sort();
@@ -126,7 +126,7 @@ test.describe(() => {
 
   test("estimate widget and callback form work with the keyboard alone", async ({ page }) => {
     await forbidPointer(page);
-    await page.goto("/");
+    await page.goto("/pricing");
 
     for (const [label, query, option] of [
       ["Pickup", "chen", "Chennai"],
@@ -158,7 +158,7 @@ test.describe(() => {
 test("estimate widget errors are announced and focus moves to the first problem", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/pricing");
   await pressButton(page, page.getByRole("button", { name: "Get price" }));
   const pickup = page.getByRole("combobox", { name: "Pickup" });
   await expect(pickup).toBeFocused();
@@ -201,7 +201,7 @@ test.describe(() => {
 
   test("transporters: two-step application, keyboard only", async ({ page }) => {
     await forbidPointer(page);
-    await page.goto("/transporters");
+    await page.goto("/find-load");
     const form = page.locator("#apply");
     await typeInto(page, form.getByRole("textbox", { name: "Owner's name" }), "Keyboard Fleet");
     await typeInto(page, form.getByRole("textbox", { name: "Mobile number" }), "9876543210");
@@ -306,7 +306,7 @@ test("prefers-reduced-motion stops every animation and hides the pause buttons",
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/transporters", "/how-it-works", "/drivers"]) {
+  for (const path of ["/", "/find-load", "/how-it-works", "/drivers"]) {
     await page.goto(path);
     const running = await page.evaluate(
       () =>
@@ -322,7 +322,7 @@ test("prefers-reduced-motion stops every animation and hides the pause buttons",
 
 test("interactive targets are at least 24×24 CSS px (WCAG 2.5.8)", async ({ page }) => {
   await page.setViewportSize(MOBILE);
-  for (const path of ["/", "/shippers", "/transporters", "/contact", "/trucks/lcv-14ft"]) {
+  for (const path of ["/", "/shippers", "/find-load", "/contact", "/trucks/lcv-14ft"]) {
     await page.goto(path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, input, select, textarea, summary")]
@@ -345,7 +345,7 @@ test("interactive targets are at least 24×24 CSS px (WCAG 2.5.8)", async ({ pag
 });
 
 test("truck chips, map and steps have accessible names", async ({ page }) => {
-  await page.goto("/?from=sample:chennai&to=sample:madurai&truck=lcv-14ft");
+  await page.goto("/pricing?from=sample:chennai&to=sample:madurai&truck=lcv-14ft");
   // Truck chips: a labelled radio group.
   await expect(page.getByRole("group", { name: /Truck/ })).toBeVisible();
   await expect(page.getByRole("radio", { name: /LCV 14 ft/ })).toBeChecked();
@@ -357,6 +357,6 @@ test("truck chips, map and steps have accessible names", async ({ page }) => {
   );
 
   // Transporter application stepper: current step is exposed to assistive tech.
-  await page.goto("/transporters");
+  await page.goto("/find-load");
   await expect(page.locator('#apply [aria-current="step"]')).toHaveCount(1);
 });

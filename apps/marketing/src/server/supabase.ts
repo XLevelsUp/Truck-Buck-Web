@@ -32,7 +32,9 @@ type SiteFunction =
   | "site_record_vitals"
   | "site_record_estimate"
   | "site_weekly_summary"
-  | "site_tracking_view";
+  | "site_tracking_view"
+  | "site_lane_rates"
+  | "site_lane_trips";
 
 /**
  * Calls one of the secret-gated site_* database functions — the site's only

@@ -34,6 +34,16 @@ export const en = {
     menuDescription: "Pages and ways to reach us",
     quickActions: "Quick actions",
     breadcrumb: "Breadcrumb",
+    audience: "I want to",
+    bookTruck: "Book truck",
+    findLoad: "Find load",
+    freightCalculator: "Freight calculator",
+    onlineBooking: "Online truck booking",
+    trucks: "Trucks",
+    containerTrucks: "Container trucks",
+    blog: "Blog",
+    accountDeletion: "Delete your account",
+    login: "Log in",
   },
   cta: {
     getPrice: "Get a price",
@@ -56,6 +66,11 @@ export const en = {
     estimate: "Estimate",
     distance: "Distance",
     link: "Link",
+    chooserTitle: "What do you need?",
+    chooserBook: "Book a truck",
+    chooserBookHint: "I have goods to send",
+    chooserLoad: "Find a load",
+    chooserLoadHint: "I own or run trucks",
   },
   home: {
     meta: {
@@ -94,8 +109,24 @@ export const en = {
       missingTruck: "Choose a truck type.",
       samePlace: "Pickup and drop must be different places.",
     },
+    search: {
+      title: "Check truck rates",
+      from: "From",
+      to: "To",
+      choose: "Choose a city",
+      chooseFrom: "Where is the pickup?",
+      chooseTo: "Where is the drop?",
+      swap: "Swap From and To",
+      searchCity: "Search city",
+      noMatches: "No served city matches.",
+      otherPlace: "City not listed? Enter the address instead",
+      allRegions: "All",
+      regionLabel: "Region",
+      regions: { north: "North", east: "East", west: "West", south: "South" },
+    },
     result: {
       title: "Your estimate",
+      typical: "Usual rate on this route: {rate}",
       range: "{min} – {max}",
       gstNote: "including {gst}% GST",
       distance: "Distance",
@@ -239,6 +270,22 @@ export const en = {
     },
     faq: {
       title: "Questions shippers ask",
+    },
+    laneRates: {
+      title: "Truck rates on popular routes",
+      lead: "The usual rate for each truck, including GST. Open a route for past rates and booking.",
+      route: "{from} to {to}",
+      caption: "Truck rates from {from} to {to}",
+      truck: "Truck",
+      rate: "Usual rate",
+      market: "Market rate",
+      estimate: "Estimate",
+      sample: "Sample rates",
+      more: "All trucks and past rates",
+    },
+    faqGroups: {
+      common: "Common questions",
+      more: "More answers in {category}",
     },
     final: {
       title: "Ready to move your load?",
@@ -634,6 +681,8 @@ export const en = {
       industriesSource: "Source: {source}",
       nearbyTitle: "Nearby cities we serve",
       nearbyKm: "about {km} km away",
+      fromRate: "from {rate}",
+      fromRateLabel: "Lowest usual rate, including GST",
       faqTitle: "Truck booking in {city}: questions",
       faq: {
         trucksQ: "Which trucks can I book in {city}?",
@@ -658,7 +707,7 @@ export const en = {
       eyebrow: "{fromState} to {toState}",
       title: "Truck booking from {from} to {to}",
       lead: "{km} km by road. Fares from {fare} for a {truck}, including GST.",
-      leadNoFare: "{km} km by road. Enter your exact addresses to see a fare range.",
+      leadNoFare: "{km} km by road. Ask for a quote on any truck below.",
       factsTitle: "{from} to {to} at a glance",
       facts: {
         distance: "Road distance",
@@ -680,13 +729,13 @@ export const en = {
         transit:
           "A {small} usually takes {smallMin}–{smallMax} hours door to door, and a {large} {largeMin}–{largeMax} hours, including loading and driver rest.",
         fares:
-          "Across {count} truck types, fares on this lane run from {low} to {high}, including {gst}% GST.",
+          "Across {count} truck types, usual rates on this lane run from {low} to {high}, including {gst}% GST.",
       },
-      fareTitle: "Fares from {from} to {to} by truck type",
-      fareCaption: "Fare range and transit time for each truck type from {from} to {to}",
-      fareColumns: { truck: "Truck", payload: "Payload", fare: "Fare range", transit: "Transit" },
+      fareTitle: "Truck rates from {from} to {to}",
       fareNote:
-        "For a daytime pickup booked a week ahead, including {gst}% GST. Night and same-day pickups cost more, and your exact fare depends on the addresses you enter.",
+        "Rates include {gst}% GST. Same-day and night pickups can cost more. We confirm the final fare with you before you book.",
+      marketNote:
+        "A market rate is the middle price of trips on this route in the last 90 days, and the range is what most of them cost. An estimate comes from our rate card, for trucks with too few recent trips on this route.",
       includedTitle: "Included in the fare",
       excludedTitle: "Charged separately",
       goodsTitle: "Best truck for common goods on this lane",
@@ -697,13 +746,365 @@ export const en = {
       highwaysTitle: "Highways and tolls",
       highways: "Trucks on this lane usually run on {highways}.",
       factsSource: "Lane facts: {source}",
-      widgetTitle: "Get your exact fare",
+      widgetTitle: "Change route",
       reverseLink: "{to} to {from} instead",
       relatedTitle: "More routes",
+      rateFaqTitle: "{from} to {to} truck rates: questions",
+      rateFaqs: {
+        rateQ: "What is the truck rate from {from} to {to}?",
+        rateA:
+          "The usual rate is {low} for a {small} and up to {high} for a {large}, including GST. The table above has the rate for every truck.",
+        rateOneA: "The usual rate for a {small} is {low}, including GST.",
+        cheapestQ: "Which is the cheapest truck from {from} to {to}?",
+        cheapestA: "The {truck} at {rate} including GST, for loads up to {tonnes} tonnes.",
+        basisQ: "How is the {from} to {to} rate worked out?",
+        basisMarketA:
+          "For trucks marked “Market rate”, it is the middle fare of the trips on this route in the last {days} days: half cost less and half cost more. Trucks marked “Estimate” don't have enough recent trips yet, so their rate comes from our rate card for {km} km.",
+        basisEstimateA:
+          "This route doesn't have enough recent trips for a market rate yet, so every rate here is an estimate from our rate card for {km} km, for a daytime pickup booked a few days ahead.",
+        gstQ: "Is GST included in the {from} to {to} truck rate?",
+        gstA: "Yes. Every rate on this page includes {gst}% GST.",
+        updatedQ: "How recent is this rate?",
+        updatedA:
+          "The latest trip in these figures was on {date}. Market rates are worked out again every night from completed trips.",
+      },
       cityLink: "Truck booking in {city}",
       pricingLink: "How our fares work",
       trucksLink: "Compare truck types",
     },
+    rates: {
+      tonnes: "{value} t",
+      range: "{low} – {high}",
+      transit: "{min}–{max} hours",
+      transitLabel: "Transit",
+      market: "Market rate",
+      estimate: "Estimate",
+      noRate: "Rate on request",
+      up: "Up from the 90 days before",
+      down: "Down from the 90 days before",
+      trips: "{count} recent trips",
+      pastRates: "Past rates",
+      book: "Book truck",
+      quote: "Get a quote",
+      past: {
+        title: "Past rates: {truck}",
+        lead: "{from} to {to}, last six months, including GST.",
+        loading: "Loading past trips…",
+        error: "Past trips didn't load.",
+        retry: "Try again",
+        hidden: "We can't list trips on this route yet. Too few companies have used it.",
+        chartTitle: "Usual rate each month",
+        chartPoint: "{month}: {rate} from {count} trips",
+        month: "Month",
+        rate: "Usual rate",
+        tripsColumn: "Trips",
+        tripsTitle: "Recent trips",
+        route: "{from} to {to}",
+        km: "{km} km",
+        more: "View {count} more trips",
+      },
+      booking: {
+        title: "Book {truck}",
+        quoteTitle: "Get a quote: {truck}",
+        lead: "{from} to {to}",
+        rate: "Usual rate {rate}, including GST",
+        date: "Pickup date",
+      },
+    },
+  },
+  tripPapers: {
+    title: "Trip papers, explained",
+    lead: "Three documents travel with most full truck loads. Here is what each one is for.",
+    open: "What is it?",
+    disclaimer:
+      "General information, not legal or tax advice. Rules change, so check with your CA or transporter for your load.",
+    items: [
+      {
+        key: "lr",
+        name: "Lorry receipt (LR)",
+        short: "The transporter's receipt for your goods, also called a bilty or consignment note.",
+        body: [
+          "The transporter gives an LR when it takes your goods. It names the sender (consignor) and the receiver (consignee), the pickup and drop, what the goods are, how many packages, the weight and the freight.",
+          "It is both a receipt and the contract for the trip. Keep your copy: you need it to raise a claim if goods are short or damaged.",
+        ],
+        source: null,
+      },
+      {
+        key: "pod",
+        name: "Proof of delivery (POD)",
+        short: "The receiver's signed and stamped copy that the goods arrived.",
+        body: [
+          "At the drop, the receiver signs and usually stamps a copy of the LR or delivery note. They should write down any shortage or damage before signing.",
+          "The POD closes the trip. It is what you show your customer, and what the freight invoice is settled against.",
+        ],
+        source: null,
+      },
+      {
+        key: "ewaybill",
+        name: "E-way bill",
+        short: "The GST document needed to move goods above a set value.",
+        body: [
+          "Under GST, goods worth more than ₹50,000 in one consignment usually need an e-way bill before they move. Some states set a different limit for trips inside the state, and some goods are exempt.",
+          "It is generated on the government e-way bill portal. Part A has the invoice and goods details; Part B has the truck number. It is valid for a set distance per day, so a long trip gets more days.",
+        ],
+        source: { label: "E-way bill portal (GST)", url: "https://ewaybillgst.gov.in" },
+      },
+    ],
+  },
+  freightCalculator: {
+    meta: {
+      title: "Truck freight calculator: rates by route",
+      description:
+        "Choose From and To to see the usual freight for every truck on the route, including GST, with the range and past trips.",
+    },
+    hero: {
+      eyebrow: "Freight calculator",
+      title: "Truck freight calculator",
+      lead: "Choose From and To to see the usual rate for every truck on the route, including GST.",
+    },
+    searchTitle: "Check freight",
+    howTitle: "How the rate is worked out",
+    how: [
+      {
+        key: "market",
+        title: "Market rate",
+        body: "When a route has at least {minTrips} trips in the last {days} days, we show the middle fare of those trips: half cost less and half cost more.",
+      },
+      {
+        key: "range",
+        title: "Range",
+        body: "The range under each rate shows where most fares on the route fell, leaving out the cheapest and dearest tenth of trips.",
+      },
+      {
+        key: "estimate",
+        title: "Estimate",
+        body: "A route with fewer trips shows an estimate from our rate card: a base fare, plus a rate per km that falls as the distance grows. It assumes a daytime pickup booked a few days ahead.",
+      },
+      {
+        key: "quote",
+        title: "Get a quote",
+        body: "A truck without a rate card shows “Get a quote”. Leave your number and an agent calls you with a price.",
+      },
+    ],
+    coversTitle: "What the rate covers",
+    coversLead: "For the {truck}, from its rate card.",
+    included: "Included",
+    excluded: "Not included",
+    changesTitle: "What can change the final fare",
+    changes: {
+      night: "A pickup between {start}:00 and {end}:00 adds {pct}%.",
+      urgent: "A pickup within {hours} hours of booking adds {pct}%.",
+      tolls:
+        "Tolls, loading labour and waiting time, where the rate card lists them as not included.",
+      route: "A pickup or drop far from the city centre changes the distance, and so the fare.",
+    },
+    lanesTitle: "Rates on popular routes",
+    faqs: [
+      {
+        question: "Is GST included in the freight?",
+        answer: "Yes. Every rate and range on the site includes GST at the rate shown with it.",
+      },
+      {
+        question: "Why can my final fare differ from the rate shown?",
+        answer:
+          "The rate is for city centre to city centre, with a daytime pickup booked ahead. Your exact addresses, pickup time and any waiting or extra stops change the fare. The agent confirms the final fare before you book.",
+      },
+      {
+        question: "How often do the rates change?",
+        answer:
+          "Market rates are worked out again every night from completed trips. Estimates change only when a rate card changes.",
+      },
+      {
+        question: "Do I need to sign up to see rates?",
+        answer: "No. Rates, ranges and past trips are open to everyone.",
+      },
+    ],
+  },
+  onlineBooking: {
+    meta: {
+      title: "Online truck booking: rates for every truck",
+      description:
+        "Book a full truck online: see the usual rate for every truck on your route, pick one and book. An agent confirms the trip.",
+    },
+    hero: {
+      eyebrow: "Online truck booking",
+      title: "Book a truck online",
+      lead: "See the rate for every truck on your route, pick one and book. An agent confirms the details and assigns a transporter.",
+    },
+    searchTitle: "Start with your route",
+    stepsTitle: "How online booking works",
+    steps: {
+      search: {
+        title: "Search your route",
+        body: "Choose From and To. No sign-up, no phone number.",
+      },
+      compare: {
+        title: "Compare trucks",
+        body: "Every truck on one page, with its usual rate, the range and the trips behind it.",
+      },
+      book: {
+        title: "Book",
+        body: "Tap Book truck, choose the pickup date and leave your number. You pay nothing on the website.",
+      },
+      confirm: {
+        title: "An agent confirms",
+        body: "A TruckBuck agent calls to confirm the load, addresses and fare, then assigns a transporter from our network.",
+      },
+      track: {
+        title: "Follow the trip",
+        body: "You get a link with the trip's status from pickup to delivery.",
+      },
+      pod: { title: "Get the proof of delivery", body: "After delivery, you get the signed POD." },
+    },
+    whyTitle: "Why book online",
+    why: [
+      {
+        title: "Price before you book",
+        body: "The usual rate and range, including GST, before you call anyone.",
+      },
+      {
+        title: "Every truck on one page",
+        body: "From small pickups to large trucks, side by side.",
+      },
+      {
+        title: "Past rates on each route",
+        body: "Six months of trips, so you know the rate is fair.",
+      },
+      {
+        title: "Phone and WhatsApp too",
+        body: "Prefer to talk? The same agents take bookings by phone and WhatsApp.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Do I need an account to book a truck online?",
+        answer: "No. Leave your name and number when you book, and the agent does the rest.",
+      },
+      {
+        question: "Do I pay online?",
+        answer: "No. The website doesn't take payments. The agent confirms how and when you pay.",
+      },
+      {
+        question: "Is the rate on the website the final fare?",
+        answer:
+          "It is the usual rate on the route. The agent confirms the final fare for your addresses and pickup time before you book.",
+      },
+      {
+        question: "Can I book for a later date?",
+        answer: "Yes. Choose the pickup date when you book.",
+      },
+    ],
+  },
+  containerTrucks: {
+    meta: {
+      title: "Container truck booking: sizes and rates",
+      description:
+        "Closed container trucks for goods that must stay dry and secure. Sizes, payload and rates on popular routes, including GST.",
+    },
+    hero: {
+      eyebrow: "Container trucks",
+      title: "Container trucks",
+      lead: "Closed containers for goods that must stay dry and secure. Sizes, payload and rates on popular routes.",
+    },
+    sizesTitle: "Container sizes",
+    sizesLead: "{count} container trucks, from {smallest} to {largest}.",
+    none: "Container trucks are being added to the catalogue. Ask us for one on any route.",
+    details: "Size and loads",
+    whenTitle: "When to choose a container",
+    when: [
+      {
+        title: "Goods that must stay dry",
+        body: "A closed, roofed body keeps rain and dust off cartons, paper, textiles and electronics.",
+      },
+      {
+        title: "Loose or valuable cartons",
+        body: "Doors that close and lock keep many small packages together and out of sight.",
+      },
+      {
+        title: "Light but bulky loads",
+        body: "Long containers carry a lot of volume, which matters more than weight for light goods.",
+      },
+    ],
+    openTitle: "When an open truck is better",
+    openBody:
+      "Machinery, steel and other loads that are craned on from above or the side, or that are taller than the container.",
+    ratesTitle: "Container rates on popular routes",
+    faqs: [
+      {
+        question: "What is the difference between a container and an open truck?",
+        answer:
+          "A container has a closed body with a roof and doors. An open truck has low sides and no roof, so goods are covered with a tarpaulin.",
+      },
+      {
+        question: "Which container size do I need?",
+        answer:
+          "Check both weight and volume. Pick a container whose payload is above your load's weight, and whose inside size fits your cartons or pallets.",
+      },
+      {
+        question: "Is GST included in the container rates?",
+        answer: "Yes. Every rate on the site includes GST.",
+      },
+    ],
+  },
+  accountDeletion: {
+    title: "Delete your account",
+    description:
+      "How to ask TruckBuck to delete your account and personal data, for the TruckBuck app and website, and what we keep and why.",
+    lastUpdated: "2026-12-22",
+    intro:
+      "You can ask {legalName} to delete your TruckBuck account and the personal data linked to it. This covers the TruckBuck driver app and truckbuck.in.",
+    sections: [
+      {
+        heading: "How to ask",
+        paragraphs: [],
+        items: [
+          "Fill in the form below with the mobile number on your account. “Delete my data” is already chosen.",
+          "We call or message that number to confirm the request is yours.",
+          "We delete your account and tell you when it's done, within {resolveTimeline}.",
+        ],
+      },
+      {
+        heading: "What we delete",
+        paragraphs: [],
+        items: [
+          "Your profile: name, mobile number and email.",
+          "Your sign-in and device details.",
+          "Enquiries and callback requests you sent us.",
+          "Documents you uploaded as a driver or transporter, unless the law requires us to keep them.",
+        ],
+      },
+      {
+        heading: "What we keep, and for how long",
+        paragraphs: [
+          "Some records must be kept by law even after an account is deleted, such as invoices, payment and tax records and trip records. We keep them only for the period the law sets, use them only for that purpose and then delete them.",
+          "If a trip, payment or claim is still open, we keep what is needed to close it first.",
+        ],
+        items: [],
+      },
+    ],
+    formTitle: "Ask us to delete your account",
+    privacyNote: "Our privacy policy has the full detail on the data we hold and your rights.",
+    privacyLink: "Read the privacy policy",
+  },
+  blog: {
+    meta: {
+      title: "Blog: freight, trucks and trip papers",
+      description:
+        "Guides for businesses that move full truck loads: freight charges, truck sizes, e-way bills and more.",
+    },
+    title: "Blog",
+    lead: "Guides for businesses that move full truck loads.",
+    readMore: "Read the article",
+    published: "Published {date}",
+    updated: "Updated {date}",
+    by: "By {name}, {role}",
+    reviewedBy: "Reviewed by {name}, {role}, on {date}",
+    sourcesTitle: "Sources",
+    checked: "checked {date}",
+    relatedTitle: "Related pages",
+    disclaimer:
+      "General information, not legal or tax advice. Check with your CA or transporter for your case.",
+    breadcrumb: "Blog",
   },
   missingFact: {
     label: "Needs from client",
@@ -721,6 +1122,7 @@ export const en = {
     faqTitle: "Frequently asked questions",
     languageLabel: "Language",
     languageLabelFooter: "Choose your language",
+    close: "Close",
     pauseAnimation: "Pause animation",
     playAnimation: "Play animation",
     reviewNotice: "",
@@ -934,6 +1336,16 @@ export const en = {
       whatsappNext: "Next: keep your documents ready. We'll ask for them on WhatsApp.",
       whatsappAck: "Message us on WhatsApp",
       whatsappAckText: "Hi TruckBuck, I just applied as a transporter. Reference {reference}.",
+    },
+    lanes: {
+      title: "Freight on popular routes",
+      lead: "What shippers usually pay for a full truck on these routes, before GST.",
+      feeNote: "TruckBuck's fee of {percent}% comes out of this freight.",
+      route: "{from} to {to}",
+      truck: "Truck",
+      freight: "Usual freight",
+      caption: "Freight from {from} to {to}, before GST",
+      sample: "Sample rates",
     },
     final: { title: "Ready to join?", body: "Apply in 2 minutes. No documents to upload." },
   },

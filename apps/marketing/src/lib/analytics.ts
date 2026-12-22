@@ -29,6 +29,9 @@ export interface AnalyticsEvents {
     served: boolean;
   };
   estimate_failed: { reason: string; truck?: string };
+  rates_viewed: { distance_km: number; trucks: number; market_rates: number };
+  past_rates_opened: { truck: string };
+  book_truck_opened: { truck: string; basis: "market" | "estimate" | "none" };
   callback_submitted: { truck: string; served: boolean };
   whatsapp_clicked: { page: string; placement: string };
   call_clicked: { page: string; placement: string };
@@ -53,6 +56,9 @@ const ALLOWED: { [E in AnalyticsEvent]: readonly (keyof AnalyticsEvents[E])[] } 
   estimate_truck_selected: ["truck"],
   estimate_shown: ["distance_km", "truck", "fare_min", "fare_max", "served"],
   estimate_failed: ["reason", "truck"],
+  rates_viewed: ["distance_km", "trucks", "market_rates"],
+  past_rates_opened: ["truck"],
+  book_truck_opened: ["truck", "basis"],
   callback_submitted: ["truck", "served"],
   whatsapp_clicked: ["page", "placement"],
   call_clicked: ["page", "placement"],

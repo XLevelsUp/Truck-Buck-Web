@@ -110,14 +110,11 @@ test("a complete lane page has ≥ 300 words of computed content", async ({ page
   );
   await expect(page.getByText(/\d+ km apart by road/)).toBeVisible();
   await expect(page.getByText(/crosses from Tamil Nadu into Kerala/)).toBeVisible();
-  const rows = page.locator('section[aria-labelledby="fares-title"] tbody tr');
-  expect(await rows.count()).toBeGreaterThan(3);
+  expect(await page.getByTestId("lane-rate").count()).toBeGreaterThan(3);
   await expect(page.getByText("Trucks on this lane usually run on NH 544.")).toBeVisible();
-  // Widget is prefilled with both cities.
-  await expect(page.getByRole("combobox", { name: "Pickup" })).toHaveValue(
-    "Coimbatore, Tamil Nadu",
-  );
-  await expect(page.getByRole("combobox", { name: "Drop" })).toHaveValue("Kochi, Kerala");
+  // The search is prefilled with both cities.
+  await expect(page.getByRole("button", { name: "From Coimbatore" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "To Kochi" })).toBeVisible();
 });
 
 test("lane pages differ from each other (no spun text)", async ({ page }) => {

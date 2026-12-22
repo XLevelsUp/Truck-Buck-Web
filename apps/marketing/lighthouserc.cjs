@@ -24,7 +24,7 @@ module.exports = {
       url: [
         `${base}/`,
         `${base}/shippers`,
-        `${base}/transporters`,
+        `${base}/find-load`,
         `${base}/trucks/lcv-14ft`,
         `${base}/truck-booking/coimbatore-to-kochi`,
       ],

@@ -58,5 +58,5 @@ export function isShown(key: FeatureKey): boolean {
   return featureStatus[key] !== "unconfirmed" || process.env.NODE_ENV !== "production";
 }
 
-/** Verification timeline shown on /transporters. null = missing (NFC-5). */
+/** Verification timeline shown on /find-load. null = missing (NFC-5). */
 export const vettingTimeline: string | null = null;

@@ -33,7 +33,7 @@ test.describe("transporter application on a 360px phone", () => {
 
   test("can be completed in under 2 minutes", async ({ page }) => {
     const started = Date.now();
-    await page.goto("/transporters");
+    await page.goto("/find-load");
     const form = page.locator("#apply");
 
     await form.getByRole("textbox", { name: "Owner's name" }).fill("E2E Fleet Owner");
@@ -62,7 +62,7 @@ test.describe("transporter application on a 360px phone", () => {
 
   test("progress survives closing the tab", async ({ page, context }) => {
     test.slow();
-    await page.goto("/transporters");
+    await page.goto("/find-load");
     const form = page.locator("#apply");
     await form.getByRole("textbox", { name: "Owner's name" }).fill("Resume Test");
     await form.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
@@ -72,7 +72,7 @@ test.describe("transporter application on a 360px phone", () => {
     await page.close();
 
     const reopened = await context.newPage();
-    await reopened.goto("/transporters");
+    await reopened.goto("/find-load");
     const again = reopened.locator("#apply");
     await expect(again.getByText("We kept your answers from last time.")).toBeVisible();
     await expect(again.getByRole("heading", { name: "Your fleet" })).toBeVisible();
@@ -82,7 +82,7 @@ test.describe("transporter application on a 360px phone", () => {
   });
 
   test("validates each step before moving on", async ({ page }) => {
-    await page.goto("/transporters");
+    await page.goto("/find-load");
     const form = page.locator("#apply");
     await form.getByRole("button", { name: "Next" }).click();
     await expect(form.getByText("Enter your name.")).toBeVisible();
@@ -225,7 +225,7 @@ test("how it works: every role's steps are in the HTML", async ({ page }) => {
 });
 
 test("new pages each carry one FAQPage schema", async ({ page }) => {
-  for (const path of ["/shippers", "/transporters", "/trucks", "/pricing", "/how-it-works"]) {
+  for (const path of ["/shippers", "/find-load", "/trucks", "/pricing", "/how-it-works"]) {
     await page.goto(path);
     expect(await faqSchemaCount(page), path).toBe(1);
   }
@@ -235,7 +235,7 @@ test("sitemap lists the new pages", async ({ request }) => {
   const xml = await allSitemapXml(request);
   for (const path of [
     "/shippers",
-    "/transporters",
+    "/find-load",
     "/drivers",
     "/trucks",
     "/pricing",
@@ -256,7 +256,7 @@ test("unknown URLs get the 404 page", async ({ page }) => {
 
 const pages = [
   "/shippers",
-  "/transporters",
+  "/find-load",
   "/drivers",
   "/hi/drivers",
   "/ta/drivers",
@@ -289,7 +289,7 @@ for (const path of pages) {
 test("dark theme: new pages pass axe", async ({ page }) => {
   test.slow(); // four full axe runs
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const path of ["/shippers", "/transporters", "/pricing", "/ta/drivers"]) {
+  for (const path of ["/shippers", "/find-load", "/pricing", "/ta/drivers"]) {
     await page.goto(path);
     await settled(page);
     const results = await new AxeBuilder({ page }).analyze();

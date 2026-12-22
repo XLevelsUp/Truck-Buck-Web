@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type CDPSession, expect, type Page, test } from "@playwright/test";
 
 /*
- * Home page + fare estimate. Runs against a production build with sample
+ * Home page rate search + the address-level fare estimate (/pricing). Runs against a production build with sample
  * data and the offline geo provider (ALLOW_SAMPLE_DATA=true, no Google key),
  * so results are deterministic and no third-party quota is used.
  */
@@ -36,7 +36,7 @@ test.describe("home at 360×740", () => {
     await page.goto("/");
     const h1 = page.getByRole("heading", { level: 1, name: "Book a truck like you book a cab." });
     await expect(h1).toBeInViewport();
-    await expect(page.getByRole("combobox", { name: "Pickup" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: /^From/ })).toBeInViewport();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -44,7 +44,7 @@ test.describe("home at 360×740", () => {
   });
 
   test("fare in ≤ 4 taps after addresses, lead in one more — on throttled 4G", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/pricing");
     await throttle(page);
 
     await pickPlace(page, "Pickup", "chen", "Chennai");
@@ -62,7 +62,9 @@ test.describe("home at 360×740", () => {
     await expect(fare).toHaveText(/^₹[\d,]+ – ₹[\d,]+$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Your estimate" })).toBeFocused();
     expect(page.url()).toMatch(/from=sample%3Achennai&to=sample%3Abengaluru&truck=lcv-14ft&date=/);
-    await expect(page.getByText("Sample rates — for testing only")).toBeVisible();
+    await expect(
+      page.locator("#get-price").getByText("Sample rates — for testing only"),
+    ).toBeVisible();
 
     await page.getByRole("textbox", { name: "Your name" }).fill("E2E Test");
     await page.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
@@ -78,7 +80,7 @@ test.describe("home at 360×740", () => {
   });
 
   test("tells people what is missing instead of failing silently", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/pricing");
     await page.getByRole("button", { name: "Get price" }).click();
     await expect(page.getByText("Choose a pickup from the list.")).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Pickup" })).toBeFocused();
@@ -86,7 +88,7 @@ test.describe("home at 360×740", () => {
   });
 
   test("rejects an invalid phone number with a clear message", async ({ page }) => {
-    await page.goto("/?from=sample:chennai&to=sample:coimbatore&truck=mcv-20ft");
+    await page.goto("/pricing?from=sample:chennai&to=sample:coimbatore&truck=mcv-20ft");
     await expect(page.getByTestId("fare-range")).toBeVisible({ timeout: 15_000 });
     await page.getByRole("textbox", { name: "Your name" }).fill("E2E Test");
     await page.getByRole("textbox", { name: "Mobile number" }).fill("12345");
@@ -96,8 +98,22 @@ test.describe("home at 360×740", () => {
   });
 });
 
+test("old home links with two served cities open the lane's rates", async ({ page }) => {
+  for (const home of ["/", "/ta"]) {
+    await page.goto(`${home}?from=sample:chennai&to=sample:hyderabad&truck=container-32ft`);
+    await expect(page).toHaveURL(/\/truck-booking\/chennai-to-hyderabad$/);
+  }
+});
+
+test("old home links with exact addresses open the address estimate", async ({ page }) => {
+  await page.goto("/?from=place-one&to=sample:hyderabad&truck=container-32ft");
+  await expect(page).toHaveURL(
+    /\/pricing\?from=place-one&to=sample%3Ahyderabad&truck=container-32ft/,
+  );
+});
+
 test("a shared link restores the route and prices it", async ({ page }) => {
-  await page.goto("/?from=sample:chennai&to=sample:hyderabad&truck=container-32ft");
+  await page.goto("/pricing?from=sample:chennai&to=sample:hyderabad&truck=container-32ft");
   await expect(page.getByRole("combobox", { name: "Pickup" })).toHaveValue("Chennai, Tamil Nadu");
   await expect(page.getByRole("radio", { name: /Container 32 ft MXL/ })).toBeChecked();
   await expect(page.getByTestId("fare-range")).toBeVisible({ timeout: 15_000 });
@@ -110,8 +126,7 @@ for (const viewport of [MOBILE, { width: 1280, height: 900 }]) {
     }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
-      await page.goto("/?from=sample:chennai&to=sample:bengaluru&truck=lcv-14ft");
-      await expect(page.getByTestId("fare-range")).toBeVisible({ timeout: 15_000 });
+      await page.goto("/");
       const results = await new AxeBuilder({ page }).analyze();
       expect(
         results.violations.map((v) => ({

@@ -2,11 +2,12 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { priceQuote, recommendTruck } from "@truckbuck/pricing";
+import { priceQuote, recommendTruck, referencePickup } from "@truckbuck/pricing";
 
 import { getCatalog, getRateCard } from "./catalog";
 import type { Lane, ServiceArea, TruckType } from "./catalog-types";
 import { type AreaRoute, areaRoute, haversineKm } from "./geo";
+import { getLaneRates, type TruckLaneRate } from "./lane-rates";
 
 /** /truck-booking/<from>-to-<to>. City slugs can never contain "-to-" (DB check). */
 export const laneSlug = (from: string, to: string) => `${from}-to-${to}`;
@@ -21,19 +22,15 @@ export function parseLaneSlug(slug: string): { from: string; to: string } | null
 export type MissingData =
   | "sample_city"
   | "sample_lane"
+  | "unlisted_lane"
   | "no_real_lanes"
   | "no_real_trucks"
   | "estimated_distance"
   | "no_real_rates"
   | "lane_facts";
 
-export interface RouteFare {
-  truck: TruckType;
-  minPaise: number;
-  maxPaise: number;
-  transitHours: { min: number; max: number };
-  sample: boolean;
-}
+/** A truck with a rate on this lane. */
+export type RouteFare = TruckLaneRate & { rate: NonNullable<TruckLaneRate["rate"]> };
 
 export interface GoodsSuggestion {
   goods: string;
@@ -47,12 +44,15 @@ export interface RouteFacts {
   to: ServiceArea;
   lane: Lane;
   route: AreaRoute;
+  /** Every truck, smallest first; rate is null when we can only quote by phone. */
+  rates: TruckLaneRate[];
+  /** The trucks that have a rate. */
   fares: RouteFare[];
   gstPct: number | null;
   includes: string[];
   excludes: string[];
   suggestions: GoodsSuggestion[];
-  reverse: string | null;
+  reverse: string;
   /** Other lanes touching either city, for internal links. */
   related: { slug: string; from: ServiceArea; to: ServiceArea }[];
   missing: MissingData[];
@@ -66,16 +66,6 @@ export interface CityFacts {
   nearby: { area: ServiceArea; km: number }[];
   missing: MissingData[];
   indexable: boolean;
-}
-
-/**
- * Reference pickup used for the fare table: a weekday 09:00 IST a week
- * ahead, so no night or same-day surcharge applies. Stated on the page.
- */
-function referencePickup(now: Date): { pickupAt: Date; now: Date } {
-  const day = new Date(now.getTime() + 7 * 86_400_000);
-  const ist = new Date(day.getTime() + 330 * 60_000).toISOString().slice(0, 10);
-  return { pickupAt: new Date(`${ist}T09:00:00+05:30`), now };
 }
 
 /** "Cotton yarn:9" → { goods: "Cotton yarn", tonnes: 9 }. */
@@ -107,42 +97,39 @@ export async function getLaneSlugs(): Promise<string[]> {
   return lanePages(await getCatalog()).map((page) => page.slug);
 }
 
+/**
+ * A lane page's data. Any two served cities have one, so the rate search
+ * always has an answer; pairs not in `lanes` stay out of search engines.
+ */
 export async function getRouteFacts(slug: string): Promise<RouteFacts | null> {
   "use cache";
   cacheLife("hours");
-  cacheTag("catalog", "lane-pages");
+  cacheTag("catalog", "lane-pages", "lane-rates");
 
   const parsed = parseLaneSlug(slug);
   if (!parsed) return null;
   const catalog = await getCatalog();
   const pages = lanePages(catalog);
-  const page = pages.find((p) => p.slug === slug);
-  if (!page) return null;
-  const { lane, from, to } = page;
+  const from = catalog.areas.find((area) => area.slug === parsed.from);
+  const to = catalog.areas.find((area) => area.slug === parsed.to);
+  if (!from || !to || from === to) return null;
+  const listed = pages.find((p) => p.slug === slug);
+  const lane: Lane = listed?.lane ?? {
+    from: from.slug,
+    to: to.slug,
+    isSample: false,
+    highways: [],
+    tollNote: null,
+    commonGoods: [],
+    factsSource: null,
+    factsReviewed: false,
+  };
 
   const route = await areaRoute(from, to);
-  const { pickupAt, now } = referencePickup(new Date());
-  const fares: RouteFare[] = [];
-  let gstPct: number | null = null;
-  let includes: string[] = [];
-  let excludes: string[] = [];
-  for (const truck of catalog.trucks) {
-    const rate = await getRateCard(truck.slug);
-    if (!rate) continue;
-    const quote = priceQuote(
-      { distanceKm: route.distanceKm, truckType: truck.slug, pickupAt, now },
-      rate.card,
-    );
-    gstPct ??= quote.gstPct;
-    if (includes.length === 0) ({ includes, excludes } = quote);
-    fares.push({
-      truck,
-      minPaise: quote.fare.minPaise,
-      maxPaise: quote.fare.maxPaise,
-      transitHours: quote.transitHours,
-      sample: rate.isSample,
-    });
-  }
+  const rates = await getLaneRates(from.slug, to.slug);
+  const fares = rates.filter((r): r is RouteFare => r.rate !== null);
+  const gstPct = fares[0]?.rate.gstPct ?? null;
+  const { includes = [], excludes = [] } = fares[0]?.rate ?? {};
 
   const advisorTrucks = catalog.trucks.map((truck) => ({
     slug: truck.slug,
@@ -182,6 +169,7 @@ export async function getRouteFacts(slug: string): Promise<RouteFacts | null> {
 
   const missing: MissingData[] = [];
   if (from.isSample || to.isSample) missing.push("sample_city");
+  if (!listed) missing.push("unlisted_lane");
   if (lane.isSample) missing.push("sample_lane");
   if (route.source !== "google") missing.push("estimated_distance");
   if (fares.length === 0 || fares.some((fare) => fare.sample)) missing.push("no_real_rates");
@@ -196,12 +184,13 @@ export async function getRouteFacts(slug: string): Promise<RouteFacts | null> {
     to,
     lane,
     route,
+    rates,
     fares,
     gstPct,
     includes,
     excludes,
     suggestions,
-    reverse: pages.some((p) => p.slug === reverseSlug) ? reverseSlug : null,
+    reverse: reverseSlug,
     related,
     missing,
     indexable: missing.length === 0,
@@ -254,9 +243,14 @@ export async function getMinimumFare(truckSlug: string): Promise<number | null> 
 
   const rate = await getRateCard(truckSlug);
   if (!rate || rate.isSample) return null;
-  const { pickupAt, now } = referencePickup(new Date());
+  const now = new Date();
   return priceQuote(
-    { distanceKm: Math.max(1, rate.card.minKm), truckType: truckSlug, pickupAt, now },
+    {
+      distanceKm: Math.max(1, rate.card.minKm),
+      truckType: truckSlug,
+      pickupAt: referencePickup(now),
+      now,
+    },
     rate.card,
   ).fare.minPaise;
 }

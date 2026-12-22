@@ -399,13 +399,13 @@ export function nearestArea(areas: ServiceArea[], point: { lat: number; lng: num
   return best;
 }
 
-/** A route is served when both ends fall within an active service area's radius. */
-export function isServed(areas: ServiceArea[], from: PlaceDetails, to: PlaceDetails): boolean {
-  const covered = (p: PlaceDetails) => {
-    const nearest = nearestArea(areas, p);
-    return nearest !== null && nearest.km <= nearest.area.radiusKm;
-  };
-  return covered(from) && covered(to);
+/** The served city a point falls in, or null outside every area's radius. */
+export function servedArea(
+  areas: ServiceArea[],
+  point: { lat: number; lng: number },
+): ServiceArea | null {
+  const nearest = nearestArea(areas, point);
+  return nearest !== null && nearest.km <= nearest.area.radiusKm ? nearest.area : null;
 }
 
 /** Static route preview URL on our own origin (the key stays server-side). */

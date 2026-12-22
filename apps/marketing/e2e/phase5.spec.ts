@@ -29,8 +29,8 @@ async function settled(page: Page) {
 const localized = [
   ["/hi", "hi-IN"],
   ["/ta", "ta-IN"],
-  ["/hi/transporters", "hi-IN"],
-  ["/ta/transporters", "ta-IN"],
+  ["/hi/find-load", "hi-IN"],
+  ["/ta/find-load", "ta-IN"],
   ["/hi/drivers", "hi-IN"],
   ["/ta/drivers", "ta-IN"],
 ] as const;
@@ -78,7 +78,7 @@ test("unreviewed translations are labelled as drafts and kept out of search", as
 
 test("hreflang lists only reviewed languages", async ({ page }) => {
   const indexable = (["en", ...prefixedLocales] as const).filter(isLocaleIndexable);
-  for (const path of ["/", "/drivers", "/transporters"]) {
+  for (const path of ["/", "/drivers", "/find-load"]) {
     await page.goto(path);
     const hreflangs = await page
       .locator('link[rel="alternate"][hreflang]')
@@ -96,7 +96,7 @@ test("hreflang lists only reviewed languages", async ({ page }) => {
 test("sitemap leaves out unreviewed translations", async ({ request }) => {
   const xml = await allSitemapXml(request);
   for (const locale of prefixedLocales) {
-    for (const path of ["", "/drivers", "/transporters"]) {
+    for (const path of ["", "/drivers", "/find-load"]) {
       const listed = xml.includes(`/${locale}${path}</loc>`);
       expect(listed, `/${locale}${path}`).toBe(translationReview[locale].reviewed);
     }
@@ -121,11 +121,11 @@ test("gating: drafts are hidden from production builds unless previews are switc
 
 test("header language menu switches page and remembers the choice", async ({ page, context }) => {
   await page.setViewportSize(DESKTOP);
-  await page.goto("/transporters");
+  await page.goto("/find-load");
   const menu = page.getByRole("navigation", { name: "Language", exact: true });
   await menu.locator("summary").click();
   await menu.getByRole("link", { name: "தமிழ்" }).click();
-  await expect(page).toHaveURL(/\/ta\/transporters$/);
+  await expect(page).toHaveURL(/\/ta\/find-load$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ta-IN");
 
   const cookie = (await context.cookies()).find((c) => c.name === LOCALE_COOKIE);
@@ -170,9 +170,9 @@ test("pages outside the translated set send the switcher to that language's home
 const imagePages = [
   "/",
   "/privacy",
-  "/ta/transporters",
+  "/ta/find-load",
   "/shippers",
-  "/transporters",
+  "/find-load",
   "/drivers",
   "/trucks",
   "/trucks/lcv-14ft",
@@ -275,7 +275,7 @@ test("hero copy comes from the A/B variant keys (control live)", async ({ page }
   for (const [path, selector] of [
     ["/", "#hero-title"],
     ["/shippers", "#page-title"],
-    ["/transporters", "#page-title"],
+    ["/find-load", "#page-title"],
   ] as const) {
     await page.goto(path);
     await expect(page.locator(`section:has(${selector})`)).toHaveAttribute(
@@ -288,7 +288,7 @@ test("hero copy comes from the A/B variant keys (control live)", async ({ page }
 test("dark theme: translated pages pass axe", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const path of ["/hi", "/ta/transporters"]) {
+  for (const path of ["/hi", "/ta/find-load"]) {
     await page.goto(path);
     await settled(page);
     const results = await new AxeBuilder({ page }).analyze();

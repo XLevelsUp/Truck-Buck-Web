@@ -1,6 +1,6 @@
 /**
  * Checks that the Hindi and Tamil dictionaries cover every copy key the
- * localized pages (/, /drivers, /transporters) and the shared shell render,
+ * localized pages (/, /drivers, /find-load) and the shared shell render,
  * so no English string leaks onto a /hi or /ta page.
  *
  * Node strips the TypeScript types when it imports the content files.
