@@ -126,7 +126,7 @@ export function TruckAdvisor({
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="cta">
-                <Link href={`/?truck=${result.truck.slug}#get-price`}>{labels.useIt}</Link>
+                <Link href={`/pricing?truck=${result.truck.slug}#get-price`}>{labels.useIt}</Link>
               </Button>
               <Button asChild variant="link">
                 <Link href={`/trucks/${result.truck.slug}`}>

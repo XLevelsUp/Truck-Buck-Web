@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
 
-import { AppBadges } from "@/components/app-badges";
 import { MissingFact, type NfcRef } from "@/components/missing-fact";
 import { Section, SectionHeading } from "@/components/page/section";
 import { getContent } from "@/content";
@@ -233,22 +232,16 @@ export function FinalCta({ locale = "en" }: { locale?: Locale }) {
       aria-labelledby="final-title"
       className="bg-surface-brand text-surface-brand-foreground"
     >
-      <div className="mx-auto grid max-w-(--container-content) gap-10 page-gutter py-14 md:grid-cols-2 md:items-center md:py-20">
-        <div className="grid gap-4">
-          <h2 id="final-title" className="text-4xl font-extrabold">
-            {f.title}
-          </h2>
-          <p className="text-lg">{f.body}</p>
-          <div>
-            <Button asChild variant="cta" size="lg">
-              <Link href={getPriceHrefFor(locale)}>{content.cta.getPrice}</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="grid gap-3 md:justify-self-end">
-          <h3 className="text-xl font-bold">{f.appTitle}</h3>
-          <p>{f.appBody}</p>
-          <AppBadges tone="brand" locale={locale} />
+      {/* The app has its own band near the top of the page (AppDownload). */}
+      <div className="mx-auto grid max-w-(--container-content) gap-4 page-gutter py-14 md:py-20">
+        <h2 id="final-title" className="text-4xl font-extrabold">
+          {f.title}
+        </h2>
+        <p className="text-lg">{f.body}</p>
+        <div>
+          <Button asChild variant="cta" size="lg">
+            <Link href={getPriceHrefFor(locale)}>{content.cta.getPrice}</Link>
+          </Button>
         </div>
       </div>
     </section>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
 
 import { Button } from "@truckbuck/ui/button";
 import {
@@ -13,8 +12,10 @@ import {
 } from "@truckbuck/ui/sheet";
 
 import type { Locale } from "@/i18n/locales";
+import type { WhatsAppChoice } from "@/lib/whatsapp";
 
 import { LanguageSwitcher } from "./language-switcher";
+import { WhatsAppChooser } from "./whatsapp-chooser";
 
 export interface MobileNavProps {
   links: { href: string; label: string }[];
@@ -24,10 +25,13 @@ export interface MobileNavProps {
     title: string;
     description: string;
     getPrice: string;
-    whatsapp: string;
+    login: string;
   };
   getPriceHref: string;
-  whatsappHref: string | null;
+  /** Customer portal sign-in; null until it exists. */
+  loginHref: string | null;
+  /** Null when no WhatsApp number is set. */
+  whatsapp: WhatsAppChoice | null;
   language: { current: Locale; available: Locale[]; label: string };
 }
 
@@ -40,7 +44,8 @@ export default function MobileNavSheet({
   links,
   labels,
   getPriceHref,
-  whatsappHref,
+  loginHref,
+  whatsapp,
   language,
   open,
   onOpenChange,
@@ -87,11 +92,10 @@ export default function MobileNavSheet({
               {labels.getPrice}
             </Link>
           </Button>
-          {whatsappHref ? (
-            <Button asChild variant="secondary" block>
-              <a href={whatsappHref} target="_blank" rel="noopener">
-                <MessageCircle aria-hidden="true" /> {labels.whatsapp}
-              </a>
+          {whatsapp ? <WhatsAppChooser {...whatsapp} placement="menu" block /> : null}
+          {loginHref ? (
+            <Button asChild variant="ghost" block>
+              <a href={loginHref}>{labels.login}</a>
             </Button>
           ) : null}
           <LanguageSwitcher

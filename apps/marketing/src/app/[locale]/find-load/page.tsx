@@ -11,12 +11,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/[locale]/transporters">): Promise<Metadata> {
+}: PageProps<"/[locale]/find-load">): Promise<Metadata> {
   const { locale } = await params;
   return isPrefixedLocale(locale) ? transportersMetadata(locale) : {};
 }
 
-export default async function Page({ params }: PageProps<"/[locale]/transporters">) {
+export default async function Page({ params }: PageProps<"/[locale]/find-load">) {
   const { locale } = await params;
   if (!isPrefixedLocale(locale) || !isLocalePublished(locale)) notFound();
   return <TransportersPage locale={locale} />;

@@ -11,11 +11,13 @@ import {
 import { Button } from "@truckbuck/ui/button";
 import { formatINR } from "@truckbuck/utils";
 
+import { AppBadges } from "@/components/app-badges";
 import { TransporterApplication } from "@/components/forms/transporter-application";
 import { MissingFact, type NfcRef } from "@/components/missing-fact";
 import { FeatureGrid, FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
 import { languageAlternates } from "@/components/pages/home-page";
+import { LaneRateCards } from "@/components/rates/lane-rate-cards";
 import { type Content, getContent } from "@/content";
 import { vettingTimeline } from "@/content/features";
 import { env } from "@/env";
@@ -25,6 +27,7 @@ import { fill } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import { getCatalog, getSiteConfig, type TransporterFeeConfig } from "@/server/catalog";
+import { getPopularLanes } from "@/server/lane-rates";
 
 export function transportersMetadata(locale: Locale): Metadata {
   const t = getContent(locale).transporters;
@@ -39,7 +42,7 @@ export function transportersMetadata(locale: Locale): Metadata {
   };
 }
 
-/** /transporters, /hi/transporters, /ta/transporters. */
+/** /find-load (was /transporters), /hi/find-load, /ta/find-load. */
 export async function TransportersPage({
   locale,
   heroVariant,
@@ -52,7 +55,11 @@ export async function TransportersPage({
   const t = content.transporters;
   const hero = heroCopy("transporters", locale, heroVariant);
   const f = content.features;
-  const [catalog, fee] = await Promise.all([getCatalog(), getSiteConfig("transporter.fee")]);
+  const [catalog, fee, lanes] = await Promise.all([
+    getCatalog(),
+    getSiteConfig("transporter.fee"),
+    getPopularLanes(6),
+  ]);
 
   const application = (
     <div id="apply" className="scroll-mt-20 rounded-2xl border bg-surface p-4 shadow-lg md:p-6">
@@ -140,6 +147,15 @@ export async function TransportersPage({
 
       <FeeSection fee={fee} t={t.fee} />
 
+      {/* FR8's truck owner page shows lane prices: here, freight before GST. */}
+      <LaneRateCards
+        lanes={lanes}
+        labels={t.lanes}
+        id="owner-lanes-title"
+        audience="owner"
+        note={fee.percent === null ? null : fill(t.lanes.feeNote, { percent: fee.percent })}
+      />
+
       <PageFaq faqs={content.pageFaqs.transporters} title={content.common.faqTitle} />
 
       <FinalCta
@@ -150,6 +166,7 @@ export async function TransportersPage({
             <a href="#apply">{hero.cta}</a>
           </Button>
         }
+        aside={<AppBadges tone="brand" locale={locale} />}
       />
     </>
   );

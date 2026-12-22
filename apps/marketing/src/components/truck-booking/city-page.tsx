@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Badge } from "@truckbuck/ui/badge";
 import { TruckCard } from "@truckbuck/ui/truck-card";
+import { formatINR } from "@truckbuck/utils";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EstimateWidget } from "@/components/estimate/estimate-widget";
@@ -55,7 +56,14 @@ export function cityFaqs(facts: CityFacts) {
  * types, industries (only when reviewed with a source), nearby served
  * cities and a data-built FAQ.
  */
-export function CityPage({ facts }: { facts: CityFacts }) {
+export function CityPage({
+  facts,
+  lowestRates = {},
+}: {
+  facts: CityFacts;
+  /** Lane slug → lowest usual rate in paise (GST included); null = no priced truck. */
+  lowestRates?: Record<string, number | null>;
+}) {
   const content = getContent();
   const t = content.truckBooking;
   const c = t.city;
@@ -119,9 +127,19 @@ export function CityPage({ facts }: { facts: CityFacts }) {
               <li key={lane.slug}>
                 <Link
                   href={`/truck-booking/${lane.slug}`}
-                  className="flex min-h-14 items-center rounded-xl border bg-surface px-4 font-semibold focus-ring hover:bg-surface-muted"
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-xl border bg-surface px-4 py-2 focus-ring hover:bg-surface-muted"
                 >
-                  {fill(c.routeLink, { from: lane.from.name, to: lane.to.name })}
+                  <span className="font-semibold">
+                    {fill(c.routeLink, { from: lane.from.name, to: lane.to.name })}
+                  </span>
+                  {typeof lowestRates[lane.slug] === "number" ? (
+                    <span className="text-right text-sm whitespace-nowrap text-muted-foreground">
+                      <span className="sr-only">{c.fromRateLabel}: </span>
+                      {fill(c.fromRate, {
+                        rate: formatINR(lowestRates[lane.slug]!, { wholeRupees: true }),
+                      })}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             ))}

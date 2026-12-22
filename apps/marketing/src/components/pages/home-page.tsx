@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
-import { widgetProps } from "@/components/estimate/widget-props";
 import { Coverage } from "@/components/home/coverage";
-import { HomeFaq, SocialProof } from "@/components/home/faq-and-proof";
+import { SocialProof } from "@/components/home/faq-and-proof";
+import { AppDownload, GroupedFaq, TripPapers } from "@/components/home/fr8-sections";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { Audiences, Comparison, FinalCta, TrustStrip } from "@/components/home/sections";
 import { TruckCarousel } from "@/components/home/truck-carousel";
 import { LiveCountersSection } from "@/components/live-counters";
+import { LaneRateCards } from "@/components/rates/lane-rate-cards";
 import { getContent } from "@/content";
 import { htmlLang, type Locale, localizedHref } from "@/i18n/locales";
 import { indexableLocales } from "@/i18n/publishing";
@@ -15,6 +16,10 @@ import type { Assignment } from "@/lib/experiments";
 import { routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 import { getCatalog, getFaqs, getSocialProof } from "@/server/catalog";
+import { getPopularLanes } from "@/server/lane-rates";
+
+/** Rate cards on the home page: FR8 shows eight popular lanes. */
+const HOME_LANES = 6;
 
 /**
  * hreflang alternates for a page that exists in every locale: reviewed
@@ -45,7 +50,11 @@ export function homeMetadata(locale: Locale): Metadata {
   };
 }
 
-/** / , /hi and /ta. */
+/**
+ * / , /hi and /ta, in FR8's order: search, stats, rates on popular routes,
+ * app, truck sizes, benefits, trip papers, testimonials, FAQs by topic,
+ * cities and routes.
+ */
 export async function HomePage({
   locale,
   assignment,
@@ -54,33 +63,41 @@ export async function HomePage({
   assignment?: Assignment;
 }) {
   const content = getContent(locale);
-  const [catalog, dbFaqs, social] = await Promise.all([
+  const [catalog, dbFaqs, social, lanes] = await Promise.all([
     getCatalog(),
     // English FAQs are ops-editable in Supabase; translations come from reviewed content keys.
     locale === "en" ? getFaqs("home") : Promise.resolve(null),
     getSocialProof(),
+    getPopularLanes(HOME_LANES),
   ]);
-  const faqs = dbFaqs && dbFaqs.length > 0 ? dbFaqs : content.pageFaqs.home;
-  const { labels, config } = widgetProps(catalog.trucks, locale);
+  const cities = catalog.areas.map(({ slug, name, state }) => ({ slug, name, state }));
 
   return (
     <>
-      <Hero labels={labels} config={config} locale={locale} assignment={assignment} />
+      <Hero cities={cities} locale={locale} assignment={assignment} />
+      {/* Counter labels are English-only, so the band shows on English pages only. */}
+      {locale === "en" ? <LiveCountersSection /> : null}
+      <LaneRateCards
+        lanes={lanes}
+        labels={content.home.laneRates}
+        id="lane-rates-title"
+        tone="muted"
+      />
+      <AppDownload locale={locale} />
+      <TruckCarousel trucks={catalog.trucks} locale={locale} />
       <TrustStrip locale={locale} />
       <HowItWorks locale={locale} />
-      <TruckCarousel trucks={catalog.trucks} locale={locale} />
       <Audiences locale={locale} />
       <Comparison locale={locale} />
+      {locale === "en" ? <TripPapers /> : null}
+      <SocialProof testimonials={social.testimonials} logos={social.logos} locale={locale} />
+      <GroupedFaq faqs={content.pageFaqs.home} dbFaqs={dbFaqs} locale={locale} />
       <Coverage
         areas={catalog.areas}
         lanes={catalog.lanes}
         isSample={catalog.usesSampleData}
         locale={locale}
       />
-      {/* Counter labels are English-only, so the band shows on English pages only. */}
-      {locale === "en" ? <LiveCountersSection /> : null}
-      <SocialProof testimonials={social.testimonials} logos={social.logos} locale={locale} />
-      <HomeFaq faqs={faqs} locale={locale} />
       <FinalCta locale={locale} />
     </>
   );

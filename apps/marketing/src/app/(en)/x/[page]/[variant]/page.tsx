@@ -19,7 +19,7 @@ import {
 
 /*
  * Prerendered A/B variants. Never linked: src/proxy.ts rewrites "/",
- * "/shippers" and "/transporters" here for assigned visitors, so the address
+ * "/shippers" and "/find-load" here for assigned visitors, so the address
  * bar keeps the real URL. Metadata (canonical included) is the real page's.
  */
 

@@ -5,10 +5,11 @@ import { Logo } from "@truckbuck/ui/logo";
 import { formatIndianMobile } from "@truckbuck/utils";
 
 import { getContent } from "@/content";
+import { hasPublishedPosts } from "@/content/blog";
 import { company } from "@/content/company";
 import { env } from "@/env";
-import { isLocalizedPath, type Locale, localizedHref } from "@/i18n/locales";
-import { getPriceHrefFor, primaryNav, routes } from "@/lib/routes";
+import { type Locale, localizedHref } from "@/i18n/locales";
+import { blogPath, getPriceHrefFor, routes } from "@/lib/routes";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 import { CookieSettingsButton } from "./analytics";
@@ -67,26 +68,23 @@ export function SiteFooter({
       <div className="mx-auto grid max-w-(--container-content) gap-10 page-gutter py-12 md:grid-cols-3 lg:grid-cols-5">
         <FooterColumn title={content.company.forBusinessTitle}>
           <FooterLink href={getPriceHrefFor(locale)}>{content.cta.getPrice}</FooterLink>
-          {primaryNav
-            .filter((item) => item.key === "shippers" || item.key === "pricing")
-            .map((item) => (
-              <FooterLink key={item.key} href={item.href}>
-                {content.nav[item.key]}
-              </FooterLink>
-            ))}
+          <FooterLink href={routes.freightCalculator.path}>
+            {content.nav.freightCalculator}
+          </FooterLink>
+          <FooterLink href={routes.onlineBooking.path}>{content.nav.onlineBooking}</FooterLink>
+          <FooterLink href={routes.trucks.path}>{content.nav.trucks}</FooterLink>
+          <FooterLink href={routes.containerTrucks.path}>{content.nav.containerTrucks}</FooterLink>
+          <FooterLink href={routes.shippers.path}>{content.nav.shippers}</FooterLink>
+          <FooterLink href={routes.pricing.path}>{content.nav.pricing}</FooterLink>
         </FooterColumn>
 
         <FooterColumn title={content.company.partnersTitle}>
-          {primaryNav
-            .filter((item) => item.key === "transporters" || item.key === "drivers")
-            .map((item) => (
-              <FooterLink
-                key={item.key}
-                href={isLocalizedPath(item.href) ? localizedHref(locale, item.href) : item.href}
-              >
-                {content.nav[item.key]}
-              </FooterLink>
-            ))}
+          <FooterLink href={localizedHref(locale, routes.transporters.path)}>
+            {content.nav.findLoad}
+          </FooterLink>
+          <FooterLink href={localizedHref(locale, routes.drivers.path)}>
+            {content.nav.drivers}
+          </FooterLink>
           <li className="pt-2">
             <AppBadges locale={locale} />
           </li>
@@ -97,6 +95,7 @@ export function SiteFooter({
           <FooterLink href={routes.safety.path}>{content.nav.safety}</FooterLink>
           <FooterLink href={routes.help.path}>{content.nav.help}</FooterLink>
           <FooterLink href={routes.contact.path}>{content.nav.contact}</FooterLink>
+          {hasPublishedPosts() ? <FooterLink href={blogPath}>{content.nav.blog}</FooterLink> : null}
         </FooterColumn>
 
         <FooterColumn title={content.company.contactTitle}>
@@ -161,6 +160,7 @@ export function SiteFooter({
           <FooterLink href={routes.terms.path}>{content.nav.terms}</FooterLink>
           <FooterLink href={routes.refundPolicy.path}>{content.nav.refund}</FooterLink>
           <FooterLink href={routes.grievance.path}>{content.nav.grievance}</FooterLink>
+          <FooterLink href={routes.accountDeletion.path}>{content.nav.accountDeletion}</FooterLink>
           {env.NEXT_PUBLIC_GTM_ID ? (
             <li>
               <CookieSettingsButton label={content.consent.settings} />

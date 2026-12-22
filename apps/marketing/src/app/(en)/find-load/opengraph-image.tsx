@@ -7,7 +7,7 @@ export const alt = `${c.transporters.meta.title} | ${c.site.name}`;
 export const size = ogSize;
 export const contentType = "image/png";
 
-/** Share image for /transporters: the brand template with this page's title. */
+/** Share image for /find-load: the brand template with this page's title. */
 export default function OpenGraphImage() {
   return pageOgImage({
     title: c.transporters.meta.title,

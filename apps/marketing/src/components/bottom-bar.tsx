@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle } from "lucide-react";
 
 import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
+
+import type { WhatsAppChoice } from "@/lib/whatsapp";
+
+import { WhatsAppChooser } from "./whatsapp-chooser";
 
 export interface BottomBarAction {
   href: string;
@@ -20,8 +23,8 @@ interface BottomBarProps {
   primary: BottomBarAction;
   /** Per-page override, matched on the path without locale prefix (DECISION-2). */
   overrides: Record<string, BottomBarAction>;
-  whatsappHref: string | null;
-  whatsappLabel: string;
+  /** Book-a-truck / find-a-load chooser; null when no WhatsApp number is set. */
+  whatsapp: WhatsAppChoice | null;
   /** Landmark name (i18n), e.g. "Quick actions". */
   label: string;
 }
@@ -29,18 +32,12 @@ interface BottomBarProps {
 const stripLocale = (path: string) => path.replace(/^\/(hi|ta)(?=\/)/, "");
 
 /**
- * Sticky bar under 768px: the page's main action + WhatsApp. /transporters
+ * Sticky bar under 768px: the page's main action + WhatsApp. /find-load
  * shows "Apply to join", /drivers "Get the app", everything else "Get price".
  * Hidden while that action's own section is on screen (no duplicate CTA) and
  * while a text field has focus (keyboard open). Fixed-position: no layout shift.
  */
-export function BottomBar({
-  primary,
-  overrides,
-  whatsappHref,
-  whatsappLabel,
-  label,
-}: BottomBarProps) {
+export function BottomBar({ primary, overrides, whatsapp, label }: BottomBarProps) {
   const pathname = usePathname();
   const action = overrides[stripLocale(pathname)] ?? primary;
   const [targetVisible, setTargetVisible] = useState(false);
@@ -83,7 +80,7 @@ export function BottomBar({
       aria-hidden={hidden || undefined}
       inert={hidden || undefined}
     >
-      <div className={cn("grid gap-2", whatsappHref ? "grid-cols-2" : "grid-cols-1")}>
+      <div className={cn("grid gap-2", whatsapp ? "grid-cols-2" : "grid-cols-1")}>
         <Button asChild variant="cta" block>
           {external ? (
             <a href={action.href} target="_blank" rel="noopener">
@@ -93,13 +90,7 @@ export function BottomBar({
             <Link href={action.href}>{action.label}</Link>
           )}
         </Button>
-        {whatsappHref ? (
-          <Button asChild variant="secondary" block>
-            <a href={whatsappHref} target="_blank" rel="noopener">
-              <MessageCircle aria-hidden="true" /> {whatsappLabel}
-            </a>
-          </Button>
-        ) : null}
+        {whatsapp ? <WhatsAppChooser {...whatsapp} placement="bottom_bar" block /> : null}
       </div>
     </nav>
   );
