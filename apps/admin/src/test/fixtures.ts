@@ -277,6 +277,15 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
         distanceSource: "approximate",
         transitHours: { min: 9, max: 12 },
         contract: false,
+        basis: "market",
+        website: {
+          ratePaise: Math.round(SUGGESTED * 1.05),
+          lowPaise: 1_890_000,
+          highPaise: 2_310_000,
+          basis: "market",
+          tripCount: 7,
+          lastTripDate: "2026-12-18",
+        },
       });
     },
     shipperContext: () =>

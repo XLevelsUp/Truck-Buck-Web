@@ -14,25 +14,28 @@ How the marketing site measures the funnel, runs A/B tests and gets every lead t
 
 Events go to `window.dataLayer` as `{ event: <name>, ...params }`, after consent.
 
-| Event                                       | When                             | Parameters                                                                                                            |
-| ------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `page_view`                                 | Every page and client navigation | `page_path`, `page_title`, `language`                                                                                 |
-| `estimate_started`                          | First focus in the fare widget   | `page`                                                                                                                |
-| `estimate_address_entered`                  | Pickup or drop chosen            | `field` (`pickup`/`drop`), `method` (`search`/`link`)                                                                 |
-| `estimate_truck_selected`                   | Truck chip chosen                | `truck`                                                                                                               |
-| `estimate_shown`                            | A fare (or distance) is shown    | `distance_km`, `truck`, `fare_min`, `fare_max` (₹, null if not served), `served`                                      |
-| `estimate_failed`                           | The estimate request failed      | `reason` (`no_route`, `place_not_found`, `past_date`, `unavailable`, `rate_limited`, `bot_check`, `network`), `truck` |
-| `callback_submitted`                        | Callback form sent after a fare  | `truck`, `served`                                                                                                     |
-| `whatsapp_clicked`                          | Any WhatsApp link                | `page`, `placement` (`header`, `footer`, `bottom_bar`, `content`, `estimate_primary`, `exit_prompt`)                  |
-| `call_clicked`                              | Any `tel:` link                  | `page`, `placement`                                                                                                   |
-| `business_enquiry_submitted`                | `/shippers` business form sent   | —                                                                                                                     |
-| `transporter_step_completed`                | Application step 1 or 2 done     | `step`                                                                                                                |
-| `transporter_submitted`                     | Application sent                 | `fleet_size`                                                                                                          |
-| `driver_waitlist_submitted`                 | Driver rewards waitlist joined   | —                                                                                                                     |
-| `app_badge_clicked`                         | Google Play badge                | `page`, `store`                                                                                                       |
-| `language_switched`                         | Language switcher used           | `from`, `to` (e.g. `en-IN` → `ta-IN`)                                                                                 |
-| `experiment_viewed`                         | A/B page view                    | `experiment`, `variant`                                                                                               |
-| `exit_prompt_shown` / `exit_prompt_clicked` | Desktop exit prompt              | `page`                                                                                                                |
+| Event                                       | When                                                                 | Parameters                                                                                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `page_view`                                 | Every page and client navigation                                     | `page_path`, `page_title`, `language`                                                                                                                                    |
+| `estimate_started`                          | First focus in the fare widget, or From/To opened in the rate search | `page`                                                                                                                                                                   |
+| `estimate_address_entered`                  | Pickup or drop chosen                                                | `field` (`pickup`/`drop`), `method` (`search`/`link`)                                                                                                                    |
+| `estimate_truck_selected`                   | Truck chip chosen                                                    | `truck`                                                                                                                                                                  |
+| `estimate_shown`                            | A fare (or distance) is shown                                        | `distance_km`, `truck`, `fare_min`, `fare_max` (₹, null if not served), `served`                                                                                         |
+| `estimate_failed`                           | The estimate request failed                                          | `reason` (`no_route`, `place_not_found`, `past_date`, `unavailable`, `rate_limited`, `bot_check`, `network`), `truck`                                                    |
+| `rates_viewed`                              | A lane page shows its rates                                          | `distance_km`, `trucks` (how many have a rate), `market_rates`                                                                                                           |
+| `past_rates_opened`                         | Past rates sheet opened                                              | `truck`                                                                                                                                                                  |
+| `book_truck_opened`                         | Booking sheet opened on a lane page                                  | `truck`, `basis` (`market`, `estimate`, `none`)                                                                                                                          |
+| `callback_submitted`                        | Callback form sent after a fare                                      | `truck`, `served`                                                                                                                                                        |
+| `whatsapp_clicked`                          | Any WhatsApp link                                                    | `page`, `placement` (`header`, `footer`, `content`, `estimate_primary`, `exit_prompt`; the chooser sends `bottom_bar_book`, `bottom_bar_load`, `menu_book`, `menu_load`) |
+| `call_clicked`                              | Any `tel:` link                                                      | `page`, `placement`                                                                                                                                                      |
+| `business_enquiry_submitted`                | `/shippers` business form sent                                       | —                                                                                                                                                                        |
+| `transporter_step_completed`                | Application step 1 or 2 done                                         | `step`                                                                                                                                                                   |
+| `transporter_submitted`                     | Application sent                                                     | `fleet_size`                                                                                                                                                             |
+| `driver_waitlist_submitted`                 | Driver rewards waitlist joined                                       | —                                                                                                                                                                        |
+| `app_badge_clicked`                         | Google Play badge                                                    | `page`, `store`                                                                                                                                                          |
+| `language_switched`                         | Language switcher used                                               | `from`, `to` (e.g. `en-IN` → `ta-IN`)                                                                                                                                    |
+| `experiment_viewed`                         | A/B page view                                                        | `experiment`, `variant`                                                                                                                                                  |
+| `exit_prompt_shown` / `exit_prompt_clicked` | Desktop exit prompt                                                  | `page`                                                                                                                                                                   |
 
 Clicks on WhatsApp, call, app-badge and language links are captured by one delegated listener (`src/components/analytics.tsx`). A new link of those kinds is tracked automatically.
 
@@ -95,14 +98,12 @@ In tagmanager.google.com:
 
 ## 5. A/B tests
 
-These are defined in `src/lib/ab.ts`. They're switched on with `NEXT_PUBLIC_EXPERIMENTS` (comma-separated), for example `hero,cta,widget_order,primary_action`. Unset means everyone sees the control.
+These are defined in `src/lib/ab.ts`. They're switched on with `NEXT_PUBLIC_EXPERIMENTS` (comma-separated), for example `hero,cta`. Unset means everyone sees the control.
 
-| Key              | Variants                               | Where                                                                            |
-| ---------------- | -------------------------------------- | -------------------------------------------------------------------------------- |
-| `hero`           | `a` (control), `b`, `c`                | Headline, sub and CTA on `/`, `/shippers`, `/transporters`                       |
-| `cta`            | `get_price` (control), `book_truck`    | The fare widget button on `/`                                                    |
-| `widget_order`   | `route_first` (control), `truck_first` | Truck type before the route fields on `/` (DOM order, so keyboard order follows) |
-| `primary_action` | `callback` (control), `whatsapp`       | After the fare on `/`: WhatsApp button first, callback form second               |
+| Key    | Variants                            | Where                                                      |
+| ------ | ----------------------------------- | ---------------------------------------------------------- |
+| `hero` | `a` (control), `b`, `c`             | Headline, sub and CTA on `/`, `/shippers`, `/transporters` |
+| `cta`  | `get_price` (control), `book_truck` | The rate search button on `/`                              |
 
 **How it works:**
 

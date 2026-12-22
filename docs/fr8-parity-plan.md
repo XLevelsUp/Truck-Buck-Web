@@ -1,0 +1,331 @@
+# FR8 parity: analysis and web plan
+
+Client requirement: TruckBuck should do everything FR8 does, starting with the web.
+Written 21 December 2026. Status: **Phase 1 built with sample data; database change and `fare-quote` function live on staging since 21 December 2026. The website and console builds still have to be deployed there. Phase 2 built on 22 December 2026 (not yet committed or deployed); what it waits on is in its build plan below**.
+
+**How this was researched**
+
+- **Seen first-hand on 21 December 2026:** the public site fr8.in (home, rate search, past rates,
+  city, lane, calculator, truck owner, terms and company pages, sitemap) and the login page of
+  `book.fr8.in`.
+- **Not seen:** anything behind FR8's login (`book.fr8.in`, `loads.fr8.in`), which needs a real mobile
+  number and OTP. For those screens this plan relies on the text of the client's PDF, _Competitive
+  Product & UX Documentation_ (figures 1.1 to 1.14). Its images could not be opened here.
+- **Not available:** TruckBuck's BRD v2.0, which the PDF cites. Where the two may conflict, it is
+  listed in section 5.
+
+---
+
+## 1. The short version
+
+1. **FR8's web is three products**: a public rates site (`fr8.in`), a shipper booking portal
+   (`book.fr8.in`) and a truck owner portal (`loads.fr8.in`). TruckBuck has the first in part, and
+   neither of the others.
+2. **The back office is largely built.** The Ops Console already has booking, dispatch, trips, POD,
+   invoices, payouts and tickets. FR8's portals are mostly customer-facing windows onto records
+   we already keep.
+3. **FR8's core feature is its rate data**: a price per truck on every lane, backed by past trips.
+   We can build the screens, but not the history. That has to come from the client's own past trips.
+4. **FR8's model fits ours.** It shows the price up front, truck owners accept without bidding, and
+   an agent stands behind each booking. No change to the closed, vetted network is needed.
+
+## 2. What "copy everything" can and cannot cover
+
+| Copy freely                                              | Do not copy                                                                                   |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Features, user flows, page types, information layout     | FR8's logo, name, colours as a set, truck photos, icons and app screenshots                   |
+| The kinds of data shown (rate, range, trend, past trips) | FR8's actual rates and trip history. Its `robots.txt` also blocks `/rates/` and `/rate-data/` |
+| Types of policy (halting slabs, cancellation per km)     | The wording of its terms, FAQs, blog and testimonials                                         |
+| Truck sizes and other industry facts                     | Its numbers: 20 lakh loads, 1 lakh trucks, 40+ branches, 4.5 rating                           |
+
+Copied text and images are a copyright risk. Copied numbers and testimonials would be false claims about
+TruckBuck. The existing claims ledger ([content-claims.md](content-claims.md)) stays in force:
+each section is built, and appears once its real data exists.
+
+**FR8 claims we should not imitate even in our own words**, because FR8's own pages contradict them:
+
+- "100% delivery guarantee", while its terms say it does not guarantee that any truck owner will accept
+  an order, and cap liability at 10% of the trip value or ₹15,000, whichever is lower.
+- "No advance required", while its FAQ asks for 90% on loading or 100% to-pay on delivery.
+- Chennai to Coimbatore 32 ft MXL is ₹34,000 / 496 km on the home page and ₹32,900 / 524 km
+  on the lane page. **Our home page and lane pages must read one source.**
+
+## 3. FR8 against TruckBuck today
+
+"Console only" means staff can do it, but customers cannot see it.
+
+### 3.1 Public site
+
+| FR8 feature                        | What FR8 does                                                                                    | TruckBuck today                                                    | Gap                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------- |
+| Audience switch                    | Two header tabs: Book Truck (business), Find Load (truck owner)                                  | Five nav links                                                     | Small                      |
+| Route search                       | From / To only, city picker grouped by region, swap button, then results                         | From, To, truck **and** date before any price                      | Medium                     |
+| Results list                       | Every truck type on one page: rate, range, up/down trend, Book Truck                             | One truck at a time, range only                                    | **Large**                  |
+| Past Rates                         | Six-month chart plus recent trips (area, tonnes, date, km, price), "View 141 more trips"         | None                                                               | **Large**                  |
+| Rate source                        | Its own completed trips, updated daily                                                           | Formula from a rate card; all rates are samples                    | **Large (data)**           |
+| Lane and city pages                | 610 lanes, 87 cities                                                                             | Built and data-driven; 8 confirmed cities, no confirmed lanes      | Data                       |
+| Home rate cards                    | 8 popular lanes with prices for 6 to 7 trucks each                                               | Lanes without prices                                               | Medium                     |
+| Freight calculator page            | Search plus an explanation of rate and range                                                     | `/pricing` covers part of it                                       | Small                      |
+| Truck catalogue                    | 20/22/24 ft, 32 ft SXL and MXL, 19 ft open, 10/12/14/16 tyre, 40 ft trailer; size, payload, ₹/km | 8 sample trucks, including reefer and mini that FR8 does not offer | Data                       |
+| LR, POD, e-way bill explainers     | Pop-ups on the home page                                                                         | None                                                               | Small                      |
+| Stats, testimonials, video reviews | Shown                                                                                            | Built, hidden until real                                           | Data                       |
+| Truck owner page                   | Load board pitch, sample lane prices, KYC steps, app links, web app link                         | `/transporters` with an application form                           | Medium                     |
+| WhatsApp button                    | Asks "book truck" or "find load", then opens a chat with a ready message                         | Built, one general message; needs the number                       | Small                      |
+| Blog                               | 24 articles                                                                                      | Briefs only                                                        | Content                    |
+| POD points, 39 branches            | Lists offices and POD drop-off points                                                            | None                                                               | Only if TruckBuck has them |
+| Languages                          | Public site is English                                                                           | English live; Hindi and Tamil drafted                              | We are ahead               |
+
+### 3.2 Shipper portal (`book.fr8.in`)
+
+| FR8 feature                                                            | TruckBuck today                                                     | Gap       |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------- | --------- |
+| Mobile + OTP login                                                     | Staff login only; no customer accounts                              | **Large** |
+| Book from a rate card (the link carries route and truck into the form) | Console only                                                        | **Large** |
+| Status with named agent and a 30-minute confirmation window            | Agent and states exist in the console; no shipper confirmation step | Medium    |
+| Track truck, shareable link                                            | Public tracking link works, from agent check-calls                  | Small     |
+| FASTag tracking                                                        | None                                                                | Provider  |
+| Call driver                                                            | Agent calling only, mock provider                                   | Provider  |
+| Lorry receipt (LR)                                                     | None                                                                | **Large** |
+| POD download                                                           | Uploaded and verified in the console                                | Small     |
+| E-way bill                                                             | None                                                                | Medium    |
+| Invoices and payment ledger                                            | Built on staging, console only                                      | Medium    |
+| Wallet topped up by bank transfer                                      | None                                                                | **Large** |
+| Help by trip: payment, delivery or POD                                 | Tickets built on staging, console only                              | Small     |
+| Cancel with reasons and the charge shown                               | Console records a reason and a hand-entered charge                  | Medium    |
+| Team users                                                             | None                                                                | Medium    |
+| Coins, video guides                                                    | None                                                                | Small     |
+
+### 3.3 Truck owner portal (`loads.fr8.in`)
+
+| FR8 feature                                        | TruckBuck today                              | Gap       |
+| -------------------------------------------------- | -------------------------------------------- | --------- |
+| Register: name, PAN, city, truck type              | Application form creates a lead              | Medium    |
+| KYC and bank upload                                | Console only; provider is a mock             | Medium    |
+| Load board matched to truck and lane, return loads | Matching exists; loads are offered by agents | **Large** |
+| Accept first-come or by invitation                 | "First accept wins" logic exists in dispatch | Medium    |
+| Assign truck and driver                            | Console only                                 | Small     |
+| Upload signed LR, then POD                         | POD in console                               | Medium    |
+| Advance, balance and deductions                    | Payables, payouts and TDS on staging         | Medium    |
+| Support chat                                       | WhatsApp inbox built (mock provider)         | Provider  |
+
+### 3.4 FR8 business rules worth offering the client as a starting point
+
+These are FR8's published terms, not TruckBuck's. The client must set their own.
+
+- **Payment:** 90% after loading and 10% after POD, or 100% to-pay. Spot only, no credit. The final balance
+  is due within 7 days of the invoice.
+- **Halting:** a rising charge by day and truck class (for example ₹1,500 / ₹1,200 / ₹900 on day 1). Ours is a
+  single hourly rate, so this needs a new slab table.
+- **Cancellation:** kilometres travelled, both ways, × ₹30 / ₹25 / ₹20 per km by truck class, plus halting. The app
+  showed up to ₹35 for trailers. Free before a truck is accepted.
+- **Refund** if no truck is found: automatic, 7 to 14 business days.
+- **FR8's income:** a hiring charge taken from the truck owner's freight.
+- **GST:** three treatments by customer type (transport agent, registered business, unregistered business).
+  Our CA must confirm ours.
+
+---
+
+## 4. The plan
+
+Each phase ends with something usable on staging. Every phase keeps the console's rules: audited writes,
+access enforced in the database, new migrations on staging first, unit, RLS and E2E tests.
+
+```
+Phase 0  Decisions and data ─┐
+Phase 1  Rates and past rates ──> Phase 2  FR8-style public site ──> public launch
+                     └──> Phase 3  Shipper login and booking ──> Phase 4  Trip and documents
+                                                          └──> Phase 5  Money and team
+                          Phase 6  Truck owner portal (needs Phase 3's login)
+                          Phase 7  FASTag, e-way bill, launch hardening
+```
+
+### Phase 0: Decisions, data and a clean base
+
+- Client answers the questions in section 5.
+- **Import the client's past trips** from their Excel records: date, from, to, truck, tonnes, freight charged. This
+  is the most valuable input in the whole plan.
+- Confirm the truck catalogue, the lane list and the real rate card.
+- Start the slow approvals now: SMS/DLT registration, WhatsApp Business, payment provider, ULIP access.
+- Bring production up to date: Phase 8 and 9 migrations are on staging only, and the live console is still an old build.
+
+**Done when:** real trucks, lanes and rates are loaded on staging, and `ALLOW_SAMPLE_DATA` is off there.
+
+### Phase 1: Rate engine, results list and past rates
+
+The heart of FR8, and everything after it depends on it.
+
+- **Data:** a `lane_trips` history (imported trips plus completed console bookings) and a daily `lane_rates`
+  summary per lane and truck: typical rate, low, high, trend, trip count, last trip date.
+- **Rate rule, in one server function:** enough recent trips → show the market rate; too few → show the rate card range,
+  labelled "Estimate"; neither → "Get a quote". Suggested threshold: 5 trips in 90 days, kept as a setting.
+- **Search:** From and To only, with the region-grouped city picker and swap. Truck and date move to the booking step.
+- **Results:** all trucks for the lane, each with photo, body, tonnes, rate, range, trend, Past Rates and Book Truck.
+- **Past Rates sheet:** six-month chart and recent trips. It never shows shipper or transporter names or exact addresses.
+  A lane served by only one or two shippers shows no individual trips, because the price would identify them.
+- The console's fare panel uses the same function, so agents and the website quote the same number.
+- Until Phase 3, Book Truck opens the existing lead form with route, truck and rate filled in.
+
+**Done when:** a visitor sees all truck prices for a confirmed lane in two taps; home, lane page and
+console show the same figure; no page shows a sample rate as real.
+
+### Phase 2: Public site in FR8's structure
+
+- **Header:** Book Truck / Find Load tabs, Login, language switch.
+- **Home, in FR8's order:** search, stats, live lane rates, app download, truck sizes, benefits, LR/POD/e-way
+  explainers, testimonials, FAQs grouped by topic, popular cities and routes.
+- **Lane and city pages:** add the rate table, "Book", related lanes and rate FAQs. Keep our `/truck-booking/...`
+  URLs; matching FR8's paths brings no benefit.
+- **New pages:** freight calculator, online truck booking, container trucks, account deletion (the Play Store
+  needs it), and blog from the existing briefs.
+- **Find Load page** for truck owners, replacing `/transporters` (with a redirect).
+- **WhatsApp chooser:** book a truck, or find a load.
+- Stats, testimonials, branches and POD points stay hidden until the client supplies real ones.
+- TruckBuck's own brand and design system throughout.
+
+#### Phase 2 build plan (22 December 2026)
+
+| Item                    | What gets built                                                                                                                                                                                                                                                                          | Waits on the client for                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Header                  | Book Truck / Find Load tabs (the active tab follows the page), language switch. Login appears only once `NEXT_PUBLIC_PORTAL_URL` is set (Phase 3). Shippers, Drivers, Pricing and Help move to the menu and footer.                                                                      | Nothing                                       |
+| Home                    | FR8's order: search, stats (hidden), lane rate cards (popular lanes × every truck, from `getLaneRates`), app download, truck sizes, benefits, LR / POD / e-way bill explainers in dialogs, testimonials (hidden), FAQs grouped by topic from the help centre, popular cities and routes. | Real stats, testimonials, lanes               |
+| Lane pages              | Rate FAQs written from the lane's own numbers (rate, cheapest truck, GST, basis, last trip). Rates, Book and related lanes are already there from Phase 1.                                                                                                                               | Nothing                                       |
+| City pages              | Each route from the city shows its lowest rate, from the same function.                                                                                                                                                                                                                  | Nothing                                       |
+| `/freight-calculator`   | Rate search, how the rate and range are worked out, what is included, popular lanes.                                                                                                                                                                                                     | Nothing                                       |
+| `/online-truck-booking` | The booking steps as they work today (rate, Book, agent confirms, truck, tracking, POD), search, FAQs. The tracking and POD steps stay hidden until `company.claims.tripStatusUpdates` and `podEveryTrip` are confirmed.                                                                 | Confirming trip updates and POD on every trip |
+| `/container-trucks`     | Container trucks from the catalogue, sizes, rates on popular lanes, when to choose one, FAQs.                                                                                                                                                                                            | Final truck list                              |
+| `/account-deletion`     | Play Store deletion page: what is deleted and what is kept, and the existing request form (filed as `account_deletion`).                                                                                                                                                                 | Nothing                                       |
+| `/blog`                 | Index and article pages with Article and FAQ structured data. Shows nothing in production until an approved article exists.                                                                                                                                                              | Approved articles                             |
+| `/find-load`            | Replaces `/transporters` (permanent 308 redirect, also for `/hi` and `/ta`): load board pitch, freight on popular lanes, KYC steps, app links, application form.                                                                                                                         | Fee, app link                                 |
+| WhatsApp                | One button that asks "Book a truck" or "Find a load", then opens the chat with that message. Used in the bottom bar and the menu.                                                                                                                                                        | WhatsApp number                               |
+
+No database change. New Hindi and Tamil text is added as unreviewed drafts, like the rest. Tests: E2E for every new page and the
+redirect, the accessibility suite extended to the new pages, SEO and bundle checks.
+
+Built 22 December 2026, every row above. Checks on the production build: type check, ESLint, lint:deps, lint:colors,
+lint:i18n, package unit tests, build, check:bundle (largest page 68 KB of our JS, budget 80 KB), check:seo (66 pages) and
+the full E2E suite in Chrome, including `e2e/phase2.spec.ts`. lint:content still reports 14 hits, all in older committed
+`supabase/` files, none from this phase. The WhatsApp chooser test skips until `NEXT_PUBLIC_WHATSAPP_NUMBER` is set.
+Lighthouse (mobile): accessibility, best practices and SEO 97–100; performance 69–90, below the 95 target on all five pages, measured on a busy machine (CPU benchmark 350–1,380 against about 2,400 in Phase 8). Re-run on an idle machine before launch; `/trucks/lcv-14ft` has a 3.5 s LCP in both runs and needs a look either way.
+
+**Done when:** every row in section 3.1 is built or waiting only on client data; Lighthouse, accessibility
+and SEO checks still pass. **The public site can launch here**, once the company details that block production deploys are in.
+
+### Phase 3: Shipper login and web booking
+
+- **New app `apps/portal`** at `book.truckbuck.in`, using the console's stack and shared packages. The marketing
+  site's reserved `/book` link points to it.
+- **Mobile + OTP login** through Supabase Auth, with rate limits and bot protection.
+- **Customer identity kept apart from staff.** New `portal_users` and `portal_memberships` tables. Customers read and write only
+  through dedicated functions that never return transporter cost or margin (both sit on the booking row today).
+  First task: check every permission currently given to signed-in users, since until now they were all staff.
+- **Role choice** (business or truck owner) and a short company profile with GSTIN.
+- **Booking form**, pre-filled from the rate card: addresses, date, material, weight, contact, payment option.
+- Bookings land in the console's queue under a new `requested` state. An agent confirms, then normal dispatch runs.
+- **Booking page:** status, named agent, call and WhatsApp, and the 30-minute window to confirm the matched truck.
+- **My bookings** and **Book again**.
+
+**Done when:** a new shipper goes from a rate to a booking without help; the agent sees it at once; tests prove
+that one shipper cannot see another's bookings, or any cost or margin.
+
+### Phase 4: Trip tracking and documents
+
+- Live trip page: milestones, last location, ETA, truck and driver, share link.
+- **LR:** numbered PDF created when the truck is loaded; signed copy upload; emailed and downloadable.
+- POD view and download, and e-way bill number plus PDF upload.
+- **Cancel** with a reason list and the charge calculated and shown first, from the new halting and cancellation slabs.
+- **Help** on each trip (payment, delivery, POD) that opens a console ticket with its deadline.
+- Call driver through a masked number once telephony is live. FR8 shares the driver's own number; masking is safer.
+
+**Done when:** a shipper follows a trip and collects LR and POD without phoning; the cancellation charge
+shown matches the one finance bills.
+
+### Phase 5: Payments, wallet and team
+
+- Payment ledger: advances, balances, invoices, credit notes, GST PDFs.
+- Online payment for advance and balance, and automatic matching of bank transfers through a virtual account number.
+- **Wallet** as a customer advance in the finance ledger, with on-demand refund. "Account balance held" is a named complaint
+  about FR8, so the refund path ships with it.
+- **Team users:** owner, booker and accounts roles, invited by mobile number.
+- Coins last, and only if the client still wants them: they are a running cost with accounting effects.
+
+**Done when:** every wallet and payment movement balances in the ledger, and month end closes with portal payments included.
+
+### Phase 6: Truck owner portal
+
+- Same app and login, at `loads.truckbuck.in`.
+- Register with PAN, city, truck type and lanes. **Loads are visible before full KYC; accepting one needs KYC.** FR8 blocks
+  everything until all uploads are done, which the PDF lists as a weakness.
+- Document and bank upload into the console's verification desk.
+- **Load board** matched to the owner's trucks and lanes, with filters, return loads and load alerts.
+- **Accept** at the shown price, first-come or by invitation, on the existing dispatch rules. Then assign truck and driver.
+- Upload signed LR and POD; see advance, balance, TDS, deductions and bank reference (UTR).
+
+**Done when:** a verified owner accepts a load, completes it and sees the payment, and two owners can never win the same load.
+
+### Phase 7: FASTag, e-way bill and hardening
+
+- **FASTag tracking** as another source in the trip timeline, through ULIP or a paid provider.
+- Real KYC, RC lookup and bank name check in place of the mocks; e-way bill creation through a GST provider.
+- Expand lanes as real trips accumulate. Lanes without real data stay out of Google.
+- Security review, load test, video guides, and a pilot with real shippers and owners.
+
+**Done when:** the pilot finishes with no critical bugs open.
+
+### After the web
+
+The mobile apps come next, and reuse the same login, functions and rate engine. FR8's app-only extras (push notifications, camera
+scanning) belong there.
+
+---
+
+## 5. What we need from the client
+
+**Blocks Phase 1 or 2**
+
+1. Past trip records, for as many months as exist. Without them, "past rates" has nothing real to show.
+2. Final truck list. Do we drop refrigerated and mini trucks, which FR8 does not offer?
+3. Lane list and rate card. Are displayed prices with or without GST?
+4. Company legal name, address, CIN or GSTIN, support phone and WhatsApp number.
+5. Agreement that we copy FR8's features and flow, not its brand, text, prices or numbers (section 2).
+
+**Blocks Phase 3 to 5**
+
+6. Does FR8 parity replace BRD v2.0's agent-assisted model, or sit on top of it? This plan assumes **on top**: customers can book
+   themselves, and phone and WhatsApp booking stay.
+7. SMS provider with DLT registration, for OTP.
+8. Payment terms, halting charges, cancellation charges and refund time.
+9. **Who issues the LR.** FR8's site says it is auto-generated, while its terms tell customers to issue it and not name FR8 as
+   consignor or consignee. The answer affects GST treatment and liability, so the CA and lawyer must decide.
+10. Wallet: is it wanted, which bank or payment provider, and legal advice on holding customer money.
+
+**Blocks Phase 6 and 7**
+
+11. One portal with two roles (this plan, and the PDF says one app is a TruckBuck strength), or two separate ones like FR8?
+12. Is TruckBuck's income a margin on the fare, or a hiring charge to the owner like FR8?
+13. ULIP registration and agreement, or a paid FASTag data provider.
+
+## 6. Main risks
+
+| Risk                                                                        | What we do about it                                                                      |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Too few past trips, so the rates look empty or wrong                        | Import history first; label estimates clearly; launch only lanes with real data          |
+| Portal users reach staff data, as both share one database                   | Separate identity, dedicated functions, permission check before the first customer login |
+| Online rates move while agents quote something else                         | One rate function for site, portal and console                                           |
+| Copyright or false-claim complaint from FR8, which is also based in Chennai | Section 2, and the claims ledger                                                         |
+| Outside approvals hold up finished work (SMS, WhatsApp, payments, ULIP)     | Start all of them in Phase 0; keep mock providers until then                             |
+
+## 7. Recommended first step
+
+Build Phase 1 while the client answers section 5. The import, rate function, search and results screens can be built and tested on
+staging with clearly marked sample data, then switched to real trips when they arrive.
+
+## Sources
+
+- FR8: [home](https://www.fr8.in/), [lane page](https://www.fr8.in/transport-service/chennai-transport-service/chennai-to-coimbatore/),
+  [freight calculator](https://www.fr8.in/freight-calculator/), [online booking](https://www.fr8.in/online-truck-booking/),
+  [truck owner page](https://www.fr8.in/loads-app/), [customer terms](https://www.fr8.in/terms/),
+  [truck owner terms](https://www.fr8.in/load-terms/)
+- ULIP and FASTag access: [Press Information Bureau](https://pib.gov.in/PressReleasePage.aspx?PRID=1910298),
+  [ITLN on Intugine's integration](https://itln.in/supply-chain/logistics-tech-platform-intugine-integrates-with-ulip-1346517)
+  (from search summaries; confirm current terms with ULIP)
+- Client PDF: _Digital Freight & Trucking Platforms: Competitive Product & UX Documentation_, December 2026

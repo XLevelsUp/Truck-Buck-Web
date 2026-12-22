@@ -106,6 +106,8 @@ describe("phase 4 booking desk", () => {
     await fillRepeatBooking(user);
     expect(screen.getByLabelText("Fare per truck (₹, before GST)")).toHaveValue("20000");
     expect(screen.getByLabelText("Payment terms (days)")).toHaveValue("15");
+    // The agent sees the same figure the caller sees on the website.
+    expect(screen.getByTestId("website-rate")).toHaveTextContent("₹21,000 with GST");
 
     await user.click(screen.getByLabelText("Call recording reference"));
     await user.keyboard("REC-77");

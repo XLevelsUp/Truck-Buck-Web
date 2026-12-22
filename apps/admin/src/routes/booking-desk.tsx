@@ -888,8 +888,25 @@ function FarePanel({
         <dt className="text-muted-foreground">Suggested</dt>
         <dd className="font-medium">
           {formatRupees(quote.suggestedFarePaise)}
-          {quote.contract ? " (contract rate)" : ""}
+          {quote.basis === "contract"
+            ? " (contract rate)"
+            : quote.basis === "market"
+              ? ` (market rate, ${quote.website?.tripCount ?? 0} recent trips)`
+              : " (rate card)"}
         </dd>
+        {quote.website ? (
+          <>
+            <dt className="text-muted-foreground">Website shows</dt>
+            <dd data-testid="website-rate">
+              {formatRupees(quote.website.ratePaise)} with GST
+              <span className="text-muted-foreground">
+                {" "}
+                ({formatRupees(quote.website.lowPaise)} – {formatRupees(quote.website.highPaise)}
+                {quote.website.basis === "estimate" ? ", estimate" : ""})
+              </span>
+            </dd>
+          </>
+        ) : null}
         <dt className="text-muted-foreground">Target truck cost</dt>
         <dd>{formatRupees(targetPaise)}</dd>
         <dt className="text-muted-foreground">Margin</dt>

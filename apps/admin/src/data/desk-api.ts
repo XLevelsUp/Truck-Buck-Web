@@ -79,6 +79,17 @@ export interface FareQuote {
   distanceSource: "google" | "approximate";
   transitHours: { min: number; max: number };
   contract: boolean;
+  /** Where the suggested fare came from. */
+  basis: "contract" | "market" | "estimate";
+  /** What the website shows for this lane and truck, GST included. Null when a city is not served. */
+  website: {
+    ratePaise: number;
+    lowPaise: number;
+    highPaise: number;
+    basis: "market" | "estimate";
+    tripCount: number;
+    lastTripDate: string | null;
+  } | null;
 }
 
 export interface ShipperContext {

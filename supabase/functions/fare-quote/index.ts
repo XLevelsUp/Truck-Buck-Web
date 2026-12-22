@@ -14,11 +14,15 @@
 //     scripts/sync-function-pricing.mjs). The quote is saved with
 //     ops_save_quote_as (service role, acting as the caller for the audit log),
 //     so staff can never write a suggested fare themselves.
+//   * Fare order: the shipper's contract rate, then the market rate from recent
+//     trips on the lane (laneRate(), the same rule as the website), then the
+//     rate card with this pickup's night and same-day charges.
 //   * GOOGLE_MAPS_API_KEY stays here (Places API (New) and Routes API). Without
 //     it, places come from the served cities list and distance is straight
 //     line x 1.3, flagged "approximate" on the quote.
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
+import { laneRate, type LaneStatsRow, toLaneStats } from "../_shared/pricing/lane-rate.ts";
 import { priceQuote } from "../_shared/pricing/price-quote.ts";
 import type { RateCard } from "../_shared/pricing/rate-card.ts";
 
@@ -267,6 +271,13 @@ interface QuoteInputs {
     shipper_rate_paise: number;
     target_cost_paise: number | null;
   } | null;
+  /** Set when both cities are served: recent trips, and what the website needs to price the lane. */
+  lane: {
+    stats: LaneStatsRow | null;
+    from: { slug: string; lat: number; lng: number };
+    to: { slug: string; lat: number; lng: number };
+    site_distance_km: number | null;
+  } | null;
   target_cost_pct: number;
   fare_limit_pct: number;
 }
@@ -331,7 +342,8 @@ Deno.serve(async (req) => {
         return json({ error: "Unknown action" }, 400);
     }
 
-    const { rate_card, contract_rate, target_cost_pct, fare_limit_pct } = inputs as QuoteInputs;
+    const { rate_card, contract_rate, lane, target_cost_pct, fare_limit_pct } =
+      inputs as QuoteInputs;
     if (!rate_card)
       return json({ error: `No active rate card for ${truckType || "this truck"}` }, 422);
     if (!isPlace(pickup) || !isPlace(drop))
@@ -345,6 +357,25 @@ Deno.serve(async (req) => {
     const engine = priceQuote({ distanceKm: distance.km, truckType, pickupAt }, card);
     const unit = card.roundToPaise;
     let suggested = Math.max(unit, Math.round(engine.subtotalPaise / unit) * unit);
+    let basis: "contract" | "market" | "estimate" = "estimate";
+    // The figure the website shows for this lane and truck, GST included.
+    const website = lane
+      ? laneRate(
+          {
+            // City centre to city centre, like the lane page, not this trip's addresses.
+            distanceKm:
+              lane.site_distance_km ??
+              Math.max(1, Math.round(haversineKm(lane.from, lane.to) * ROAD_FACTOR * 10) / 10),
+            truckType,
+            stats: lane.stats ? toLaneStats(lane.stats) : null,
+          },
+          card,
+        )
+      : null;
+    if (website?.basis === "market") {
+      suggested = website.preTaxPaise;
+      basis = "market";
+    }
     let target = Math.round((suggested * Number(target_cost_pct)) / 100);
     let contractId: string | null = null;
     const weight = Number(body.weight_tonnes);
@@ -361,6 +392,7 @@ Deno.serve(async (req) => {
       if (contractFare) {
         suggested = contractFare;
         contractId = contract_rate.id;
+        basis = "contract";
         target = contract_rate.target_cost_paise
           ? Number(contract_rate.target_cost_paise)
           : Math.round((suggested * Number(target_cost_pct)) / 100);
@@ -377,6 +409,9 @@ Deno.serve(async (req) => {
       surcharges: engine.surcharges,
       transit_hours: engine.transitHours,
       contract: contractId !== null,
+      basis,
+      market_trips: basis === "market" ? (website?.tripCount ?? 0) : null,
+      website_rate_paise: website?.ratePaise ?? null,
     };
     const { data: quoteId, error: saveError } = await admin.rpc("ops_save_quote_as", {
       p_user: user.user.id,
@@ -427,6 +462,17 @@ Deno.serve(async (req) => {
         lines: engine.lines,
         surcharges: engine.surcharges,
         contract: contractId !== null,
+        basis,
+        website: website
+          ? {
+              rate_paise: website.ratePaise,
+              low_paise: website.lowPaise,
+              high_paise: website.highPaise,
+              basis: website.basis,
+              trip_count: website.tripCount,
+              last_trip_date: website.lastTripDate,
+            }
+          : null,
         rate_card_version: card.version,
       },
     });

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const ZOD = "npm:zod@4.6.7";
-const FILES = ["price-quote.ts", "rate-card.ts"];
+const FILES = ["price-quote.ts", "rate-card.ts", "lane-rate.ts"];
 const HEADER =
   "// GENERATED from packages/pricing/src by scripts/sync-function-pricing.mjs. Do not edit.\n";
 

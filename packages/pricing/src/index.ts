@@ -1,4 +1,13 @@
 export {
+  type LaneRate,
+  laneRate,
+  type LaneRateInput,
+  type LaneStats,
+  type LaneStatsRow,
+  referencePickup,
+  toLaneStats,
+} from "./lane-rate";
+export {
   distanceFarePaise,
   priceQuote,
   type Quote,

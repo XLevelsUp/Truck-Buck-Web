@@ -239,6 +239,16 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
           distance_source: "google" | "approximate";
           transit_hours: { min: number; max: number };
           contract: boolean;
+          /** Missing until the updated fare-quote function is deployed. */
+          basis?: "contract" | "market" | "estimate";
+          website?: {
+            rate_paise: number;
+            low_paise: number;
+            high_paise: number;
+            basis: "market" | "estimate";
+            trip_count: number;
+            last_trip_date: string | null;
+          } | null;
         };
       }>("fare-quote", {
         action: "quote",
@@ -265,6 +275,17 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
         distanceSource: q.distance_source,
         transitHours: q.transit_hours,
         contract: q.contract,
+        basis: q.basis ?? (q.contract ? "contract" : "estimate"),
+        website: q.website
+          ? {
+              ratePaise: q.website.rate_paise,
+              lowPaise: q.website.low_paise,
+              highPaise: q.website.high_paise,
+              basis: q.website.basis,
+              tripCount: q.website.trip_count,
+              lastTripDate: q.website.last_trip_date,
+            }
+          : null,
       } satisfies FareQuote;
     },
 

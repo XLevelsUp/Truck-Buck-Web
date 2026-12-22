@@ -55,6 +55,8 @@ export interface EstimateResponse {
   /** Null when not served or when no approved rate card exists yet. */
   quote: {
     fare: { minPaise: number; maxPaise: number };
+    /** The lane's typical fare, as on its lane page. Null for trips within one city. */
+    typicalPaise: number | null;
     transitHours: { min: number; max: number };
     gstPct: number;
     includes: string[];
@@ -66,6 +68,25 @@ export interface EstimateResponse {
   } | null;
   /** Static route preview, or null when maps aren't configured. */
   mapUrl: string | null;
+}
+
+/** Trips behind a lane's market rate. Fares include GST; no names or addresses. */
+export interface PastTripsResponse {
+  /** Trips exist but too few different shippers used the lane to show them. */
+  hidden: boolean;
+  total: number;
+  sample: boolean;
+  /** month = "YYYY-MM"; oldest first. */
+  months: { month: string; ratePaise: number; trips: number }[];
+  trips: {
+    /** YYYY-MM-DD */
+    date: string;
+    fromArea: string | null;
+    toArea: string | null;
+    tonnes: number | null;
+    distanceKm: number | null;
+    farePaise: number;
+  }[];
 }
 
 export const UtmSchema = z
