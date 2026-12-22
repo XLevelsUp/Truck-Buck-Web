@@ -9,11 +9,13 @@ import { MockAuthProvider } from "@/auth/mock-auth-provider";
 import type { MarginRow } from "@/data/finance-api";
 import { groupMargins, monthRange, parseUtrs } from "@/finance/finance-utils";
 import {
+  bankCreditRow,
   financeRules,
   invoicePreview,
   invoiceQueueRow,
   invoiceRow,
   payoutRow,
+  refundRow,
   transporterDue,
 } from "@/test/finance-fixtures";
 import { createFakeApi, membership } from "@/test/fixtures";
@@ -281,5 +283,83 @@ describe("finance", () => {
     const panel = await screen.findByRole("region", { name: "Money" });
     expect(panel).toHaveTextContent("₹5,000 (20.0%) · expected");
     expect(panel).toHaveTextContent("Balance ₹6,000");
+  });
+});
+
+describe("refunds and bank transfers from the portal", () => {
+  it("approves a wallet refund with a reason", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=customer", (fake) => {
+      fake.finance.refunds = [refundRow()];
+    });
+    await user.click(await screen.findByRole("button", { name: "Approve: TB-RF-000001" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/Reason/), "Wallet balance checked");
+    await user.click(within(dialog).getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("decideRefund"));
+    expect(finance.writes[0]?.args).toEqual(["refund-1", true, "Wallet balance checked"]);
+  });
+
+  it("lets someone other than the approver record the UTR", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=customer", (fake) => {
+      fake.finance.refunds = [
+        refundRow({ status: "approved", decidedBy: "Ravi" }),
+        refundRow({
+          id: "refund-2",
+          ref: "TB-RF-000002",
+          status: "approved",
+          decidedBy: "Asha",
+          decidedByMe: true,
+        }),
+      ];
+    });
+    expect(await screen.findByText(/By Asha \(you\)/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Paid: TB-RF-000002" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Paid: TB-RF-000001" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText("UTR"), "HDFCN52026122200001");
+    await user.click(within(dialog).getByRole("button", { name: "Save UTR" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("markRefundPaid"));
+    expect(finance.writes[0]?.args[0]).toBe("refund-1");
+    expect(finance.writes[0]?.args[1]).toBe("HDFCN52026122200001");
+  });
+
+  it("gives an unmatched bank transfer to the customer who sent it", async () => {
+    const { user, finance } = await openFinance("finance", "/finance?tab=customer", (fake) => {
+      fake.finance.bankCredits = [
+        bankCreditRow(),
+        bankCreditRow({
+          id: "credit-2",
+          ref: "TB-BC-000002",
+          status: "matched",
+          shipper: "Chennai Mills",
+          receipt: "TB-RC-000007",
+        }),
+      ];
+    });
+    expect(await screen.findByText(/Chennai Mills · TB-RC-000007/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Give to a customer: TB-BC-000002" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Give to a customer: TB-BC-000001" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(await within(dialog).findByRole("button", { name: "Chennai Mills" }));
+    await user.click(within(dialog).getByRole("button", { name: "Give to Chennai Mills" }));
+    await waitFor(() => expect(finance.writes[0]?.name).toBe("assignBankCredit"));
+    expect(finance.writes[0]?.args).toEqual(["credit-1", "shipper-1"]);
+  });
+
+  it("shows ops managers the queue without approve or send-back", async () => {
+    await openFinance("ops_manager", "/finance?tab=customer", (fake) => {
+      fake.finance.refunds = [refundRow()];
+      fake.finance.bankCredits = [bankCreditRow()];
+    });
+    expect(await screen.findByText("TB-RF-000001")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve: TB-RF-000001" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Send back: TB-BC-000001" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Give to a customer: TB-BC-000001" }),
+    ).toBeInTheDocument();
   });
 });

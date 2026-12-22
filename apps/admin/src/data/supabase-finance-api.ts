@@ -217,6 +217,46 @@ export function createSupabaseFinanceApi(supabase: OpsSupabase): FinanceApi {
       return camel(unwrapRequired(await supabase.rpc("ops_receivables", { p_account: accountId })));
     },
 
+    async refunds(accountId) {
+      return camel(unwrapRequired(await supabase.rpc("ops_refunds", { p_account: accountId })));
+    },
+
+    async decideRefund(id, approve, reason) {
+      unwrap(
+        await supabase.rpc("ops_decide_refund", {
+          p_id: id,
+          p_approve: approve,
+          p_reason: reason,
+        }),
+      );
+    },
+
+    async markRefundPaid(id, utr, paidOn) {
+      unwrap(
+        await supabase.rpc("ops_mark_refund_paid", { p_id: id, p_utr: utr, p_paid_on: paidOn }),
+      );
+    },
+
+    async bankCredits(accountId) {
+      return camel(
+        unwrapRequired(await supabase.rpc("ops_bank_credits", { p_account: accountId })),
+      );
+    },
+
+    async assignBankCredit(id, shipperId) {
+      return camel(
+        unwrapRequired(
+          await supabase.rpc("ops_assign_bank_credit", { p_id: id, p_shipper: shipperId }),
+        ),
+      );
+    },
+
+    async returnBankCredit(id, utr, reason) {
+      unwrap(
+        await supabase.rpc("ops_return_bank_credit", { p_id: id, p_utr: utr, p_reason: reason }),
+      );
+    },
+
     async findShippers(accountId, text) {
       return unwrapRows(
         await supabase

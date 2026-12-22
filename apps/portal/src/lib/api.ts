@@ -26,7 +26,7 @@ export const MeSchema = z.object({
       role: z.string(),
     })
     .nullable(),
-  next: z.enum(["sign_up", "blocked", "company", "truck_owner", "ready"]),
+  next: z.enum(["sign_up", "blocked", "invite", "company", "truck_owner", "ready"]),
 });
 export type Me = z.infer<typeof MeSchema>;
 
@@ -211,6 +211,169 @@ export interface EwayBillInput {
   file?: File;
 }
 
+export const TEAM_ROLES = ["owner", "booker", "accounts"] as const;
+export type TeamRole = (typeof TEAM_ROLES)[number];
+/** Who sees money: owners and accounts users. Bookers book and track only. */
+export const seesMoney = (role: string | undefined) => role === "owner" || role === "accounts";
+/** Who books and cancels: owners and bookers. */
+export const canBook = (role: string | undefined) => role === "owner" || role === "booker";
+
+const Paise = z.coerce.number().int();
+
+export const InvoiceSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["invoice", "credit_note"]),
+  number: z.string(),
+  date: z.string(),
+  booking_ref: z.string().nullable(),
+  total_paise: Paise,
+  outstanding_paise: Paise,
+  due_on: z.string().nullable(),
+  status: z.enum(["open", "part_paid", "overdue", "paid", "credited", "credit_note"]),
+  original_number: z.string().nullable(),
+});
+export type Invoice = z.infer<typeof InvoiceSchema>;
+
+export const PaymentSchema = z.object({
+  ref: z.string(),
+  received_on: z.string(),
+  mode: z.string(),
+  source: z.string(),
+  amount_paise: Paise,
+  applied_paise: Paise,
+  refunded_paise: Paise,
+  unapplied_paise: Paise,
+  status: z.string(),
+  booking_ref: z.string().nullable(),
+  applied_to: z.array(z.object({ number: z.string(), amount_paise: Paise })),
+});
+export type Payment = z.infer<typeof PaymentSchema>;
+
+export const RefundSchema = z.object({
+  ref: z.string(),
+  amount_paise: Paise,
+  status: z.enum(["requested", "approved", "paid", "rejected", "cancelled"]),
+  account_masked: z.string(),
+  ifsc: z.string(),
+  requested_at: z.string(),
+  due_by: z.string(),
+  paid_on: z.string().nullable(),
+  utr: z.string().nullable(),
+  reason: z.string().nullable(),
+});
+export type Refund = z.infer<typeof RefundSchema>;
+
+export const VirtualAccountSchema = z.object({
+  account_number: z.string(),
+  ifsc: z.string(),
+  beneficiary: z.string(),
+  is_sample: z.boolean(),
+});
+export type VirtualAccount = z.infer<typeof VirtualAccountSchema>;
+
+/** The company's money, from portal_account: invoices, payments, the wallet and refunds. */
+export const AccountSchema = z.object({
+  wallet_paise: Paise,
+  held_for_bookings_paise: Paise,
+  refunds_held_paise: Paise,
+  outstanding_paise: Paise,
+  overdue_paise: Paise,
+  invoices: z.array(InvoiceSchema),
+  payments: z.array(PaymentSchema),
+  refunds: z.array(RefundSchema),
+  virtual_account: VirtualAccountSchema.nullable(),
+  online: z.object({ enabled: z.boolean(), test_mode: z.boolean() }),
+  bank_transfer_possible: z.boolean(),
+  refund_days: z.number().int(),
+  topup_min_paise: Paise,
+  topup_max_paise: Paise,
+  terms_are_sample: z.boolean(),
+  role: z.string(),
+});
+export type Account = z.infer<typeof AccountSchema>;
+
+/** A booking's advance and balance, from portal_booking_money. Terms are sample until confirmed. */
+export const BookingMoneySchema = z.object({
+  fare_with_gst_paise: Paise,
+  gst_pct: z.coerce.number(),
+  payment_option: z.string(),
+  advance_pct: z.number().int(),
+  advance_due_paise: Paise,
+  advance_payable: z.boolean(),
+  advance_paid_paise: Paise,
+  advance_held_paise: Paise,
+  billed_paise: Paise,
+  balance_due_paise: Paise,
+  invoices: z.array(
+    z.object({
+      id: z.string(),
+      number: z.string(),
+      date: z.string(),
+      total_paise: Paise,
+      outstanding_paise: Paise,
+      due_on: z.string().nullable(),
+    }),
+  ),
+  terms_are_sample: z.boolean(),
+});
+export type BookingMoney = z.infer<typeof BookingMoneySchema>;
+
+export type PaymentPurpose =
+  | { purpose: "advance" | "balance"; bookingRef: string }
+  | { purpose: "invoices"; invoiceIds: string[] }
+  | { purpose: "wallet"; amountPaise: number };
+
+export const PaymentOrderSchema = z.object({
+  ref: z.string(),
+  amount_paise: Paise,
+  purpose: z.string(),
+  test_mode: z.boolean(),
+  status: z.enum(["created", "paid", "failed", "expired"]).optional().default("created"),
+  failure_reason: z.string().nullable().optional(),
+  receipt: z.string().nullable().optional(),
+});
+export type PaymentOrder = z.infer<typeof PaymentOrderSchema>;
+
+export interface RefundInput {
+  amountPaise: number;
+  holder: string;
+  accountNumber: string;
+  ifsc: string;
+}
+
+export const TeamSchema = z.object({
+  members: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      phone_masked: z.string().nullable(),
+      role: z.enum(TEAM_ROLES),
+      is_me: z.boolean(),
+      since: z.string(),
+    }),
+  ),
+  invites: z.array(
+    z.object({
+      id: z.string(),
+      phone_masked: z.string().nullable(),
+      role: z.enum(TEAM_ROLES),
+      expires_at: z.string(),
+    }),
+  ),
+  max_members: z.number().int(),
+});
+export type Team = z.infer<typeof TeamSchema>;
+
+export const InviteSchema = z.object({
+  id: z.string(),
+  company: z.string(),
+  city: z.string().nullable(),
+  role: z.enum(TEAM_ROLES),
+  invited_by: z.string(),
+  expires_at: z.string(),
+});
+export type Invite = z.infer<typeof InviteSchema>;
+
 /** A refusal the customer can act on: `code` is the database's hint. */
 export class PortalError extends Error {
   constructor(
@@ -249,4 +412,31 @@ export interface PortalApi {
   saveEwayBill(ref: string, input: EwayBillInput): Promise<Trip>;
   /** A short-lived link to open the paper. */
   documentUrl(ref: string, document: TripDocument): Promise<string>;
+
+  // Money: owners and accounts users only.
+  account(): Promise<Account>;
+  bookingMoney(ref: string): Promise<BookingMoney>;
+  /** Makes the company's bank-transfer number the first time; null until a bank is chosen. */
+  virtualAccount(): Promise<VirtualAccount | null>;
+  /** Starts an online payment. The server works out the amount. */
+  createPaymentOrder(input: PaymentPurpose): Promise<PaymentOrder>;
+  paymentOrder(ref: string): Promise<PaymentOrder>;
+  /** Test mode only: finish a test payment as the provider would. */
+  finishTestPayment(ref: string, outcome: "success" | "failure"): Promise<void>;
+  /** Test mode only: a bank transfer to the sample account number. */
+  testBankTransfer(amountPaise: number): Promise<void>;
+  payFromWallet(invoiceIds?: string[]): Promise<{ applied_paise: number }>;
+  requestRefund(input: RefundInput): Promise<{ ref: string; due_by: string }>;
+  cancelRefund(ref: string): Promise<void>;
+  /** A short-lived link to an invoice or credit note PDF. */
+  invoiceUrl(invoiceId: string): Promise<string>;
+
+  // Team: the owner manages it; an invited number answers its invitation.
+  team(): Promise<Team>;
+  inviteMember(phone: string, role: TeamRole): Promise<void>;
+  revokeInvite(id: string): Promise<void>;
+  /** A new role, or null to remove them from the company. */
+  setMemberRole(id: string, role: TeamRole | null): Promise<void>;
+  myInvites(): Promise<Invite[]>;
+  answerInvite(id: string, accept: boolean): Promise<void>;
 }

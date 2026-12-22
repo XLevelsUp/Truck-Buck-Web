@@ -344,7 +344,7 @@ end $$;
 
 -- 6. Console cancel with no charge given uses the slab. After a truck is
 -- assigned it needs bookings.approve: a shipper agent is refused, a team lead may.
-do $
+do $$
 declare v_ref text; v_id uuid;
 begin
   v_ref := pg_temp.new_booking('0000008a-0000-4000-a000-000000000001');

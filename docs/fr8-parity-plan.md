@@ -331,6 +331,92 @@ template) and call driver (needs telephony).
 
 **Done when:** every wallet and payment movement balances in the ledger, and month end closes with portal payments included.
 
+#### Phase 5 build plan (22 December 2026)
+
+Builds on the finance ledger that already exists (journal, invoices, payments, receivables, month end). The wallet is
+not a new balance: it is the shipper's money on account, that is, payments not yet set against invoices. So every
+wallet movement is an ordinary journal entry and month end already sees it.
+
+| Item              | What gets built                                                                                                                                                                                                                                                                                                                                                                        | Waits on the client for                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Payment ledger    | Portal "Payments" page: invoices and credit notes with GST PDFs, what is outstanding and when it is due, payments received and how they were applied, the wallet balance. On the booking page: advance and balance due, worked out from payment terms marked sample (FR8's published 90% after loading is offered as the starting point).                                              | Payment terms                                       |
+| Online payment    | Payment orders for an advance, a balance, chosen invoices or a wallet top-up; the amount is always worked out on the server. A provider-neutral core records the payment, posts it (bank / shipper) and applies it. Until a provider is chosen, only a test mode works, and only where both a staging-only server secret and the account setting allow it; every test payment says so. | Payment provider (gateway account and keys)         |
+| Bank transfers    | Each company gets a virtual account number; a credit to it is recorded as that company's payment and applied to the oldest open invoices, the rest staying in the wallet. A credit that matches no company waits for finance. Test numbers are marked sample.                                                                                                                          | Bank or provider for virtual accounts               |
+| Advances          | Money paid against a booking before its invoice is held on account for that booking and applied automatically when the invoice is issued.                                                                                                                                                                                                                                              | Nothing                                             |
+| Wallet and refund | "Pay from wallet" on open invoices. Refund on request: the owner or accounts user asks for an amount up to the wallet balance into a named bank account; the money is held so it cannot be spent twice; finance approves (a second person) and records the UTR when paid, which posts shipper / bank. Shown with its status and the promised time (sample).                            | Legal advice on holding customer money; refund time |
+| Team users        | The owner invites people by mobile number as owner, booker or accounts. Bookers book, track and cancel; accounts users see invoices, pay and ask for refunds; owners do both and manage the team. The last owner cannot be removed. The invitee signs in with that number and accepts.                                                                                                 | Nothing                                             |
+| Console           | Refund queue (approve, reject, mark paid with UTR), unmatched bank credits to assign, portal payments visible in receivables. Month end lists refunds waiting and unmatched credits.                                                                                                                                                                                                   | Nothing                                             |
+| Coins             | Not built, as planned: only if the client still wants them.                                                                                                                                                                                                                                                                                                                            | Decision                                            |
+
+Database: one migration with rollback, staging only. RLS tests prove that a company sees only its own money, that a
+booker cannot see or move money, that the amount paid can never be chosen by the browser, that a repeated provider
+event records nothing twice, and that every entry balances.
+
+#### Phase 5 build status (22 December 2026)
+
+Built and on staging, except the items still waiting on the client above. No real money moves anywhere yet: online
+payment and bank transfers run only in test mode on staging.
+
+- **Database** (`20261224090000_portal_payments_wallet_team`, applied to staging only; rollback in
+  `supabase/rollbacks/`):
+  - Payment orders (OP), virtual accounts (VA), bank credits (BC) and wallet refunds (RF).
+  - Team invitations. The owner, booker and accounts roles are now enforced on booking, cancelling and money.
+  - The wallet is money received but not yet set against invoices. A refund holds its amount until it is paid or
+    cancelled, and paying it posts shipper / bank.
+  - An unmatched bank credit is posted bank / unapplied receipts until finance gives it to a customer or sends it back.
+  - Month end lists refunds waiting and unmatched credits; neither blocks the close.
+  - Payment terms (90% advance after loading, refund within 7 days, top-up limits) are one setting per account, marked
+    sample.
+  - On staging only, that setting's provider is `test`.
+- **Edge Function** `payments` (staging): starts an online payment; the server works out the amount. Two test-only
+  actions:
+  - finish a test payment as a provider would;
+  - send a test bank transfer to the company's sample account number.
+
+  Both need the `PAYMENTS_TEST_MODE` secret and the `test` provider setting. A real provider returns "not connected
+  yet". Every lookup runs as the caller before the service role records money.
+
+- **Portal**:
+  - A Payments page for owners and accounts users:
+    - what is due and overdue, the wallet, and advances held;
+    - invoices and credit notes with their GST PDF;
+    - paying ticked invoices online, and using the wallet for dues;
+    - the company's bank-transfer number, a wallet top-up, payments received, and refunds with their status.
+  - The booking page shows the advance and the balance, with pay buttons.
+  - A Team page for owners: invite by mobile number, change roles, remove people, withdraw invitations.
+  - An invited number sees the invitation before company sign-up.
+  - Bookers see no money. Accounts users see no booking or cancel buttons.
+- **Console**: Finance has a "Refunds and transfers" tab.
+  - Refunds: approve or reject. Paid with a UTR can only be recorded by someone other than the approver.
+  - Bank transfers in: give an unmatched one to a customer, or send it back.
+
+Checks:
+
+- The RLS test `portal_payments.sql` (new) passes on staging and rolls back. It covers:
+  - one company's money stays its own; bookers and other companies are refused;
+  - the browser cannot set the amount, and repeated provider events record nothing twice;
+  - advances, wallet use, bank transfers matched, duplicate and unmatched;
+  - refunds held, paid by a second person, cancelled and rejected;
+  - the books balance, and the month checks run.
+- `portal_booking.sql` and `portal_trip.sql` still pass on staging. A broken `do $$` line in `portal_trip.sql` was
+  fixed.
+- The security advisor shows no Phase 5 function open to signed-out callers. The `svc_*` functions and the invoice
+  access check are not callable by signed-in users either.
+- Typecheck and ESLint are clean across the repo, and Prettier is clean for the changed files.
+- Tests pass: portal 53, console 135, types 24. The portal and console build.
+- The content check reports the same 14 older hits and none in Phase 5 files.
+- In the browser, on local test data:
+  - a wallet top-up through the test checkout;
+  - the sample account number;
+  - inviting a team member.
+- Undefined `sm:` grid classes on the booking and trip pages (Phase 3 and 4) were changed to `md:`.
+
+Not built yet:
+
+- A real payment provider and webhook, and real virtual account numbers (both need the provider).
+- Coins: the client still has to decide on them.
+- Invitations are not sent by SMS yet: the invitee signs in with the invited number. Sending needs the SMS template.
+
 ### Phase 6: Truck owner portal
 
 - Same app and login, at `loads.truckbuck.in`.

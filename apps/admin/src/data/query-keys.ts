@@ -115,6 +115,8 @@ export const queryKeys = {
   payoutPreview: (accountId: string, ids: string[]) =>
     [accountId, "finance", "payout-preview", ids] as const,
   payouts: (accountId: string, all: boolean) => [accountId, "finance", "payouts", all] as const,
+  refunds: (accountId: string) => [accountId, "finance", "refunds"] as const,
+  bankCredits: (accountId: string) => [accountId, "finance", "bank-credits"] as const,
   receivables: (accountId: string) => [accountId, "finance", "receivables"] as const,
   shipperAccount: (accountId: string, id: string) =>
     [accountId, "finance", "shipper-account", id] as const,

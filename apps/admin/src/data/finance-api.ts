@@ -37,6 +37,44 @@ export interface BookingMoney {
   bookedCostPaise: number;
 }
 
+/** A customer's request to have wallet money (paid ahead, unused) sent back to their bank. */
+export interface RefundRow {
+  id: string;
+  ref: string;
+  shipper: string;
+  shipperId: string;
+  amountPaise: number;
+  holderName: string;
+  /** In full for finance.create; masked for view-only roles. */
+  accountNumber: string;
+  ifsc: string;
+  status: "requested" | "approved" | "paid" | "rejected" | "cancelled";
+  requestedAt: string;
+  dueBy: string;
+  decidedBy: string | null;
+  /** The approver cannot also record the payment. */
+  decidedByMe: boolean;
+  decisionReason: string | null;
+  paidOn: string | null;
+  utr: string | null;
+}
+
+/** Money that reached a customer's virtual account. Unmatched ones wait for finance. */
+export interface BankCreditRow {
+  id: string;
+  ref: string;
+  utr: string;
+  accountNumber: string;
+  mode: string | null;
+  amountPaise: number;
+  receivedOn: string;
+  payerName: string | null;
+  status: "matched" | "unmatched" | "returned";
+  shipper: string | null;
+  receipt: string | null;
+  note: string | null;
+}
+
 export interface FinanceRules {
   sandbox: boolean;
   /** Invoices may be issued and payouts approved. */
@@ -444,6 +482,12 @@ export interface FinanceApi {
   /** A 10-minute link to the PDF; with send it is also queued to the shipper. */
   invoicePdf(id: string, send: boolean): Promise<{ number: string; url: string }>;
   bookingMoney(bookingId: string): Promise<BookingMoney>;
+  refunds(accountId: string): Promise<RefundRow[]>;
+  decideRefund(id: string, approve: boolean, reason: string): Promise<void>;
+  markRefundPaid(id: string, utr: string, paidOn: string): Promise<void>;
+  bankCredits(accountId: string): Promise<BankCreditRow[]>;
+  assignBankCredit(id: string, shipperId: string): Promise<{ receipt: string }>;
+  returnBankCredit(id: string, utr: string, reason: string): Promise<void>;
   financeRules(accountId: string): Promise<FinanceRules>;
   requestRuleConfirmation(
     accountId: string,

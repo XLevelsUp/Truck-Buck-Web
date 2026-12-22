@@ -4,17 +4,23 @@ import type { z } from "zod";
 import { env } from "@/env";
 
 import {
+  AccountSchema,
   type Booking,
   type BookingInput,
+  BookingMoneySchema,
   BookingSchema,
   CatalogueSchema,
   HelpTicketSchema,
+  InviteSchema,
   MeSchema,
+  PaymentOrderSchema,
   type PortalApi,
   PortalError,
   PriceSchema,
   type Route,
+  TeamSchema,
   TripSchema,
+  VirtualAccountSchema,
 } from "./api";
 
 /**
@@ -74,7 +80,7 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
 
   async function invoke(
     body: Record<string, unknown>,
-    fn: "portal-booking" | "trip-documents" = "portal-booking",
+    fn: "portal-booking" | "trip-documents" | "payments" | "invoice-pdf" = "portal-booking",
   ): Promise<Record<string, unknown>> {
     const { data, error } = (await client.functions.invoke(fn, { body })) as {
       data: Record<string, unknown> | null;
@@ -220,6 +226,71 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
       if (typeof data.url !== "string")
         throw new PortalError("The file could not be opened. Try again.");
       return data.url;
+    },
+    account: () => rpc("portal_account", AccountSchema),
+    bookingMoney: (ref) => rpc("portal_booking_money", BookingMoneySchema, { p_ref: ref }),
+    async virtualAccount() {
+      const data = (await call("portal_virtual_account")) as { available?: boolean };
+      return data.available ? VirtualAccountSchema.parse(data) : null;
+    },
+    async createPaymentOrder(input) {
+      const body =
+        input.purpose === "wallet"
+          ? { purpose: "wallet", amount_paise: input.amountPaise }
+          : input.purpose === "invoices"
+            ? { purpose: "invoices", invoice_ids: input.invoiceIds }
+            : { purpose: input.purpose, booking_ref: input.bookingRef };
+      return PaymentOrderSchema.parse(
+        await invoke({ action: "create_order", ...body }, "payments"),
+      );
+    },
+    paymentOrder: (ref) => rpc("portal_payment_order", PaymentOrderSchema, { p_ref: ref }),
+    async finishTestPayment(ref, outcome) {
+      await invoke({ action: "test_result", ref, outcome }, "payments");
+    },
+    async testBankTransfer(amountPaise) {
+      await invoke({ action: "test_bank_transfer", amount_paise: amountPaise }, "payments");
+    },
+    async payFromWallet(invoiceIds) {
+      const data = (await call("portal_pay_from_wallet", {
+        p_invoice_ids: invoiceIds?.length ? invoiceIds : null,
+      })) as { applied_paise: number };
+      return { applied_paise: Number(data.applied_paise) };
+    },
+    async requestRefund({ amountPaise, holder, accountNumber, ifsc }) {
+      const data = (await call("portal_request_refund", {
+        p_amount_paise: amountPaise,
+        p_holder: holder,
+        p_account_number: accountNumber,
+        p_ifsc: ifsc,
+      })) as { ref: string; due_by: string };
+      return { ref: String(data.ref), due_by: String(data.due_by) };
+    },
+    async cancelRefund(ref) {
+      await call("portal_cancel_refund", { p_ref: ref });
+    },
+    async invoiceUrl(invoiceId) {
+      // invoice-pdf checks, as the caller, that the invoice is this company's.
+      const data = await invoke({ invoice_id: invoiceId }, "invoice-pdf");
+      if (typeof data.url !== "string")
+        throw new PortalError("The invoice could not be opened. Try again.");
+      return data.url;
+    },
+    team: () => rpc("portal_team", TeamSchema),
+    async inviteMember(phone, role) {
+      await call("portal_invite_member", { p_phone: phone, p_role: role });
+    },
+    async revokeInvite(id) {
+      await call("portal_revoke_invite", { p_id: id });
+    },
+    async setMemberRole(id, role) {
+      await call("portal_set_member_role", { p_member: id, p_role: role });
+    },
+    async myInvites() {
+      return InviteSchema.array().parse(await call("portal_my_invites"));
+    },
+    async answerInvite(id, accept) {
+      await call("portal_answer_invite", { p_id: id, p_accept: accept });
     },
   };
 }

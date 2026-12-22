@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { Button } from "@truckbuck/ui/button";
 
 import { PageHeader } from "@/components/page-header";
+import { CustomerMoneyTab } from "@/finance/customer-money";
 import { InvoicesTab } from "@/finance/invoices";
 import { MonthEndTab } from "@/finance/month-end";
 import { OverviewTab } from "@/finance/overview";
@@ -16,6 +17,7 @@ const TABS: { key: string; label: string; body: () => ReactNode }[] = [
   { key: "overview", label: "Overview", body: () => <OverviewTab /> },
   { key: "invoices", label: "Invoices", body: () => <InvoicesTab /> },
   { key: "receivables", label: "Receivables", body: () => <ReceivablesTab /> },
+  { key: "customer", label: "Refunds and transfers", body: () => <CustomerMoneyTab /> },
   { key: "payouts", label: "Payouts", body: () => <PayoutsTab /> },
   { key: "month", label: "Month end", body: () => <MonthEndTab /> },
   { key: "rules", label: "Tax rules", body: () => <TaxRulesPanel /> },

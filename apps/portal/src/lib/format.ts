@@ -1,7 +1,7 @@
 import type { TripStatus } from "@truckbuck/ui/status-timeline";
 import { formatDateIST, formatINR } from "@truckbuck/utils";
 
-import type { Booking, BookingInput } from "./api";
+import type { Booking, BookingInput, TeamRole } from "./api";
 
 /** What each console state means to the customer. Our own words, kept short. */
 const STATUS_TEXT: Record<string, { label: string; detail: string }> = {
@@ -56,6 +56,9 @@ export const SLOT_LABELS: Record<BookingInput["pickup_slot"], string> = {
 
 export const rupees = (paise: number) => formatINR(paise, { wholeRupees: true });
 
+/** Money owed or paid: whole rupees when it is whole, otherwise to the paisa. */
+export const amount = (paise: number) => formatINR(paise, { wholeRupees: paise % 100 === 0 });
+
 /** The fare with GST, as the customer will pay it. */
 export function fareWithGst(booking: Pick<Booking, "fare_paise" | "gst_pct">): number | null {
   if (booking.fare_paise === null) return null;
@@ -87,4 +90,20 @@ export const waDigits = (phone: string) => phone.replace(/\D/g, "");
 /** Only same-site paths survive a redirect through ?next=. */
 export function safeNext(value: string | null, fallback = "/book"): string {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
+}
+
+/** Where each role starts: accounts users have no booking screens. */
+export const homeFor = (role: string | undefined) => (role === "accounts" ? "/payments" : "/book");
+
+export const ROLE_TEXT: Record<TeamRole, { label: string; detail: string }> = {
+  owner: { label: "Owner", detail: "Everything, including the team" },
+  booker: { label: "Booker", detail: "Books and tracks trucks; no money" },
+  accounts: { label: "Accounts", detail: "Invoices, payments and refunds; no booking" },
+};
+
+/** Rupees typed by the customer → paise, or null if it is not a plain amount. */
+export function toPaise(value: string): number | null {
+  const clean = value.replace(/[,\s₹]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+  return Math.round(Number(clean) * 100);
 }

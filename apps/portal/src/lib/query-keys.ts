@@ -7,4 +7,9 @@ export const queryKeys = {
   bookings: ["bookings"] as const,
   booking: (ref: string) => ["booking", ref] as const,
   trip: (ref: string) => ["trip", ref] as const,
+  account: ["account"] as const,
+  bookingMoney: (ref: string) => ["booking-money", ref] as const,
+  paymentOrder: (ref: string) => ["payment-order", ref] as const,
+  team: ["team"] as const,
+  invites: ["invites"] as const,
 };

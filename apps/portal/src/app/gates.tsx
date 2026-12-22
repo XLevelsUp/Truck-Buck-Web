@@ -5,7 +5,7 @@ import { Navigate, Outlet, useLocation } from "react-router";
 import { Spinner } from "@truckbuck/ui/spinner";
 
 import { PortalError } from "@/lib/api";
-import { safeNext } from "@/lib/format";
+import { homeFor, safeNext } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 
 import { usePortalApi } from "./api-context";
@@ -25,6 +25,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 
 const STEP_PATHS = {
   sign_up: "/welcome",
+  invite: "/invite",
   company: "/company",
   truck_owner: "/truck-owner",
 } as const;
@@ -33,7 +34,7 @@ const STEP_PATHS = {
 export function RequireCustomer({
   step,
 }: {
-  step: "sign_up" | "company" | "truck_owner" | "ready";
+  step: "sign_up" | "invite" | "company" | "truck_owner" | "ready";
 }) {
   const api = usePortalApi();
   const client = useQueryClient();
@@ -82,5 +83,18 @@ export function RequireCustomer({
     const to = next === "ready" ? onward : `${STEP_PATHS[next]}?next=${encodeURIComponent(onward)}`;
     return <Navigate to={to} replace />;
   }
+  return <Outlet />;
+}
+
+/**
+ * Pages for some company roles only. The database refuses the others anyway;
+ * this just sends them somewhere useful instead of an error.
+ */
+export function RequireRole({ allow }: { allow: (role: string | undefined) => boolean }) {
+  const api = usePortalApi();
+  const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
+  if (me.isPending) return <Loading />;
+  const role = me.data?.company?.role;
+  if (!allow(role)) return <Navigate to={homeFor(role)} replace />;
   return <Outlet />;
 }

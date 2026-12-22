@@ -3,21 +3,36 @@
  * It follows the database's rules closely enough to exercise every screen:
  * one code (123456), sign-up then company, sample prices, free cancellation
  * until a truck is assigned (then the sample slab charge, which must be
- * passed back), one answer to the truck check, trip papers and help.
+ * passed back), one answer to the truck check, trip papers and help; the
+ * company's money (invoices, test payments, wallet, refunds) and its team.
  */
 import {
+  type Account,
   type Booking,
   type BookingInput,
+  type BookingMoney,
+  canBook,
   type Catalogue,
   type HelpTicket,
+  type Invite,
+  type Invoice,
   type Me,
+  type Payment,
+  type PaymentOrder,
+  type PaymentPurpose,
   type PortalApi,
   PortalError,
   type Price,
+  type Refund,
   type Route,
+  seesMoney,
+  type Team,
+  type TeamRole,
   type Trip,
   type TripDocument,
+  type VirtualAccount,
 } from "./api";
+import { fareWithGst } from "./format";
 
 export const FAKE_OTP = "123456";
 
@@ -55,6 +70,22 @@ export interface FakeState {
   trips: Record<string, Trip>;
   /** Papers the customer opened, in order. */
   opened: { ref: string; document: TripDocument }[];
+  /** The company's money. Online payment is in test mode unless switched off. */
+  money: {
+    invoices: Invoice[];
+    payments: Payment[];
+    refunds: Refund[];
+    wallet: number;
+    /** Advance paid per booking ref, held until its invoice. */
+    advances: Record<string, number>;
+    virtualAccount: VirtualAccount | null;
+    online: Account["online"];
+    orders: Record<string, { order: PaymentOrder; input: PaymentPurpose }>;
+  };
+  team: Team;
+  /** Invitations waiting for the signed-in number. */
+  invites: Invite[];
+  openedInvoices: string[];
   /** Set to make the next call to that method fail with this error. */
   failNext: Partial<Record<keyof PortalApi, PortalError>>;
 }
@@ -70,6 +101,19 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     created: [],
     trips: {},
     opened: [],
+    money: {
+      invoices: [],
+      payments: [],
+      refunds: [],
+      wallet: 0,
+      advances: {},
+      virtualAccount: null,
+      online: { enabled: true, test_mode: true },
+      orders: {},
+    },
+    team: { members: [], invites: [], max_members: 20 },
+    invites: [],
+    openedInvoices: [],
     failNext: {},
     ...initial,
   };
@@ -96,13 +140,113 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
           ? "blocked"
           : state.company
             ? "ready"
-            : state.profile.roles.includes("shipper")
-              ? "company"
-              : "truck_owner",
+            : state.invites.length > 0
+              ? "invite"
+              : state.profile.roles.includes("shipper")
+                ? "company"
+                : "truck_owner",
     };
   }
   function member() {
     if (me().next !== "ready") throw new PortalError("Finish signing up first", "not_registered");
+  }
+  function role(roles: (r: string | undefined) => boolean) {
+    member();
+    if (!roles(state.company?.role)) {
+      throw new PortalError("Your role in this company cannot do this. Ask the owner.", "role");
+    }
+  }
+  function owner() {
+    role((r) => r === "owner");
+  }
+  let receipt = 0;
+  /** Records money received and sets it against invoices, oldest due first; the rest goes to the wallet. */
+  function receive(
+    amount: number,
+    mode: string,
+    source: string,
+    invoiceIds: string[] | null,
+    bookingRef: string | null,
+  ) {
+    const payment: Payment = {
+      ref: `TB-RC-${String(++receipt).padStart(6, "0")}`,
+      received_on: new Date().toISOString().slice(0, 10),
+      mode,
+      source,
+      amount_paise: amount,
+      applied_paise: 0,
+      refunded_paise: 0,
+      unapplied_paise: amount,
+      status: "received",
+      booking_ref: bookingRef,
+      applied_to: [],
+    };
+    state.money.payments.unshift(payment);
+    if (bookingRef) {
+      state.money.advances[bookingRef] = (state.money.advances[bookingRef] ?? 0) + amount;
+      return payment;
+    }
+    payment.unapplied_paise = apply(amount, invoiceIds, payment);
+    state.money.wallet += payment.unapplied_paise;
+    return payment;
+  }
+  /** Sets up to `amount` against the invoices; returns what is left. */
+  function apply(amount: number, invoiceIds: string[] | null, payment?: Payment) {
+    let left = amount;
+    const open = state.money.invoices
+      .filter(
+        (i) =>
+          i.kind === "invoice" &&
+          i.outstanding_paise > 0 &&
+          (!invoiceIds || invoiceIds.includes(i.id)),
+      )
+      .sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""));
+    for (const invoice of open) {
+      if (left <= 0) break;
+      const take = Math.min(left, invoice.outstanding_paise);
+      invoice.outstanding_paise -= take;
+      invoice.status = invoice.outstanding_paise === 0 ? "paid" : "part_paid";
+      left -= take;
+      if (payment) {
+        payment.applied_paise += take;
+        payment.applied_to.push({ number: invoice.number, amount_paise: take });
+      }
+    }
+    return left;
+  }
+  function bookingMoney(booking: Booking): BookingMoney {
+    const total = fareWithGst(booking) ?? 0;
+    const afterLoading = (booking.payment_option ?? "after_loading") === "after_loading";
+    const invoices = state.money.invoices.filter(
+      (i) => i.kind === "invoice" && i.booking_ref === booking.ref,
+    );
+    const billed = invoices.reduce((sum, i) => sum + i.total_paise, 0);
+    const paid = state.money.advances[booking.ref] ?? 0;
+    const payable =
+      afterLoading &&
+      billed === 0 &&
+      !["requested", "cancelled", "exception"].includes(booking.status);
+    return {
+      fare_with_gst_paise: total,
+      gst_pct: booking.gst_pct ?? 0,
+      payment_option: booking.payment_option ?? "after_loading",
+      advance_pct: afterLoading ? 90 : 0,
+      advance_due_paise: payable ? Math.max(0, Math.round(total * 0.9) - paid) : 0,
+      advance_payable: payable,
+      advance_paid_paise: paid,
+      advance_held_paise: billed === 0 ? paid : 0,
+      billed_paise: billed,
+      balance_due_paise: invoices.reduce((sum, i) => sum + i.outstanding_paise, 0),
+      invoices: invoices.map((i) => ({
+        id: i.id,
+        number: i.number,
+        date: i.date,
+        total_paise: i.total_paise,
+        outstanding_paise: i.outstanding_paise,
+        due_on: i.due_on,
+      })),
+      terms_are_sample: true,
+    };
   }
   function own(ref: string): Booking {
     member();
@@ -227,6 +371,17 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         ref: "TB-SH-000900",
         role: "owner",
       };
+      // Whoever registers the company is its first owner, as in the database.
+      state.team.members.push({
+        id: "member-owner",
+        name: state.profile?.full_name ?? "Owner",
+        phone_masked: state.phone
+          ? `${state.phone.slice(0, 5)}*****${state.phone.slice(-2)}`
+          : null,
+        role: "owner",
+        is_me: true,
+        since: new Date().toISOString(),
+      });
       return me();
     },
     async catalogue() {
@@ -242,7 +397,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     async createBooking(route, booking) {
       await tick();
       guard("createBooking");
-      member();
+      role(canBook);
       const quote = price(route);
       state.created.push({ route, booking });
       const start = new Date(
@@ -296,6 +451,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     async cancelBooking(ref, reason, expectedChargePaise) {
       await tick();
       guard("cancelBooking");
+      role(canBook);
       const booking = own(ref);
       const quote = tripOf(booking).cancel;
       if (!quote.allowed) {
@@ -403,6 +559,271 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       state.opened.push({ ref, document });
       return `https://files.example.test/${document.kind}`;
     },
+    async account() {
+      await tick();
+      guard("account");
+      role(seesMoney);
+      const m = state.money;
+      const today = new Date().toISOString().slice(0, 10);
+      const open = m.invoices.filter((i) => i.kind === "invoice");
+      return structuredClone({
+        wallet_paise: m.wallet,
+        held_for_bookings_paise: Object.entries(m.advances)
+          .filter(([ref]) => !m.invoices.some((i) => i.booking_ref === ref))
+          .reduce((sum, [, v]) => sum + v, 0),
+        refunds_held_paise: m.refunds
+          .filter((r) => r.status === "requested" || r.status === "approved")
+          .reduce((sum, r) => sum + r.amount_paise, 0),
+        outstanding_paise: open.reduce((sum, i) => sum + i.outstanding_paise, 0),
+        overdue_paise: open
+          .filter((i) => i.outstanding_paise > 0 && (i.due_on ?? today) < today)
+          .reduce((sum, i) => sum + i.outstanding_paise, 0),
+        invoices: m.invoices,
+        payments: m.payments,
+        refunds: m.refunds,
+        virtual_account: m.virtualAccount,
+        online: m.online,
+        bank_transfer_possible: m.online.test_mode || m.virtualAccount !== null,
+        refund_days: 7,
+        topup_min_paise: 10_000,
+        topup_max_paise: 100_000_000,
+        terms_are_sample: true,
+        role: state.company?.role ?? "owner",
+      });
+    },
+    async bookingMoney(ref) {
+      await tick();
+      guard("bookingMoney");
+      role(seesMoney);
+      return bookingMoney(own(ref));
+    },
+    async virtualAccount() {
+      await tick();
+      role(seesMoney);
+      if (!state.money.virtualAccount && state.money.online.test_mode) {
+        state.money.virtualAccount = {
+          account_number: "TBSAMPLE00000001",
+          ifsc: "SMPL0000001",
+          beneficiary: "TruckBuck (sample)",
+          is_sample: true,
+        };
+      }
+      return state.money.virtualAccount;
+    },
+    async createPaymentOrder(input) {
+      await tick();
+      guard("createPaymentOrder");
+      role(seesMoney);
+      if (!state.money.online.enabled) {
+        throw new PortalError(
+          "Online payment is not switched on yet. Pay by bank transfer to your account number on the Payments page.",
+          "payments_off",
+        );
+      }
+      let amount = 0;
+      if (input.purpose === "wallet") {
+        if (input.amountPaise < 10_000 || input.amountPaise > 100_000_000) {
+          throw new PortalError("Enter between ₹100 and ₹10,00,000", "bad_amount");
+        }
+        amount = input.amountPaise;
+      } else if (input.purpose === "invoices") {
+        amount = state.money.invoices
+          .filter((i) => input.invoiceIds.includes(i.id))
+          .reduce((sum, i) => sum + i.outstanding_paise, 0);
+      } else {
+        const money = bookingMoney(own(input.bookingRef));
+        amount = input.purpose === "advance" ? money.advance_due_paise : money.balance_due_paise;
+      }
+      if (amount <= 0) throw new PortalError("Nothing is due", "nothing_due");
+      const order: PaymentOrder = {
+        ref: `TB-OP-${String(++seq).padStart(6, "0")}`,
+        amount_paise: amount,
+        purpose: input.purpose,
+        test_mode: state.money.online.test_mode,
+        status: "created",
+        failure_reason: null,
+        receipt: null,
+      };
+      state.money.orders[order.ref] = { order, input };
+      return { ...order };
+    },
+    async paymentOrder(ref) {
+      await tick();
+      role(seesMoney);
+      const found = state.money.orders[ref];
+      if (!found) throw new PortalError("Payment not found", "not_found");
+      return { ...found.order };
+    },
+    async finishTestPayment(ref, outcome) {
+      await tick();
+      guard("finishTestPayment");
+      const found = state.money.orders[ref];
+      if (!found || found.order.status !== "created") {
+        throw new PortalError("This payment is already finished", "invalid_state");
+      }
+      if (outcome === "failure") {
+        found.order.status = "failed";
+        found.order.failure_reason = "Test payment declined";
+        return;
+      }
+      const { input, order } = found;
+      const payment = receive(
+        order.amount_paise,
+        "online",
+        "portal",
+        input.purpose === "invoices"
+          ? input.invoiceIds
+          : input.purpose === "balance"
+            ? state.money.invoices
+                .filter((i) => i.booking_ref === input.bookingRef)
+                .map((i) => i.id)
+            : input.purpose === "wallet"
+              ? []
+              : null,
+        input.purpose === "advance" ? input.bookingRef : null,
+      );
+      order.status = "paid";
+      order.receipt = payment.ref;
+    },
+    async testBankTransfer(amountPaise) {
+      await tick();
+      role(seesMoney);
+      receive(amountPaise, "imps", "bank", null, null);
+    },
+    async payFromWallet(invoiceIds) {
+      await tick();
+      guard("payFromWallet");
+      role(seesMoney);
+      const left = apply(state.money.wallet, invoiceIds?.length ? invoiceIds : null);
+      const applied = state.money.wallet - left;
+      if (applied === 0) {
+        throw new PortalError("There is no wallet money to use, or nothing is due", "nothing_due");
+      }
+      state.money.wallet = left;
+      return { applied_paise: applied };
+    },
+    async requestRefund({ amountPaise, holder, accountNumber, ifsc }) {
+      await tick();
+      guard("requestRefund");
+      role(seesMoney);
+      const number = accountNumber.replace(/\s/g, "");
+      if (!/^\d{9,18}$/.test(number)) {
+        throw new PortalError("Enter the bank account number (9 to 18 digits)", "bad_account");
+      }
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.trim().toUpperCase())) {
+        throw new PortalError("Enter the 11-character IFSC", "bad_ifsc");
+      }
+      if (holder.trim().length < 2)
+        throw new PortalError("Enter the account holder's name", "bad_holder");
+      if (amountPaise <= 0 || amountPaise > state.money.wallet) {
+        throw new PortalError(`You can ask for up to ${state.money.wallet}`, "bad_amount");
+      }
+      state.money.wallet -= amountPaise;
+      const due = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+      const refund: Refund = {
+        ref: `TB-RF-${String(++seq).padStart(6, "0")}`,
+        amount_paise: amountPaise,
+        status: "requested",
+        account_masked: `XXXX${number.slice(-4)}`,
+        ifsc: ifsc.trim().toUpperCase(),
+        requested_at: new Date().toISOString(),
+        due_by: due,
+        paid_on: null,
+        utr: null,
+        reason: null,
+      };
+      state.money.refunds.unshift(refund);
+      return { ref: refund.ref, due_by: due };
+    },
+    async cancelRefund(ref) {
+      await tick();
+      role(seesMoney);
+      const refund = state.money.refunds.find((r) => r.ref === ref);
+      if (!refund) throw new PortalError("Refund not found", "not_found");
+      if (refund.status !== "requested") {
+        throw new PortalError(
+          "This refund is already approved. Call us to stop it.",
+          "invalid_state",
+        );
+      }
+      refund.status = "cancelled";
+      state.money.wallet += refund.amount_paise;
+    },
+    async invoiceUrl(invoiceId) {
+      await tick();
+      guard("invoiceUrl");
+      role(seesMoney);
+      if (!state.money.invoices.some((i) => i.id === invoiceId)) {
+        throw new PortalError("Invoice not found or your role cannot open it");
+      }
+      state.openedInvoices.push(invoiceId);
+      return `https://files.example.test/invoice-${invoiceId}`;
+    },
+    async team() {
+      await tick();
+      guard("team");
+      owner();
+      return structuredClone(state.team);
+    },
+    async inviteMember(phone, newRole) {
+      await tick();
+      guard("inviteMember");
+      owner();
+      const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=[6-9]\d{9}$)/, "");
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        throw new PortalError("Enter a 10-digit Indian mobile number", "bad_phone");
+      }
+      state.team.invites = state.team.invites.filter(
+        (i) => i.phone_masked !== `+91${digits.slice(0, 2)}******${digits.slice(-2)}`,
+      );
+      state.team.invites.push({
+        id: `invite-${++seq}`,
+        phone_masked: `+91${digits.slice(0, 2)}******${digits.slice(-2)}`,
+        role: newRole,
+        expires_at: new Date(Date.now() + 14 * 86_400_000).toISOString(),
+      });
+    },
+    async revokeInvite(id) {
+      await tick();
+      owner();
+      state.team.invites = state.team.invites.filter((i) => i.id !== id);
+    },
+    async setMemberRole(id, newRole: TeamRole | null) {
+      await tick();
+      guard("setMemberRole");
+      owner();
+      const target = state.team.members.find((m) => m.id === id);
+      if (!target) throw new PortalError("Team member not found", "not_found");
+      const owners = state.team.members.filter((m) => m.role === "owner").length;
+      if (target.role === "owner" && newRole !== "owner" && owners <= 1) {
+        throw new PortalError(
+          "The company needs at least one owner. Make someone else owner first.",
+          "last_owner",
+        );
+      }
+      if (newRole === null) state.team.members = state.team.members.filter((m) => m.id !== id);
+      else target.role = newRole;
+    },
+    async myInvites() {
+      await tick();
+      return structuredClone(state.invites);
+    },
+    async answerInvite(id, accept) {
+      await tick();
+      guard("answerInvite");
+      const invite = state.invites.find((i) => i.id === id);
+      if (!invite) throw new PortalError("This invitation is no longer open", "not_found");
+      state.invites = state.invites.filter((i) => i.id !== id);
+      if (accept) {
+        state.company = {
+          name: invite.company,
+          gstin: null,
+          city: invite.city,
+          ref: "TB-SH-000901",
+          role: invite.role,
+        };
+      }
+    },
   };
 
   /** Test helper: the agent confirms, then a truck is assigned (opens the 30-minute check). */
@@ -471,5 +892,31 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     }
   }
 
-  return { api, state, assignTruck, advanceTrip };
+  /** Test helper: finance issues an invoice for a booking (Rs total, due in `dueInDays`). */
+  function issueInvoice(bookingRef: string, totalPaise: number, dueInDays = 7): Invoice {
+    const invoice: Invoice = {
+      id: `inv-${++seq}`,
+      kind: "invoice",
+      number: `TB/26-27/${String(seq).padStart(5, "0")}`,
+      date: new Date().toISOString().slice(0, 10),
+      booking_ref: bookingRef,
+      total_paise: totalPaise,
+      outstanding_paise: totalPaise,
+      due_on: new Date(Date.now() + dueInDays * 86_400_000).toISOString().slice(0, 10),
+      status: dueInDays < 0 ? "overdue" : "open",
+      original_number: null,
+    };
+    state.money.invoices.unshift(invoice);
+    // An advance held for the booking is set against its invoice.
+    const advance = state.money.advances[bookingRef] ?? 0;
+    if (advance > 0) {
+      const used = Math.min(advance, totalPaise);
+      invoice.outstanding_paise -= used;
+      invoice.status = invoice.outstanding_paise === 0 ? "paid" : "part_paid";
+      state.money.wallet += advance - used;
+    }
+    return invoice;
+  }
+
+  return { api, state, assignTruck, advanceTrip, issueInvoice };
 }

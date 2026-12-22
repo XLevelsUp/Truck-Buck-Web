@@ -62,6 +62,10 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   requested: "warning",
   locked: "neutral",
   lock_requested: "warning",
+  // Bank transfers into customers' account numbers
+  matched: "success",
+  unmatched: "warning",
+  returned: "neutral",
   // Templates (approved and rejected above)
   draft: "neutral",
   submitted: "warning",

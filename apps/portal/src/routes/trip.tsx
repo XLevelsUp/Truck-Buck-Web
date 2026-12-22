@@ -100,7 +100,7 @@ export function TripProgress({ booking, trip }: { booking: Booking; trip: Trip }
           {t.driver ? `, driven by ${t.driver}` : ""}
         </p>
       ) : null}
-      <ol className="sm:grid-cols-5 grid gap-2" aria-label="Trip milestones">
+      <ol className="grid gap-2 md:grid-cols-5" aria-label="Trip milestones">
         {steps.map(([label, at]) => (
           <li
             key={label}

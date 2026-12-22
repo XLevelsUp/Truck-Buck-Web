@@ -15,7 +15,7 @@ import { usePortalApi } from "@/app/api-context";
 import { Loading } from "@/app/gates";
 import { Notice, PageTitle } from "@/app/layout";
 import { env } from "@/env";
-import { type Booking, PortalError } from "@/lib/api";
+import { type Booking, canBook, PortalError, seesMoney } from "@/lib/api";
 import {
   fareWithGst,
   PAYMENT_LABELS,
@@ -27,6 +27,7 @@ import {
 } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 
+import { BookingMoneyCard } from "./booking-money";
 import { CancelBooking, TripHelp, TripPapers, TripProgress } from "./trip";
 
 const statusVariant = (status: string) =>
@@ -45,6 +46,8 @@ export function BookingsPage() {
     queryFn: () => api.bookings(),
     refetchInterval: 60_000,
   });
+  const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
+  const booker = canBook(me.data?.company?.role);
 
   if (bookings.isPending) return <Loading label="Loading your bookings" />;
   if (bookings.isError) return <p role="alert">{bookings.error.message}</p>;
@@ -55,11 +58,17 @@ export function BookingsPage() {
       {bookings.data.length === 0 ? (
         <EmptyState
           title="No bookings yet"
-          description="Book your first truck in about two minutes."
+          description={
+            booker
+              ? "Book your first truck in about two minutes."
+              : "Bookings made by your team show here."
+          }
           action={
-            <Button asChild variant="cta">
-              <Link to="/book">Book a truck</Link>
-            </Button>
+            booker ? (
+              <Button asChild variant="cta">
+                <Link to="/book">Book a truck</Link>
+              </Button>
+            ) : undefined
           }
         />
       ) : (
@@ -79,11 +88,13 @@ export function BookingsPage() {
                   {fareWithGst(b) !== null ? ` · ${rupees(fareWithGst(b) ?? 0)}` : ""}
                   {b.price_is_sample ? " (sample price)" : ""}
                 </p>
-                <div>
-                  <Button asChild variant="link" size="sm">
-                    <Link to={`/book?again=${encodeURIComponent(b.ref)}`}>Book again</Link>
-                  </Button>
-                </div>
+                {booker ? (
+                  <div>
+                    <Button asChild variant="link" size="sm">
+                      <Link to={`/book?again=${encodeURIComponent(b.ref)}`}>Book again</Link>
+                    </Button>
+                  </div>
+                ) : null}
               </Card>
             </li>
           ))}
@@ -119,6 +130,9 @@ export function BookingPage() {
         ? false
         : 30_000,
   });
+
+  const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
+  const role = me.data?.company?.role;
 
   const update = (b: Booking) => {
     client.setQueryData(queryKeys.booking(ref), b);
@@ -182,7 +196,7 @@ export function BookingPage() {
 
         <Card padding="lg">
           <h2 className="text-lg font-bold">Trip details</h2>
-          <dl className="sm:grid-cols-2 grid gap-3">
+          <dl className="grid gap-3 md:grid-cols-2">
             <Detail label="Pickup">{pickupWhen(b)}</Detail>
             <Detail label="Truck">{b.truck_type.name}</Detail>
             <Detail label="Pickup address">{b.pickup_address}</Detail>
@@ -224,12 +238,18 @@ export function BookingPage() {
           ) : null}
         </Card>
 
+        {seesMoney(role) && b.status !== "cancelled" ? (
+          <BookingMoneyCard bookingRef={b.ref} />
+        ) : null}
+
         {trip.data && b.status !== "cancelled" ? <TripPapers trip={trip.data} /> : null}
 
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="secondary">
-            <Link to={`/book?again=${encodeURIComponent(b.ref)}`}>Book again</Link>
-          </Button>
+          {canBook(role) ? (
+            <Button asChild variant="secondary">
+              <Link to={`/book?again=${encodeURIComponent(b.ref)}`}>Book again</Link>
+            </Button>
+          ) : null}
           <Button asChild variant="ghost">
             <Link to="/bookings">All bookings</Link>
           </Button>
@@ -237,7 +257,7 @@ export function BookingPage() {
 
         {trip.data && b.status !== "cancelled" ? <TripHelp trip={trip.data} /> : null}
 
-        {trip.data?.cancel.allowed && b.status !== "cancelled" ? (
+        {canBook(role) && trip.data?.cancel.allowed && b.status !== "cancelled" ? (
           <CancelBooking booking={b} trip={trip.data} onCancelled={update} />
         ) : null}
         {trip.isError ? (

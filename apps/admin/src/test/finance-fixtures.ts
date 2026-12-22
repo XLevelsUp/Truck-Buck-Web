@@ -1,5 +1,6 @@
 import type {
   AgeingRow,
+  BankCreditRow,
   BookingMoney,
   DisputeMoneyRow,
   FinanceApi,
@@ -9,6 +10,7 @@ import type {
   InvoiceRow,
   MonthEnd,
   PayoutRow,
+  RefundRow,
   ShipperAccount,
   TransporterDue,
   WriteOffRow,
@@ -214,6 +216,46 @@ export function transporterDue(overrides: Partial<TransporterDue> = {}): Transpo
   };
 }
 
+export function refundRow(overrides: Partial<RefundRow> = {}): RefundRow {
+  return {
+    id: "refund-1",
+    ref: "TB-RF-000001",
+    shipper: "Chennai Mills",
+    shipperId: "shipper-1",
+    amountPaise: 700_000,
+    holderName: "Chennai Mills Pvt Ltd",
+    accountNumber: "12345678901",
+    ifsc: "HDFC0001234",
+    status: "requested",
+    requestedAt: "2026-12-20T05:00:00Z",
+    dueBy: "2026-12-27",
+    decidedBy: null,
+    decidedByMe: false,
+    decisionReason: null,
+    paidOn: null,
+    utr: null,
+    ...overrides,
+  };
+}
+
+export function bankCreditRow(overrides: Partial<BankCreditRow> = {}): BankCreditRow {
+  return {
+    id: "credit-1",
+    ref: "TB-BC-000001",
+    utr: "HDFCN52026122000001",
+    accountNumber: "TBSAMPLE00000099",
+    mode: "neft",
+    amountPaise: 250_000,
+    receivedOn: "2026-12-20",
+    payerName: "CHENNAI MILLS",
+    status: "unmatched",
+    shipper: null,
+    receipt: null,
+    note: null,
+    ...overrides,
+  };
+}
+
 export function payoutRow(overrides: Partial<PayoutRow> = {}): PayoutRow {
   return {
     id: "payout-1",
@@ -282,6 +324,8 @@ export function createFakeFinanceApi() {
     monthEnd: monthEnd(),
     payables: [transporterDue()],
     payouts: [] as PayoutRow[],
+    refunds: [] as RefundRow[],
+    bankCredits: [] as BankCreditRow[],
     ageing: [ageingRow()],
     writeOffs: [] as WriteOffRow[],
     account: shipperAccount(),
@@ -343,6 +387,15 @@ export function createFakeFinanceApi() {
     setTdsDeclaration: (...args) => log("setTdsDeclaration", ...args),
     receivables: () => Promise.resolve({ ageing: state.ageing, writeOffs: state.writeOffs }),
     findShippers: () => Promise.resolve([{ id: "shipper-1", name: "Chennai Mills" }]),
+    refunds: () => Promise.resolve(state.refunds),
+    decideRefund: (...args) => log("decideRefund", ...args),
+    markRefundPaid: (...args) => log("markRefundPaid", ...args),
+    bankCredits: () => Promise.resolve(state.bankCredits),
+    assignBankCredit: async (...args) => {
+      await log("assignBankCredit", ...args);
+      return { receipt: "TB-RC-000042" };
+    },
+    returnBankCredit: (...args) => log("returnBankCredit", ...args),
     shipperAccount: () => Promise.resolve(state.account),
     recordPayment: async (...args) => {
       await log("recordPayment", ...args);

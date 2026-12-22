@@ -7,6 +7,7 @@ import { Card } from "@truckbuck/ui/card";
 import { Logo } from "@truckbuck/ui/logo";
 
 import { env } from "@/env";
+import { canBook, seesMoney } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
 import { usePortalApi } from "./api-context";
@@ -29,6 +30,7 @@ export function Layout() {
     enabled: session.data === true,
   });
   const ready = me.data?.next === "ready";
+  const role = me.data?.company?.role;
 
   async function signOut() {
     await api.signOut();
@@ -47,13 +49,25 @@ export function Layout() {
             <Logo className="h-10 w-auto" />
           </a>
           {ready ? (
-            <nav aria-label="Portal" className="flex gap-1">
-              <NavLink to="/book" className={navClass}>
-                Book a truck
-              </NavLink>
+            <nav aria-label="Portal" className="flex flex-wrap gap-1">
+              {canBook(role) ? (
+                <NavLink to="/book" className={navClass}>
+                  Book a truck
+                </NavLink>
+              ) : null}
               <NavLink to="/bookings" className={navClass}>
                 My bookings
               </NavLink>
+              {seesMoney(role) ? (
+                <NavLink to="/payments" className={navClass}>
+                  Payments
+                </NavLink>
+              ) : null}
+              {role === "owner" ? (
+                <NavLink to="/team" className={navClass}>
+                  Team
+                </NavLink>
+              ) : null}
             </nav>
           ) : null}
           {session.data ? (
