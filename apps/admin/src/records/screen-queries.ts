@@ -38,7 +38,7 @@ export const SCREEN_QUERIES: Record<RecordScreen, ScreenQuery> = {
     listSelect:
       "id, ref, status, pickup_window_start, truck_type_slug, material, shipper_fare_paise, margin_paise, sla_due_at, updated_at, shipper:shippers(name), transporter:transporters(name)",
     detailSelect:
-      "id, ref, status, status_reason, status_changed_at, sla_due_at, exception_from_state, pickup_window_start, pickup_window_end, truck_type_slug, material, weight_tonnes, packages, loading_by, unloading_by, instructions, payment_terms_days, shipper_fare_paise, transporter_cost_paise, margin_paise, created_at, updated_at, shipper:shippers(id, ref, name), transporter:transporters(id, ref, name), truck:trucks(vehicle_number), driver:drivers(name, phone_masked), booking_stops(seq, kind, address, city, contact_name, contact_phone_masked)",
+      "id, ref, status, status_reason, status_changed_at, sla_due_at, exception_from_state, pickup_window_start, pickup_window_end, truck_type_slug, material, weight_tonnes, packages, loading_by, unloading_by, instructions, payment_terms_days, shipper_fare_paise, transporter_cost_paise, margin_paise, confirmed_via, payment_option, price_basis, price_is_sample, truck_check_due_at, truck_check, truck_check_at, truck_check_note, created_at, updated_at, owner:staff!bookings_owner_staff_id_fkey(full_name), shipper:shippers(id, ref, name), transporter:transporters(id, ref, name), truck:trucks(vehicle_number), driver:drivers(name, phone_masked), booking_stops(seq, kind, address, city, contact_name, contact_phone_masked)",
     textColumns: ["ref", "material"],
     filterColumns: ["status", "truck_type_slug"],
     orderBy: { column: "pickup_window_start", ascending: false },

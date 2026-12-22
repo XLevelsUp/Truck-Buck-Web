@@ -45,6 +45,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["-y", "pnpm@12.16.1", "--filter", "@truckbuck/admin", "dev"],
       "port": 5173
+    },
+    {
+      "name": "portal-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "pnpm@12.16.1", "--filter", "@truckbuck/portal", "dev"],
+      "port": 5174
     }
   ]
 }

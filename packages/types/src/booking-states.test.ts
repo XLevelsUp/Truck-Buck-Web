@@ -4,9 +4,9 @@ import { allowedTransitions, BOOKING_STATES, BOOKING_TRANSITIONS, isRef } from "
 import { STAFF_ROLES, systemRolePermissions } from "./ops";
 
 describe("booking state machine (mirror of booking_transitions)", () => {
-  it("has 17 states and 43 transitions, like the database", () => {
-    expect(BOOKING_STATES).toHaveLength(17);
-    expect(BOOKING_TRANSITIONS).toHaveLength(43);
+  it("has 18 states and 45 transitions, like the database", () => {
+    expect(BOOKING_STATES).toHaveLength(18);
+    expect(BOOKING_TRANSITIONS).toHaveLength(45);
     const pairs = BOOKING_TRANSITIONS.map((t) => `${t.from}>${t.to}`);
     expect(new Set(pairs).size).toBe(pairs.length);
   });
@@ -45,6 +45,7 @@ describe("booking state machine (mirror of booking_transitions)", () => {
     expect(next("team_lead", "pod_collected")).toContain("pod_verified");
     expect(next("finance", "paid")).toEqual(["settled"]);
     expect(next("shipper_agent", "assigned")).toEqual([]); // late cancellation needs approval
+    expect(next("shipper_agent", "requested")).toEqual(["confirmed", "cancelled"]); // portal requests
   });
 
   it("resumes an exception only to where it came from", () => {

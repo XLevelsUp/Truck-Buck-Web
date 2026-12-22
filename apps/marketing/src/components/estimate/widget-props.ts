@@ -34,6 +34,7 @@ export function widgetProps(
       turnstileSiteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null,
       mapsEmbedKey: env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY ?? null,
       callbackMinutes: company.callbackMinutes,
+      portalUrl: env.NEXT_PUBLIC_PORTAL_URL ?? null,
       locale,
     },
   };

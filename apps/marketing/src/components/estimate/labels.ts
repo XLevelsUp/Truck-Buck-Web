@@ -24,6 +24,8 @@ export interface WidgetConfig {
   turnstileSiteKey: string | null;
   mapsEmbedKey: string | null;
   callbackMinutes: number | null;
+  /** The customer booking portal (book.truckbuck.in). Null: leave a number instead. */
+  portalUrl?: string | null;
   /** Language the lead came from. */
   locale: "en" | "hi" | "ta";
 }

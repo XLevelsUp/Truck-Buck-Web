@@ -1,6 +1,7 @@
 /**
  * Booking state machine, mirrored from public.booking_states and
- * public.booking_transitions (supabase/migrations/20261203090400_ops_bookings.sql).
+ * public.booking_transitions (supabase/migrations/20261203090400_ops_bookings.sql;
+ * 'requested' from 20261222090000_portal_shipper_booking.sql).
  *
  * The database is the enforcer: ops_transition_booking() is the only way a
  * booking changes status. This mirror lets the console show the next actions
@@ -11,6 +12,15 @@
 import { z } from "zod";
 
 export const BOOKING_STATES = [
+  {
+    // A customer asked for it on the portal; a shipper agent confirms it.
+    key: "requested",
+    label: "Requested online",
+    seq: 5,
+    desk: "shipper",
+    slaMinutes: 30,
+    terminal: false,
+  },
   {
     key: "confirmed",
     label: "Confirmed",
@@ -129,6 +139,13 @@ export interface BookingTransition {
 
 const MAIN_PATH: BookingTransition[] = [
   {
+    from: "requested",
+    to: "confirmed",
+    permission: "bookings.edit",
+    requiredFields: [],
+    requiresReason: false,
+  },
+  {
     from: "confirmed",
     to: "offered",
     permission: "dispatch.create",
@@ -245,6 +262,7 @@ const MAIN_PATH: BookingTransition[] = [
 const seqOf = (key: BookingState) => BOOKING_STATES.find((s) => s.key === key)?.seq ?? 0;
 
 const CANCELLABLE: BookingState[] = [
+  "requested",
   "confirmed",
   "offered",
   "accepted",
@@ -255,7 +273,7 @@ const CANCELLABLE: BookingState[] = [
 ];
 const OPERATIONAL = BOOKING_STATES.filter((s) => s.seq >= 10 && s.seq <= 100).map((s) => s.key);
 
-/** Every allowed transition (43). Same rows as public.booking_transitions. */
+/** Every allowed transition (45). Same rows as public.booking_transitions. */
 export const BOOKING_TRANSITIONS: readonly BookingTransition[] = [
   ...MAIN_PATH,
   ...CANCELLABLE.map((from) => ({

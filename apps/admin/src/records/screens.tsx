@@ -258,7 +258,43 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       factText("Loading by", "loading_by"),
       factText("Unloading by", "unloading_by"),
       factText("Instructions", "instructions"),
+      {
+        label: "Booked",
+        value: (row) =>
+          str(row.confirmed_via) === "portal"
+            ? "Online by the customer"
+            : humanize(str(row.confirmed_via)) || "—",
+      },
+      { label: "Owner", value: (row) => str(nested(row, "owner", "full_name")) || "—" },
       factMoney("Shipper fare", "shipper_fare_paise"),
+      {
+        label: "Fare source",
+        value: (row) =>
+          [
+            humanize(str(row.price_basis)),
+            row.price_is_sample === true ? "SAMPLE rate, not a real price" : "",
+          ]
+            .filter(Boolean)
+            .join(" · ") || "—",
+      },
+      {
+        label: "Customer pays",
+        value: (row) =>
+          ({ after_loading: "After loading", on_delivery: "On delivery" })[
+            str(row.payment_option) as "after_loading" | "on_delivery"
+          ] ?? "—",
+      },
+      {
+        label: "Truck check",
+        value: (row) => {
+          const answer = str(row.truck_check);
+          if (answer === "confirmed") return "Customer confirmed the truck";
+          if (answer === "change_requested")
+            return `Customer asked for a change: ${str(row.truck_check_note)}`;
+          const due = str(row.truck_check_due_at);
+          return due ? `Waiting for the customer until ${formatFullIST(due)} IST` : "—";
+        },
+      },
       factMoney("Transporter cost", "transporter_cost_paise"),
       factMoney("Margin", "margin_paise"),
       factText("Payment terms (days)", "payment_terms_days"),

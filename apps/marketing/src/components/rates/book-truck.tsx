@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import type { EstimateRequest } from "@truckbuck/types";
 import { Badge } from "@truckbuck/ui/badge";
+import { Button } from "@truckbuck/ui/button";
 import { DatePicker } from "@truckbuck/ui/date-picker";
 import { Field } from "@truckbuck/ui/field";
 import { SheetDescription, SheetHeader, SheetTitle } from "@truckbuck/ui/sheet";
@@ -45,6 +46,15 @@ export function BookTruck({
     truck: item.slug,
     date,
   };
+  // The portal re-prices on its server too: only the route, truck and date go across.
+  const portalHref = config.portalUrl
+    ? `${config.portalUrl.replace(/\/$/, "")}/book?${new URLSearchParams({
+        from: lane.from.slug,
+        to: lane.to.slug,
+        truck: item.slug,
+        date,
+      }).toString()}`
+    : null;
   const whatsappHref = config.whatsappNumber
     ? `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(
         [
@@ -84,6 +94,15 @@ export function BookTruck({
           />
         )}
       </Field>
+      {portalHref ? (
+        <div className="grid gap-2" data-testid="book-online">
+          <Button asChild variant="cta" block>
+            <a href={portalHref}>{b.bookOnline}</a>
+          </Button>
+          <p className="text-sm text-muted-foreground">{b.bookOnlineHint}</p>
+          <p className="text-sm font-semibold">{b.orCallBack}</p>
+        </div>
+      ) : null}
       <LeadForm
         request={request}
         labels={widget}
