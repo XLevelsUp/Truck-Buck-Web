@@ -268,6 +268,58 @@ production needs them before this migration.
 **Done when:** a shipper follows a trip and collects LR and POD without phoning; the cancellation charge
 shown matches the one finance bills.
 
+#### Phase 4 build plan (22 December 2026)
+
+What exists already: trip milestones and last location from agent check-calls, POD upload and verification in the
+console, and public tracking links (`/track/<token>` on the website). Phase 4 opens these to the customer and adds
+the LR, e-way bill, cancellation charges and help.
+
+| Item        | What gets built                                                                                                                                                                                                                                                                                                                                                           | Waits on the client for              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Trip page   | Portal booking page gains a trip section: milestones with times, last location and when it was reported, ETA, a delay notice, truck number and driver's first name, and "Share tracking" (makes the same 7-day link the console makes).                                                                                                                                   | Nothing                              |
+| LR          | `lorry_receipts`: an LR number (`TB-LR-000001`) is issued when the booking moves to loaded, with a frozen copy of the consignor, consignee, route, goods and truck. A `trip-documents` Edge Function draws the PDF. Staff upload the signed copy in the console; the customer downloads both. Email waits for an email provider; WhatsApp waits for an approved template. | Email provider; LR wording and terms |
+| POD         | The customer sees the POD status and opens its files once submitted.                                                                                                                                                                                                                                                                                                      | Nothing                              |
+| E-way bill  | Number (12 digits), valid until, and PDF, entered by the customer on the portal or by staff in the console.                                                                                                                                                                                                                                                               | Nothing                              |
+| Cancel      | Reason list, and the charge worked out from cancellation slabs by stage and shown before the customer confirms. The same function fills the console's cancel dialog and sets `cancellation_charge_paise`, which finance already bills. Online cancellation stops once the truck is loaded. Slabs are marked sample until the client sends real ones.                      | Real cancellation slabs              |
+| Halting     | Halting slabs per day after the free hours; the trip page shows halting so far, marked sample.                                                                                                                                                                                                                                                                            | Real halting slabs                   |
+| Help        | Payment, delivery or POD help on each booking opens a console ticket (source `portal`) owned by the booking's agent, with its reply and solve deadlines; the customer sees its status and deadline.                                                                                                                                                                       | Nothing                              |
+| Call driver | Not built: needs masked calling, which waits on the telephony provider. The page offers the support line.                                                                                                                                                                                                                                                                 | Telephony provider                   |
+
+Database: one migration with rollback, staging only, plus an RLS test proving one customer cannot open another's trip,
+documents, tickets or files, and that no cost or margin appears.
+
+#### Phase 4 build status (22 December 2026)
+
+Built and on staging, except the items still waiting on the client above.
+
+- **Database** (`20261223090000_portal_trip_documents`, applied to staging only; rollback in
+  `supabase/rollbacks/`): cancellation slabs, halting rate and cancel reasons as per-account
+  settings marked sample; `lorry_receipts` with the LR issued automatically on loading; e-way bill
+  fields; the private `trip-documents` bucket; customer help tickets (source `portal`); the portal
+  and console functions. Customers cancel online until the truck is loaded. Once a truck is
+  assigned they must send back the exact charge they were shown, and that figure is what
+  `cancellation_charge_paise` (and so finance) records. The console cancel uses the same slab
+  unless staff change it.
+- **Edge Function** `trip-documents` (staging): draws the LR PDF (no prices; marked as a draft
+  format until the client approves the wording), signs 10-minute links to the LR, signed LR,
+  e-way bill and POD files, and signs the customer's e-way bill upload. Every lookup runs as the
+  caller, so the database decides access.
+- **Portal**: the booking page shows where the truck is (milestones, last location, ETA, delay,
+  waiting charge marked sample), a share-tracking link, papers (LR, signed LR, POD, e-way bill with
+  upload), help requests with reply deadlines, and cancelling with the charge shown first.
+- **Console**: the trip panel has a Papers section (LR PDF, Issue LR for older trips, signed LR
+  upload, e-way bill); the cancel dialog starts from the slab charge the customer sees.
+
+Checks: the RLS tests `portal_trip.sql` (new) and `portal_booking.sql` (updated: confirmed bookings
+now cancel free online) pass on staging and roll back. The security advisor shows no new function
+open to signed-out callers. Typecheck, ESLint and Prettier are clean for the portal, console and
+types; tests pass (portal 38, console 131, types 24); the portal and console build; the dependency
+and colour checks are clean; the content check reports the same 14 older hits and none in Phase 4
+files.
+
+Not built yet: the LR by email (needs an email provider), the LR on WhatsApp (needs an approved
+template) and call driver (needs telephony).
+
 ### Phase 5: Payments, wallet and team
 
 - Payment ledger: advances, balances, invoices, credit notes, GST PDFs.

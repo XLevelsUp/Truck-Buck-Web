@@ -76,6 +76,8 @@ export const queryKeys = {
   tripBoard: (accountId: string) => [accountId, "trips", "board"] as const,
   tripDetail: (accountId: string, bookingId: string) =>
     [accountId, "trips", "detail", bookingId] as const,
+  tripPapers: (accountId: string, bookingId: string) =>
+    [accountId, "trips", "papers", bookingId] as const,
   podsToVerify: (accountId: string) => [accountId, "trips", "pods-to-verify"] as const,
   /** Messages for a booking or a party (phase 7). */
   messages: (accountId: string, scope: string) => [accountId, "messages", scope] as const,

@@ -56,7 +56,7 @@ describe("my bookings", () => {
   it("cancels free while the request waits, with a reason", async () => {
     const { user, state } = renderPortal("/bookings/TB-BK-000101", await withBooking());
     await screen.findByText("Waiting for your agent");
-    await user.click(screen.getByRole("button", { name: "Cancel this request" }));
+    await user.click(await screen.findByRole("button", { name: "Cancel this request" }));
     expect(screen.getByText(/Cancelling now is free/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancel booking" }));
     expect(await screen.findByText("Tell us why you are cancelling")).toBeInTheDocument();

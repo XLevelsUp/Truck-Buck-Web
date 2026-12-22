@@ -30,6 +30,7 @@ import { TicketButton } from "@/tickets/ticket-button";
 
 import { CheckCallDialog } from "./check-call-dialog";
 import { PodDialog, PodFileDialog, RaiseExceptionDialog } from "./trip-dialogs";
+import { TripPapersPanel } from "./trip-papers";
 import {
   allowedMoves,
   podOpen,
@@ -244,6 +245,11 @@ export function TripPanel({ bookingId }: { bookingId: string }) {
 
       <ExceptionsPanel detail={detail} exceptions={openExceptions} onSaved={saved} onError={fail} />
       <PodPanel detail={detail} onSaved={saved} onError={fail} />
+      <TripPapersPanel
+        accountId={membership.clientAccountId}
+        bookingId={b.id}
+        canEdit={detail.canEdit}
+      />
       <TrackingPanel detail={detail} onCreate={() => setDialog("link")} onSaved={saved} />
       <Timeline detail={detail} onSaved={saved} onError={fail} />
 

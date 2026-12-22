@@ -74,7 +74,12 @@ const CANCEL_REASONS = [
   "Duplicate booking",
 ];
 
-/** Cancel with a reason and an optional cancellation charge (in rupees). */
+/**
+ * Cancel with a reason. The charge starts at the slab charge (the figure the
+ * customer portal shows); left as is, the server applies the slab itself, so
+ * what finance bills matches what the customer saw. Changing it records a
+ * charge staff decided.
+ */
 export function CancelBookingDialog({
   bookingId,
   open,
@@ -92,18 +97,36 @@ export function CancelBookingDialog({
   const [charge, setCharge] = useState("0");
   const [error, setError] = useState<string | null>(null);
 
+  const quote = useQuery({
+    queryKey: ["cancellation-quote", bookingId],
+    queryFn: () => api.cancellationQuote(bookingId),
+    enabled: open,
+    staleTime: 0,
+  });
+  const slabRupees =
+    quote.data?.allowed && quote.data.chargePaise !== null
+      ? String(quote.data.chargePaise / 100)
+      : null;
+  const [prefilled, setPrefilled] = useState<string | null>(null);
+
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
     if (open) {
       setReason("");
       setCharge("0");
+      setPrefilled(null);
       setError(null);
     }
   }
+  if (open && slabRupees !== null && prefilled !== slabRupees) {
+    // Only replace a charge staff have not typed over.
+    if (charge === (prefilled ?? "0")) setCharge(slabRupees);
+    setPrefilled(slabRupees);
+  }
 
   const cancel = useMutation({
-    mutationFn: (input: { reason: string; chargePaise: number }) =>
+    mutationFn: (input: { reason: string; chargePaise: number | null }) =>
       api.cancelBooking(bookingId, input.reason, input.chargePaise),
     onSuccess: async () => {
       const account = membership.clientAccountId;
@@ -126,7 +149,11 @@ export function CancelBookingDialog({
     if (reason.trim().length < 5) return setError("Give a reason of at least 5 characters");
     if (!Number.isFinite(rupees) || rupees < 0) return setError("Enter the charge in rupees, or 0");
     setError(null);
-    cancel.mutate({ reason: reason.trim(), chargePaise: Math.round(rupees * 100) });
+    const untouched = prefilled !== null && charge === prefilled;
+    cancel.mutate({
+      reason: reason.trim(),
+      chargePaise: untouched ? null : Math.round(rupees * 100),
+    });
   }
 
   return (
@@ -170,7 +197,13 @@ export function CancelBookingDialog({
         inputMode="numeric"
         value={charge}
         onChange={(e) => setCharge(e.target.value.replace(/[^\d.]/g, ""))}
-        hint="0 when no charge applies. Billed with the shipper's next invoice (phase 9)."
+        hint={
+          quote.data?.allowed
+            ? `Slab charge ${quote.data.label ? `(${quote.data.label.toLowerCase()})` : ""}: ₹${(quote.data.chargePaise ?? 0) / 100}${quote.data.sample ? " (sample rates)" : ""}. The customer portal shows the same figure. Change it only with a reason.`
+            : quote.data
+              ? "No slab covers this stage. Enter the agreed charge, or 0."
+              : "Loading the slab charge…"
+        }
       />
     </FormDialog>
   );

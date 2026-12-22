@@ -129,6 +129,88 @@ export const BookingSchema = z.object({
 });
 export type Booking = z.infer<typeof BookingSchema>;
 
+export const HELP_TOPICS = ["delivery", "pod", "payment"] as const;
+export type HelpTopic = (typeof HELP_TOPICS)[number];
+
+export const HelpTicketSchema = z.object({
+  ref: z.string(),
+  topic: z.string().nullable(),
+  status: z.string(),
+  created_at: z.string(),
+  reply_due_at: z.string().nullable(),
+  due_at: z.string().nullable(),
+  replied: z.boolean().optional().default(false),
+});
+export type HelpTicket = z.infer<typeof HelpTicketSchema>;
+
+const MoneyRule = z.object({
+  charge_paise: z.number().int().nullable(),
+  sample: z.boolean().nullable().default(true),
+});
+
+/**
+ * The trip, its papers, the cancellation charge and help requests, from
+ * portal_trip. `cancel.charge_paise` is the figure the customer agrees to and
+ * finance bills; it is sent back on cancel so the two can never differ.
+ */
+export const TripSchema = z.object({
+  ref: z.string(),
+  status: z.string(),
+  trip: z
+    .object({
+      assigned_at: z.string().nullable(),
+      reached_pickup_at: z.string().nullable(),
+      loaded_at: z.string().nullable(),
+      reached_drop_at: z.string().nullable(),
+      unloaded_at: z.string().nullable(),
+      last_location_text: z.string().nullable(),
+      last_update_at: z.string().nullable(),
+      eta: z.string().nullable(),
+      delayed: z.boolean(),
+      vehicle_number: z.string().nullable(),
+      driver: z.string().nullable(),
+      halting: MoneyRule.extend({ minutes: z.number().int(), days: z.number().int() }),
+    })
+    .nullable(),
+  lr: z.object({ number: z.string(), issued_at: z.string(), signed: z.boolean() }).nullable(),
+  pod: z
+    .object({
+      status: z.string(),
+      received_by: z.string().nullable(),
+      received_at: z.string().nullable(),
+      files: z.array(
+        z.object({ id: z.string(), name: z.string().nullable(), mime: z.string().nullable() }),
+      ),
+    })
+    .nullable(),
+  eway_bill: z.object({
+    number: z.string().nullable(),
+    valid_until: z.string().nullable(),
+    has_file: z.boolean(),
+    can_edit: z.boolean(),
+  }),
+  cancel: MoneyRule.extend({
+    allowed: z.boolean(),
+    label: z.string().nullable(),
+    reasons: z.array(z.string()),
+  }),
+  help: z.array(HelpTicketSchema),
+});
+export type Trip = z.infer<typeof TripSchema>;
+
+/** A paper the customer can open: each becomes a 10-minute signed link. */
+export type TripDocument =
+  | { kind: "lr_pdf" }
+  | { kind: "lr_signed" }
+  | { kind: "eway_bill" }
+  | { kind: "pod_file"; id: string };
+
+export interface EwayBillInput {
+  number: string;
+  validUntil?: string;
+  file?: File;
+}
+
 /** A refusal the customer can act on: `code` is the database's hint. */
 export class PortalError extends Error {
   constructor(
@@ -155,6 +237,16 @@ export interface PortalApi {
   createBooking(route: Route, booking: BookingInput): Promise<{ ref: string }>;
   bookings(): Promise<Booking[]>;
   booking(ref: string): Promise<Booking>;
-  cancelBooking(ref: string, reason: string): Promise<Booking>;
+  /**
+   * Cancels. When the trip carries a charge, `expectedChargePaise` must be the
+   * figure shown; the server refuses (charge_changed) if it has moved.
+   */
+  cancelBooking(ref: string, reason: string, expectedChargePaise?: number | null): Promise<Booking>;
   answerTruckCheck(ref: string, ok: boolean, note?: string): Promise<Booking>;
+  trip(ref: string): Promise<Trip>;
+  shareLink(ref: string): Promise<{ url: string; expires_at: string }>;
+  openHelp(ref: string, topic: HelpTopic, message: string): Promise<HelpTicket>;
+  saveEwayBill(ref: string, input: EwayBillInput): Promise<Trip>;
+  /** A short-lived link to open the paper. */
+  documentUrl(ref: string, document: TripDocument): Promise<string>;
 }

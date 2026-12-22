@@ -181,7 +181,9 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     approvals: [] as { quoteId: string; farePaise: number; reason: string }[],
     approvalStatus: null as FareApproval["status"] | null,
     sent: [] as { quoteId: string; farePaise: number }[],
-    cancels: [] as { id: string; reason: string; chargePaise: number }[],
+    cancels: [] as { id: string; reason: string; chargePaise: number | null }[],
+    /** The slab charge the quote returns (sample). */
+    cancelQuotePaise: 0,
   };
   const SUGGESTED = 2_000_000;
   const FLOOR = 1_900_000;
@@ -380,6 +382,13 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
           actor: "Shipper desk",
         },
       ]),
+    cancellationQuote: () =>
+      Promise.resolve({
+        allowed: true,
+        chargePaise: desk.cancelQuotePaise,
+        label: desk.cancelQuotePaise ? "After the truck is assigned" : "Before a truck is assigned",
+        sample: true,
+      }),
     cancelBooking: (id, reason, chargePaise) => {
       desk.cancels.push({ id, reason, chargePaise });
       return Promise.resolve();

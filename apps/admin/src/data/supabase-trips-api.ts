@@ -272,6 +272,26 @@ function mapDetail(raw: DetailJson): TripDetail {
   };
 }
 
+const TRIP_PAPERS_BUCKET = "trip-documents";
+const PAPER_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+
+/** Uploads a paper into <account>/<booking>/<folder>/ (the storage policy allows only that). */
+async function uploadTripPaper(
+  supabase: OpsSupabase,
+  accountId: string,
+  bookingId: string,
+  folder: "lr-signed" | "ewb",
+  file: File,
+): Promise<string> {
+  if (!PAPER_TYPES.includes(file.type)) throw toOpsError({ message: "Upload a PDF or a photo." });
+  const path = `${accountId}/${bookingId}/${folder}/${Date.now().toString(36)}-${safeName(file.name)}`;
+  const upload = await supabase.storage
+    .from(TRIP_PAPERS_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (upload.error) throw toOpsError({ message: upload.error.message });
+  return path;
+}
+
 /** Keeps the name readable but safe as a storage key. */
 export function safeName(name: string): string {
   const cleaned = name.replace(/[^\w.-]+/g, "-").replace(/-+/g, "-");
@@ -473,6 +493,81 @@ export function createSupabaseTripsApi(supabase: OpsSupabase): TripsApi {
         throw toOpsError({ message: data?.error ?? "Could not open the file." });
       }
       return { url: data.url, mimeType: data.mime_type ?? null };
+    },
+
+    async tripPapers(bookingId) {
+      const data = unwrapRequired(
+        await supabase.rpc("ops_trip_papers", { p_booking: bookingId }),
+      ) as unknown as {
+        lr: { number: string; issued_at: string; signed: boolean; signed_at: string | null } | null;
+        can_issue_lr: boolean;
+        eway_bill: {
+          number: string | null;
+          valid_until: string | null;
+          has_file: boolean;
+          at: string | null;
+        };
+      };
+      return {
+        lr: data.lr
+          ? {
+              number: data.lr.number,
+              issuedAt: data.lr.issued_at,
+              signed: data.lr.signed,
+              signedAt: data.lr.signed_at,
+            }
+          : null,
+        canIssueLr: data.can_issue_lr,
+        ewayBill: {
+          number: data.eway_bill.number,
+          validUntil: data.eway_bill.valid_until,
+          hasFile: data.eway_bill.has_file,
+          at: data.eway_bill.at,
+        },
+      };
+    },
+
+    async issueLr(bookingId) {
+      return unwrapRequired(await supabase.rpc("ops_issue_lr", { p_booking: bookingId }));
+    },
+
+    async saveSignedLr({ accountId, bookingId, file }) {
+      const path = await uploadTripPaper(supabase, accountId, bookingId, "lr-signed", file);
+      unwrap(await supabase.rpc("ops_save_signed_lr", { p_booking: bookingId, p_path: path }));
+    },
+
+    async saveEwayBill({ accountId, bookingId, number, validUntil, file }) {
+      const path = file
+        ? await uploadTripPaper(supabase, accountId, bookingId, "ewb", file)
+        : undefined;
+      unwrap(
+        await supabase.rpc("ops_save_eway_bill", {
+          p_booking: bookingId,
+          p_number: number,
+          ...(validUntil ? { p_valid_until: validUntil } : {}),
+          ...(path ? { p_path: path } : {}),
+        }),
+      );
+    },
+
+    async tripPaperUrl(bookingId, kind) {
+      const body =
+        kind === "lr_pdf"
+          ? { action: "lr_pdf", booking_id: bookingId }
+          : { action: "file", booking_id: bookingId, kind };
+      const result = await supabase.functions.invoke<{ url?: string | null; error?: string }>(
+        "trip-documents",
+        { body },
+      );
+      if (result.error || !result.data?.url) {
+        let message = result.data?.error;
+        const context = (result.error as { context?: Response } | null)?.context;
+        if (!message && context) {
+          message = ((await context.json().catch(() => null)) as { error?: string } | null)?.error;
+        }
+        throw toOpsError({ message: message ?? "Could not open the file." });
+      }
+      return result.data.url;
     },
 
     async createTrackingLink(bookingId, send) {

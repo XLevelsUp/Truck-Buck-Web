@@ -502,13 +502,30 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
       }));
     },
 
+    async cancellationQuote(bookingId) {
+      const data = unwrapRequired(
+        await supabase.rpc("ops_cancellation_quote", { p_id: bookingId }),
+      ) as unknown as {
+        allowed: boolean;
+        charge_paise: number | null;
+        label: string | null;
+        sample?: boolean | null;
+      };
+      return {
+        allowed: data.allowed,
+        chargePaise: data.charge_paise,
+        label: data.label,
+        sample: data.sample ?? true,
+      };
+    },
+
     async cancelBooking(bookingId, reason, chargePaise) {
       try {
         unwrap(
           await supabase.rpc("ops_cancel_booking", {
             p_id: bookingId,
             p_reason: reason,
-            p_charge_paise: chargePaise,
+            ...(chargePaise === null ? {} : { p_charge_paise: chargePaise }),
           }),
         );
       } catch (error) {

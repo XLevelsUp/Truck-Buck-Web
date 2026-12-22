@@ -8,11 +8,13 @@ import {
   type BookingInput,
   BookingSchema,
   CatalogueSchema,
+  HelpTicketSchema,
   MeSchema,
   type PortalApi,
   PortalError,
   PriceSchema,
   type Route,
+  TripSchema,
 } from "./api";
 
 /**
@@ -70,8 +72,11 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
   const rpc = async <T>(name: string, schema: z.ZodType<T>, args?: Record<string, unknown>) =>
     schema.parse(await call(name, args));
 
-  async function invoke(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const { data, error } = (await client.functions.invoke("portal-booking", { body })) as {
+  async function invoke(
+    body: Record<string, unknown>,
+    fn: "portal-booking" | "trip-documents" = "portal-booking",
+  ): Promise<Record<string, unknown>> {
+    const { data, error } = (await client.functions.invoke(fn, { body })) as {
       data: Record<string, unknown> | null;
       error: unknown;
     };
@@ -155,13 +160,66 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
       return (data as unknown[]).map(parseBooking);
     },
     booking: (ref) => rpc("portal_booking", BookingSchema, { p_ref: ref }),
-    cancelBooking: (ref, reason) =>
-      rpc("portal_cancel_booking", BookingSchema, { p_ref: ref, p_reason: reason }),
+    cancelBooking: (ref, reason, expectedChargePaise) =>
+      rpc("portal_cancel_booking", BookingSchema, {
+        p_ref: ref,
+        p_reason: reason,
+        p_expected_charge_paise: expectedChargePaise ?? null,
+      }),
     answerTruckCheck: (ref, ok, note) =>
       rpc("portal_answer_truck_check", BookingSchema, {
         p_ref: ref,
         p_ok: ok,
         p_note: note ?? null,
       }),
+    trip: (ref) => rpc("portal_trip", TripSchema, { p_ref: ref }),
+    async shareLink(ref) {
+      const data = (await call("portal_share_link", { p_ref: ref })) as {
+        url: string;
+        expires_at: string;
+      };
+      return { url: String(data.url), expires_at: String(data.expires_at) };
+    },
+    openHelp: (ref, topic, message) =>
+      rpc("portal_open_help", HelpTicketSchema, { p_ref: ref, p_topic: topic, p_message: message }),
+    async saveEwayBill(ref, { number, validUntil, file }) {
+      let path: string | null = null;
+      if (file) {
+        // The server names the file inside this booking's folder and signs a
+        // one-time upload; the browser never chooses where it goes.
+        const upload = await invoke(
+          { action: "eway_upload", ref, mime: file.type },
+          "trip-documents",
+        );
+        path = String(upload.path);
+        const { error } = await client.storage
+          .from("trip-documents")
+          .uploadToSignedUrl(path, String(upload.token), file, { contentType: file.type });
+        if (error) throw new PortalError("The file did not upload. Try again.", "upload_failed");
+      }
+      return rpc("portal_save_eway_bill", TripSchema, {
+        p_ref: ref,
+        p_number: number,
+        p_valid_until: validUntil || null,
+        p_path: path,
+      });
+    },
+    async documentUrl(ref, document) {
+      const data =
+        document.kind === "lr_pdf"
+          ? await invoke({ action: "lr_pdf", ref }, "trip-documents")
+          : await invoke(
+              {
+                action: "file",
+                ref,
+                kind: document.kind,
+                ...("id" in document ? { id: document.id } : {}),
+              },
+              "trip-documents",
+            );
+      if (typeof data.url !== "string")
+        throw new PortalError("The file could not be opened. Try again.");
+      return data.url;
+    },
   };
 }

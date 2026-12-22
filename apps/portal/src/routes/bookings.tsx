@@ -27,6 +27,8 @@ import {
 } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 
+import { CancelBooking, TripHelp, TripPapers, TripProgress } from "./trip";
+
 const statusVariant = (status: string) =>
   status === "cancelled"
     ? "neutral"
@@ -108,6 +110,16 @@ export function BookingPage() {
       !(error instanceof PortalError && error.code === "not_found") && count < 2,
   });
 
+  const trip = useQuery({
+    queryKey: queryKeys.trip(ref),
+    queryFn: () => api.trip(ref),
+    enabled: booking.isSuccess,
+    refetchInterval: (query) =>
+      ["cancelled", "closed", "settled", "paid"].includes(query.state.data?.status ?? "")
+        ? false
+        : 30_000,
+  });
+
   const update = (b: Booking) => {
     client.setQueryData(queryKeys.booking(ref), b);
     void client.invalidateQueries({ queryKey: queryKeys.bookings });
@@ -166,6 +178,8 @@ export function BookingPage() {
 
         {b.truck_check ? <TruckCheck booking={b} onAnswered={update} /> : null}
 
+        {trip.data ? <TripProgress booking={b} trip={trip.data} /> : null}
+
         <Card padding="lg">
           <h2 className="text-lg font-bold">Trip details</h2>
           <dl className="sm:grid-cols-2 grid gap-3">
@@ -210,6 +224,8 @@ export function BookingPage() {
           ) : null}
         </Card>
 
+        {trip.data && b.status !== "cancelled" ? <TripPapers trip={trip.data} /> : null}
+
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="secondary">
             <Link to={`/book?again=${encodeURIComponent(b.ref)}`}>Book again</Link>
@@ -219,7 +235,16 @@ export function BookingPage() {
           </Button>
         </div>
 
-        {b.can_cancel ? <CancelBooking booking={b} onCancelled={update} /> : null}
+        {trip.data && b.status !== "cancelled" ? <TripHelp trip={trip.data} /> : null}
+
+        {trip.data?.cancel.allowed && b.status !== "cancelled" ? (
+          <CancelBooking booking={b} trip={trip.data} onCancelled={update} />
+        ) : null}
+        {trip.isError ? (
+          <p role="alert" className="text-sm text-danger">
+            Trip details could not load. Reload the page or try again shortly.
+          </p>
+        ) : null}
       </div>
     </>
   );
@@ -379,74 +404,6 @@ function TruckCheck({
           The time to check the truck has passed. Call us to change it.
         </p>
       )}
-    </Card>
-  );
-}
-
-function CancelBooking({
-  booking,
-  onCancelled,
-}: {
-  booking: Booking;
-  onCancelled: (b: Booking) => void;
-}) {
-  const api = usePortalApi();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const cancel = useMutation({
-    mutationFn: () => api.cancelBooking(booking.ref, reason.trim()),
-    onSuccess: (b) => {
-      setOpen(false);
-      onCancelled(b);
-    },
-    onError: (e) => setError(e.message),
-  });
-
-  if (!open) {
-    return (
-      <div>
-        <Button variant="link" onClick={() => setOpen(true)}>
-          Cancel this request
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <Card padding="md" variant="muted">
-      <form
-        noValidate
-        className="grid gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (reason.trim().length < 3) {
-            setError("Tell us why you are cancelling");
-            return;
-          }
-          cancel.mutate();
-        }}
-      >
-        <p>Cancelling now is free, because your agent has not confirmed the trip yet.</p>
-        <Field label="Why are you cancelling?" error={error}>
-          {(control) => (
-            <textarea
-              {...control}
-              className={`${fieldControlVariants()} min-h-16 py-2`}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={300}
-            />
-          )}
-        </Field>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="danger" loading={cancel.isPending}>
-            Cancel booking
-          </Button>
-          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-            Keep it
-          </Button>
-        </div>
-      </form>
     </Card>
   );
 }

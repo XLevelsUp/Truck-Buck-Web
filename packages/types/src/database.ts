@@ -6187,6 +6187,10 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
+      ops_cancellation_quote: {
+        Args: { p_id: string }
+        Returns: Json
+      }
       ops_change_assignment: {
         Args: {
           p_booking: string
@@ -6423,6 +6427,10 @@ export type Database = {
         Args: { p_booking: string; p_extras?: Json; p_place?: string }
         Returns: Json
       }
+      ops_issue_lr: {
+        Args: { p_booking: string }
+        Returns: string
+      }
       ops_link_conversation: {
         Args: { p_booking: string; p_id: string }
         Returns: undefined
@@ -6436,6 +6444,10 @@ export type Database = {
           p_screen: string
         }
         Returns: undefined
+      }
+      ops_lr_document: {
+        Args: { p_booking: string }
+        Returns: Json
       }
       ops_margins: {
         Args: { p_account: string; p_from: string; p_to: string }
@@ -6759,6 +6771,15 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
+      ops_save_eway_bill: {
+        Args: {
+          p_booking: string
+          p_number: string
+          p_path?: string
+          p_valid_until?: string
+        }
+        Returns: undefined
+      }
       ops_save_holiday: {
         Args: {
           p_account: string
@@ -6801,6 +6822,10 @@ export type Database = {
           p_reason: string
           p_value: Json
         }
+        Returns: undefined
+      }
+      ops_save_signed_lr: {
+        Args: { p_booking: string; p_path: string }
         Returns: undefined
       }
       ops_save_staff: {
@@ -6967,6 +6992,14 @@ export type Database = {
         }[]
       }
       ops_trip_detail: { Args: { p_booking: string }; Returns: Json }
+      ops_trip_document_file: {
+        Args: { p_booking: string; p_kind: string }
+        Returns: Json
+      }
+      ops_trip_papers: {
+        Args: { p_booking: string }
+        Returns: Json
+      }
       ops_unallocate_payment: {
         Args: { p_allocation: string; p_reason: string }
         Returns: undefined

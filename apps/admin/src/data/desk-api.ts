@@ -225,6 +225,13 @@ export interface TruckTypeOption {
   payloadTonnes: number | null;
 }
 
+export interface CancellationQuote {
+  allowed: boolean;
+  chargePaise: number | null;
+  label: string | null;
+  sample: boolean;
+}
+
 export interface DeskApi {
   listTruckTypes: () => Promise<TruckTypeOption[]>;
   listEnquiryInbox: (
@@ -261,5 +268,8 @@ export interface DeskApi {
 
   bookingBoard: (filters: BoardFilters) => Promise<BookingCard[]>;
   bookingTimeline: (bookingId: string) => Promise<TimelineEntry[]>;
-  cancelBooking: (bookingId: string, reason: string, chargePaise: number) => Promise<void>;
+  /** The slab charge for cancelling now; the same figure the customer portal shows. */
+  cancellationQuote: (bookingId: string) => Promise<CancellationQuote>;
+  /** chargePaise null: the slab charge applies; a number: the charge staff decided. */
+  cancelBooking: (bookingId: string, reason: string, chargePaise: number | null) => Promise<void>;
 }

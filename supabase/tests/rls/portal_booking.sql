@@ -208,7 +208,7 @@ begin
   perform pg_temp.as_owner();
 end $$;
 
--- 5. The agent confirms; the customer can no longer cancel; truck check.
+-- 5. The agent confirms; cancelling stays free until a truck is assigned (phase 4); truck check.
 do $$
 declare v_ref text := (select ref from portal_refs where k = 'a1'); v_id uuid; v jsonb;
 begin
@@ -221,11 +221,11 @@ begin
   end if;
 
   perform pg_temp.as_user('a');
-  begin
-    perform public.portal_cancel_booking(v_ref, 'changed my mind');
-    raise exception using errcode = 'TB001', message = 'confirmed booking cancelled from the portal';
-  exception when check_violation then null;
-  end;
+  -- Phase 4: a confirmed booking can be cancelled online, free until a truck is assigned.
+  if not (public.portal_trip(v_ref) -> 'cancel' ->> 'allowed')::boolean
+     or (public.portal_trip(v_ref) -> 'cancel' ->> 'charge_paise')::bigint <> 0 then
+    raise exception using errcode = 'TB001', message = 'confirmed booking: free online cancel expected';
+  end if;
   begin
     perform public.portal_answer_truck_check(v_ref, true);
     raise exception using errcode = 'TB001', message = 'truck check before a truck';
@@ -267,7 +267,7 @@ begin
   v_ref := public.portal_create_booking_as('0000007a-0000-4000-a000-000000000001', pg_temp.booking_input());
   perform pg_temp.as_user('a');
   v := public.portal_cancel_booking(v_ref, 'Plans changed');
-  if v ->> 'status' <> 'cancelled' or (v ->> 'cancellation_charge_paise')::bigint <> 0 then
+  if v ->> 'status' <> 'cancelled' or coalesce((v ->> 'cancellation_charge_paise')::bigint, 0) <> 0 then
     raise exception using errcode = 'TB001', message = 'free cancel failed: ' || v::text;
   end if;
   perform pg_temp.as_owner();

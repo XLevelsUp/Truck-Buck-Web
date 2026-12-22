@@ -6,4 +6,5 @@ export const queryKeys = {
   price: (from: string, to: string, truck: string) => ["price", from, to, truck] as const,
   bookings: ["bookings"] as const,
   booking: (ref: string) => ["booking", ref] as const,
+  trip: (ref: string) => ["trip", ref] as const,
 };

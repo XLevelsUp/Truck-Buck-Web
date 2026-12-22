@@ -3,6 +3,8 @@ import type {
   PodInput,
   TripBoardItem,
   TripDetail,
+  TripPaperKind,
+  TripPapers,
   TripsApi,
   TripState,
   TripUpdateInput,
@@ -123,6 +125,16 @@ export function createFakeTripsApi() {
       status: "pending" | "verified" | "rejected";
     }[],
     links: [] as { id: string; bookingId: string; revoked: boolean }[],
+    /** Papers per booking; booking-t2 is on the road with its LR issued. */
+    papers: {
+      "booking-t2": {
+        lr: { number: "TB-LR-000041", issuedAt: ago(30), signed: false, signedAt: null },
+        canIssueLr: false,
+        ewayBill: { number: null, validUntil: null, hasFile: false, at: null },
+      },
+    } as Record<string, TripPapers>,
+    uploads: [] as { bookingId: string; folder: string; name: string }[],
+    paperOpens: [] as { bookingId: string; kind: TripPaperKind }[],
     claims: [] as { bookingId: string; claim: boolean }[],
     canApprove: true,
   };
@@ -388,6 +400,58 @@ export function createFakeTripsApi() {
             submittedByMe: false,
           })),
       ),
+    tripPapers: (bookingId) =>
+      Promise.resolve(
+        structuredClone(
+          state.papers[bookingId] ?? {
+            lr: null,
+            canIssueLr: false,
+            ewayBill: { number: null, validUntil: null, hasFile: false, at: null },
+          },
+        ),
+      ),
+    issueLr: (bookingId) => {
+      const papers = state.papers[bookingId];
+      if (!papers?.canIssueLr)
+        return Promise.reject(new Error("The LR is issued once the truck is loaded"));
+      papers.lr = {
+        number: "TB-LR-000042",
+        issuedAt: new Date().toISOString(),
+        signed: false,
+        signedAt: null,
+      };
+      papers.canIssueLr = false;
+      return Promise.resolve("TB-LR-000042");
+    },
+    saveSignedLr: ({ bookingId, file }) => {
+      const lr = state.papers[bookingId]?.lr;
+      if (!lr) return Promise.reject(new Error("Issue the LR first"));
+      state.uploads.push({ bookingId, folder: "lr-signed", name: file.name });
+      Object.assign(lr, { signed: true, signedAt: new Date().toISOString() });
+      return Promise.resolve();
+    },
+    saveEwayBill: ({ bookingId, number, validUntil, file }) => {
+      const digits = number.replace(/\s/g, "");
+      if (!/^\d{12}$/.test(digits))
+        return Promise.reject(new Error("Enter the 12-digit e-way bill number"));
+      const papers = (state.papers[bookingId] ??= {
+        lr: null,
+        canIssueLr: false,
+        ewayBill: { number: null, validUntil: null, hasFile: false, at: null },
+      });
+      if (file) state.uploads.push({ bookingId, folder: "ewb", name: file.name });
+      papers.ewayBill = {
+        number: digits,
+        validUntil: validUntil ?? null,
+        hasFile: papers.ewayBill.hasFile || Boolean(file),
+        at: new Date().toISOString(),
+      };
+      return Promise.resolve();
+    },
+    tripPaperUrl: (bookingId, kind) => {
+      state.paperOpens.push({ bookingId, kind });
+      return Promise.resolve(`https://files.test/${kind}.pdf`);
+    },
     podFileUrl: () =>
       Promise.resolve({ url: "https://files.test/pod.jpg", mimeType: "image/jpeg" }),
     createTrackingLink: (bookingId) => {

@@ -269,6 +269,28 @@ export interface CreatedTrackingLink {
   expiresAt: string;
 }
 
+/** The trip's papers: LR, signed LR and e-way bill (ops_trip_papers). */
+export interface TripPapers {
+  lr: { number: string; issuedAt: string; signed: boolean; signedAt: string | null } | null;
+  canIssueLr: boolean;
+  ewayBill: {
+    number: string | null;
+    validUntil: string | null;
+    hasFile: boolean;
+    at: string | null;
+  };
+}
+
+export type TripPaperKind = "lr_pdf" | "lr_signed" | "eway_bill";
+
+export interface EwayBillSave {
+  accountId: string;
+  bookingId: string;
+  number: string;
+  validUntil?: string;
+  file?: File;
+}
+
 export interface TripsApi {
   tripBoard: (accountId: string) => Promise<TripBoardItem[]>;
   tripDetail: (bookingId: string) => Promise<TripDetail>;
@@ -292,6 +314,13 @@ export interface TripsApi {
   podsToVerify: (accountId: string) => Promise<PodToVerify[]>;
   podFileUrl: (fileId: string) => Promise<{ url: string; mimeType: string | null }>;
   createTrackingLink: (bookingId: string, send: boolean) => Promise<CreatedTrackingLink>;
+  tripPapers: (bookingId: string) => Promise<TripPapers>;
+  /** Issues the LR for a booking loaded before LRs existed; returns its number. */
+  issueLr: (bookingId: string) => Promise<string>;
+  saveSignedLr: (input: { accountId: string; bookingId: string; file: File }) => Promise<void>;
+  saveEwayBill: (input: EwayBillSave) => Promise<void>;
+  /** A 10-minute link to the LR PDF or an uploaded paper (opening one is audited). */
+  tripPaperUrl: (bookingId: string, kind: TripPaperKind) => Promise<string>;
   revokeTrackingLink: (id: string, reason: string) => Promise<void>;
   /** Calls `onChange` when a trip or check-call in the account changes. */
   subscribeTrips: (accountId: string, onChange: () => void) => () => void;
