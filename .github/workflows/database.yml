@@ -47,7 +47,7 @@ jobs:
 
       - name: Newest rollbacks, newest first
         run: |
-          for file in $(ls -r supabase/rollbacks/*.down.sql | head -9); do
+          for file in $(ls -r supabase/rollbacks/*.down.sql | head -10); do
             echo "$file"
             psql "$DB" -v ON_ERROR_STOP=1 -q -1 -f "$file" > /dev/null
           done

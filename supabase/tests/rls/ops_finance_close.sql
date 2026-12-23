@@ -88,7 +88,7 @@ begin
   v := public.ops_margins(a, last, today);
   assert (v -> 0 ->> 'margin_paise')::bigint = 500000 and v -> 0 ->> 'transporter' = 'Kumar Roadways', 'the margin list, got ' || v::text;
   v := public.ops_month_end(a, last);
-  assert jsonb_array_length(v -> 'checks') = 5 and (v ->> 'over')::boolean and v ->> 'period' is null, 'the checklist, got ' || v::text;
+  assert jsonb_array_length(v -> 'checks') = 7 and (v ->> 'over')::boolean and v ->> 'period' is null, 'the checklist, got ' || v::text;
   assert (v -> 'totals' ->> 'income_paise')::bigint = 2000000 and (v -> 'totals' ->> 'gst_paise')::bigint = 100000, 'the totals';
   assert pg_temp.mc_err(format('select public.ops_request_month_lock(%L, %L, %L)', a, today, 'All checked')) like '%once it is over%', 'not this month';
   execute 'reset role';

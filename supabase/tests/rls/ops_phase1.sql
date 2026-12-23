@@ -221,15 +221,16 @@ do $$ begin
 exception when insufficient_privilege then null;
 end $$;
 
--- Search: phone, ref and name; never across purpose or tenant.
+-- Search: phone, ref and name; never across purpose or tenant. A quote lead also
+-- opens an enquiry, which search lists beside it, so these count the leads.
 do $$
 declare v_n integer; v_ref text;
 begin
-  select count(*) into v_n from public.ops_global_search('0000000a-0000-4000-a000-000000000001', '+91 90000 00001');
+  select count(*) into v_n from public.ops_global_search('0000000a-0000-4000-a000-000000000001', '+91 90000 00001') where kind = 'lead';
   assert v_n = 1, 'search finds a lead by full phone';
   select count(*) into v_n from public.ops_global_search('0000000a-0000-4000-a000-000000000001', '9000000002');
   assert v_n = 0, 'search hides leads the shipper cannot read';
-  select ref into v_ref from public.ops_global_search('0000000a-0000-4000-a000-000000000001', 'quote a');
+  select ref into v_ref from public.ops_global_search('0000000a-0000-4000-a000-000000000001', 'quote a') where kind = 'lead';
   assert v_ref like 'LD-%', 'search finds a lead by name';
   select count(*) into v_n from public.ops_global_search('0000000a-0000-4000-a000-000000000001', v_ref);
   assert v_n = 1, 'search finds a lead by LD ref';

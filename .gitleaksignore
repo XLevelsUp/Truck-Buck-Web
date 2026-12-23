@@ -6,3 +6,6 @@
 429db659daa4d89a3966e5462f7242ae46b389ef:apps/marketing/src/env.server.ts:generic-api-key:231
 # An earlier comment in this file that quoted the line above.
 e3683b93728601fe28de6b8b90144f65234a043d:.gitleaksignore:generic-api-key:4
+# Made-up site secret for the lane rates test, set and rolled back inside it.
+3a2c4f2c53a2a4b43ee2a962269651e1879e4c67:supabase/tests/rls/ops_lane_rates.sql:generic-api-key:109
+3a2c4f2c53a2a4b43ee2a962269651e1879e4c67:supabase/tests/rls/ops_lane_rates.sql:generic-api-key:141
