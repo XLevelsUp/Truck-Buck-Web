@@ -70,14 +70,14 @@ begin
   assert pg_temp.hint_of('select public.portal_register_shipper(''Out Traders'', ''Salem'')') = 'pilot_only', 'uninvited customer';
   execute 'reset role';
   perform pg_temp.act('own');
-  assert pg_temp.hint_of('select public.portal_register_transporter(''{"name":"Own Roadways","owner_name":"Owner","city":"Salem","pan":"AAPFU0939F","truck_types":["lcv-14ft"]}'')') = 'pilot_only', 'uninvited owner';
+  assert pg_temp.hint_of('select public.portal_register_transporter(''{"name":"Own Roadways","owner_name":"Owner","city":"Salem","pan":"AAPFU0939F","truck_types":["mcv-20ft"]}'')') = 'pilot_only', 'uninvited owner';
   assert pg_temp.hint_of('select public.portal_report_problem(''The page is broken'')') = 'not_registered', 'report before sign-up';
   execute 'reset role';
   perform pg_temp.act('in');
   perform public.portal_register_shipper('Asha Pilot Textiles', 'Coimbatore');
   -- Lanes: the pilot lane one way only.
-  assert pg_temp.hint_of('select public.portal_quote_inputs(''lcv-14ft'', ''pilot-a'', ''pilot-b'')') = 'ok', 'pilot lane';
-  assert pg_temp.hint_of('select public.portal_quote_inputs(''lcv-14ft'', ''pilot-b'', ''pilot-a'')') = 'pilot_lane', 'other lane';
+  assert pg_temp.hint_of('select public.portal_quote_inputs(''mcv-20ft'', ''pilot-a'', ''pilot-b'')') = 'ok', 'pilot lane';
+  assert pg_temp.hint_of('select public.portal_quote_inputs(''mcv-20ft'', ''pilot-b'', ''pilot-a'')') = 'pilot_lane', 'other lane';
 
   -- Reports: length, limit, no direct reads or writes.
   assert pg_temp.hint_of('select public.portal_report_problem(''bad'')') = 'message_required', 'short report';

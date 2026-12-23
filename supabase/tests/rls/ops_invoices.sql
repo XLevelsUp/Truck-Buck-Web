@@ -98,7 +98,12 @@ begin
   assert (v ->> 'subtotal_paise')::bigint = 2530033 and (v ->> 'cgst_paise')::bigint = 63251 and (v ->> 'sgst_paise')::bigint = 63251
     and (v ->> 'igst_paise')::bigint = 0, 'CGST and SGST, got ' || v::text;
   assert (v ->> 'total_paise')::bigint = 2656500 and (v ->> 'round_off_paise')::bigint = -35, 'whole rupees';
-  assert (v ->> 'due_on')::date = today + 15, 'the shipper''s credit days';
+  assert (v ->> 'due_on')::date = today + 7, 'no customer credit: a week, whatever the shipper''s old terms';
+  execute 'reset role';
+  perform set_config('app.reason', 'invoice test', true);
+  insert into public.settings (client_account_id, key, value) values (a, 'customer_credit', '{"enabled": true}');
+  perform pg_temp.iv_as('1');
+  assert (public.ops_invoice_preview(b1) ->> 'due_on')::date = today + 15, 'credit switched on: the shipper''s days';
   v := public.ops_issue_invoice(b1, '[{"kind":"detention","description":"4 hours at drop","amount_paise":40000},{"kind":"deduction","description":"Late by a day","amount_paise":10000}]');
   i1 := (v ->> 'id')::uuid;
   assert v ->> 'number' = 'TB/' || fy || '/00001' and char_length(v ->> 'number') <= 16, 'first number, got ' || (v ->> 'number');

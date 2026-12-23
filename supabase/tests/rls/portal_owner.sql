@@ -48,7 +48,7 @@ select s.staff_id, '000006aa-0000-4000-a000-000000000001', s.user_id, 'po-' || s
   (select id from public.roles r where r.client_account_id = '000006aa-0000-4000-a000-000000000001' and r.key = s.role_key)
 from po_staff s;
 
--- Transporters in the sandbox: T1, T2 verified (Coimbatore, lcv-14ft, a ready
+-- Transporters in the sandbox: T1, T2 verified (Coimbatore, mcv-20ft, a ready
 -- truck and driver), T3 unverified with a truck, T4 known to the team only.
 create temporary table po_t (n text, id uuid, status text, phone text, login text) on commit drop;
 insert into po_t values
@@ -57,7 +57,7 @@ insert into po_t values
   ('3', '000006af-0000-4000-a000-000000000003', 'documents_pending', '+919800000064', 'own3'),
   ('4', '000006af-0000-4000-a000-000000000004', 'active', '+919800000065', null);
 insert into public.transporters (id, client_account_id, name, home_city, preferred_truck_types, status)
-select id, '000006aa-0000-4000-a000-000000000001', 'Owner ' || n, 'Coimbatore', array['lcv-14ft'], 'documents_pending'
+select id, '000006aa-0000-4000-a000-000000000001', 'Owner ' || n, 'Coimbatore', array['mcv-20ft'], 'documents_pending'
 from po_t;
 select set_config('app.transporter_status', 'on', true);
 update public.transporters t set status = x.status from po_t x where x.id = t.id;
@@ -70,7 +70,7 @@ from po_t t join po_users u on u.k = t.login;
 insert into public.trucks (id, client_account_id, transporter_id, vehicle_number, truck_type_slug, status,
   rc_expiry, insurance_expiry, permit_expiry, fitness_expiry)
 select ('000006b0-0000-4000-a000-00000000000' || n)::uuid, '000006aa-0000-4000-a000-000000000001', id,
-  'TN38AB100' || n, 'lcv-14ft', 'available', current_date + 300, current_date + 300, current_date + 300,
+  'TN38AB100' || n, 'mcv-20ft', 'available', current_date + 300, current_date + 300, current_date + 300,
   current_date + 300
 from po_t where n in ('1', '2', '3');
 -- A transporter the team already has in the default account (where sign-ups go).
@@ -102,14 +102,14 @@ begin
 exception when others then
   return sqlerrm;
 end $$;
-/** A confirmed sandbox booking, Coimbatore -> p_to, lcv-14ft, fare Rs 10,000, pickup tomorrow. */
+/** A confirmed sandbox booking, Coimbatore -> p_to, mcv-20ft, fare Rs 10,000, pickup tomorrow. */
 create function pg_temp.po_booking(p_to text, p_from text default 'Coimbatore') returns uuid language plpgsql as $$
 declare
   b uuid;
 begin
   perform set_config('app.booking_transition', 'on', true);
   insert into public.bookings (client_account_id, shipper_id, truck_type_slug, pickup_window_start, shipper_fare_paise, status)
-  values ('000006aa-0000-4000-a000-000000000001', '000006ad-0000-4000-a000-000000000001', 'lcv-14ft',
+  values ('000006aa-0000-4000-a000-000000000001', '000006ad-0000-4000-a000-000000000001', 'mcv-20ft',
     now() + interval '1 day', 1000000, 'confirmed') returning id into b;
   perform set_config('app.booking_transition', 'off', true);
   insert into public.booking_stops (client_account_id, booking_id, seq, kind, address, city, contact_name) values
@@ -156,9 +156,9 @@ begin
   perform pg_temp.po_as('new1');
   assert (public.portal_me() ->> 'next') = 'owner_signup', 'a new truck owner is asked to sign up';
   assert pg_temp.po_err('select public.portal_owner()') like '%Finish signing up%', 'no owner tools before sign-up';
-  assert pg_temp.po_err('select public.portal_register_transporter(''{"name": "Sri Lakshmi Transport", "owner_name": "Lakshmi", "pan": "BAD", "city": "Erode", "truck_types": ["lcv-14ft"]}'')')
+  assert pg_temp.po_err('select public.portal_register_transporter(''{"name": "Sri Lakshmi Transport", "owner_name": "Lakshmi", "pan": "BAD", "city": "Erode", "truck_types": ["mcv-20ft"]}'')')
     like '%PAN is not valid%', 'PAN is checked';
-  v := public.portal_register_transporter('{"name": "Sri Lakshmi Transport", "owner_name": "Lakshmi", "pan": "AAAPL1001Q", "city": "Erode", "truck_types": ["lcv-14ft"], "lanes": [{"from": "Erode", "to": "Chennai"}, {"from": "Salem"}]}');
+  v := public.portal_register_transporter('{"name": "Sri Lakshmi Transport", "owner_name": "Lakshmi", "pan": "AAAPL1001Q", "city": "Erode", "truck_types": ["mcv-20ft"], "lanes": [{"from": "Erode", "to": "Chennai"}, {"from": "Salem"}]}');
   assert v ->> 'next' = 'owner' and v -> 'owner' ->> 'status' = 'documents_pending', 'registered, papers pending: ' || v::text;
   v := public.portal_owner();
   assert v ->> 'pan_masked' = 'AA••••001Q' and jsonb_array_length(v -> 'lanes') = 2
@@ -173,7 +173,7 @@ begin
 
   -- A number the team already has is never linked by itself; staff grant it.
   perform pg_temp.po_as('known');
-  assert pg_temp.po_err('select public.portal_register_transporter(''{"name": "Grab", "owner_name": "Grab", "pan": "AAAPG1001Q", "city": "Erode", "truck_types": ["lcv-14ft"]}'')')
+  assert pg_temp.po_err('select public.portal_register_transporter(''{"name": "Grab", "owner_name": "Grab", "pan": "AAAPG1001Q", "city": "Erode", "truck_types": ["mcv-20ft"]}'')')
     like '%already with us%', 'a known number cannot sign up by itself';
   perform pg_temp.po_as('1');
   assert pg_temp.po_err('select public.portal_owner()') like '%Staff accounts%', 'staff cannot act as an owner';
@@ -194,11 +194,11 @@ begin
 
   -- 2. Fleet and papers for the new owner.
   perform pg_temp.po_as('new1');
-  v := public.portal_owner_add_truck('{"vehicle_number": "tn 33 cd 2002", "truck_type": "lcv-14ft", "capacity_tonnes": 4}');
+  v := public.portal_owner_add_truck('{"vehicle_number": "tn 33 cd 2002", "truck_type": "mcv-20ft", "capacity_tonnes": 4}');
   assert v -> 'trucks' -> 0 ->> 'vehicle_number' = 'TN33CD2002' and (v -> 'trucks' -> 0 ->> 'ready_today')::boolean = false,
     'truck added, not ready without papers: ' || v::text;
   k_new := (v -> 'trucks' -> 0 ->> 'id')::uuid;
-  assert pg_temp.po_err('select public.portal_owner_add_truck(''{"vehicle_number": "TN33CD2002", "truck_type": "lcv-14ft"}'')')
+  assert pg_temp.po_err('select public.portal_owner_add_truck(''{"vehicle_number": "TN33CD2002", "truck_type": "mcv-20ft"}'')')
     like '%already with us%', 'a truck already with us cannot be added again';
   v := public.portal_owner_add_driver('{"name": "Murugan", "phone": "98000 00072", "licence_number": "TN3820190001234"}');
   d_new := (v -> 'drivers' -> 0 ->> 'id')::uuid;
@@ -323,7 +323,7 @@ begin
   -- 5. Trip: pick truck and driver.
   perform pg_temp.po_as('own1');
   assert pg_temp.po_err('select public.portal_owner_assign(''' || r1 || ''', ''000006b0-0000-4000-a000-000000000002'', ''000006b1-0000-4000-a000-000000000001'')')
-    like '%Pick a lcv-14ft truck of yours%', 'only own trucks';
+    like '%Pick a mcv-20ft truck of yours%', 'only own trucks';
   v := public.portal_owner_assign(r1, '000006b0-0000-4000-a000-000000000001', '000006b1-0000-4000-a000-000000000001');
   assert v ->> 'status' = 'assigned' and v ->> 'vehicle_number' = 'TN38AB1001' and v ->> 'pickup_address' = 'Mill Road',
     'assigned, address shown: ' || v::text;

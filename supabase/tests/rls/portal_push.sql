@@ -82,7 +82,7 @@ begin
 
   perform set_config('app.booking_transition', 'on', true);
   insert into public.bookings (client_account_id, shipper_id, truck_type_slug, pickup_window_start, shipper_fare_paise, status)
-  values (a, '000008ad-0000-4000-a000-000000000001', 'lcv-14ft', now(), 1234500, 'requested') returning id, ref into b, r;
+  values (a, '000008ad-0000-4000-a000-000000000001', 'mcv-20ft', now(), 1234500, 'requested') returning id, ref into b, r;
   perform set_config('app.booking_transition', 'off', true);
   perform pg_temp.move(b, 'confirmed');
   assert (select array_agg(right(user_id::text, 1) order by user_id) from public.push_messages where title = r) = array['1', '3'], 'owner and booker told';
@@ -112,7 +112,7 @@ begin
   select count(*) into n from public.push_messages;
   perform set_config('app.booking_transition', 'on', true);
   insert into public.bookings (client_account_id, shipper_id, truck_type_slug, pickup_window_start, shipper_fare_paise, status)
-  values (a, '000008ad-0000-4000-a000-000000000001', 'lcv-14ft', now(), 1234500, 'requested') returning id into b;
+  values (a, '000008ad-0000-4000-a000-000000000001', 'mcv-20ft', now(), 1234500, 'requested') returning id into b;
   perform pg_temp.move(b, 'confirmed');
   assert (select count(*) from public.push_messages) = n, 'off means off';
 end $$;

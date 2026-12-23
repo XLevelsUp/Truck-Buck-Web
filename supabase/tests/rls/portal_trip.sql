@@ -54,12 +54,12 @@ grant execute on function pg_temp.fail(text) to authenticated;
 
 create function pg_temp.new_booking(p_user uuid)
 returns text language sql as $$
-  select public.portal_create_booking_as(p_user, jsonb_build_object('truck_type_slug', 'lcv-14ft',
+  select public.portal_create_booking_as(p_user, jsonb_build_object('truck_type_slug', 'mcv-20ft',
     'from_slug', 'triptest-a', 'to_slug', 'triptest-b',
     'pickup_date', ((now() at time zone 'Asia/Kolkata')::date + 2)::text, 'pickup_slot', 'morning',
     'pickup_address', '12 Mill Road, Industrial Estate', 'drop_address', '4 Depot Street, Market Area',
     'material', 'Cotton bales', 'weight_tonnes', 3.5, 'payment_option', 'after_loading',
-    'fare_paise', 1850000, 'gst_pct', 5, 'price_basis', 'estimate', 'price_is_sample', true,
+    'fare_paise', 2700000, 'gst_pct', 5, 'price_basis', 'estimate', 'price_is_sample', true,
     'rate_card_version', 'test'))
 $$;
 
@@ -83,7 +83,7 @@ begin
   end if;
   insert into public.trucks (client_account_id, transporter_id, vehicle_number, truck_type_slug,
     rc_expiry, insurance_expiry, permit_expiry, fitness_expiry)
-  values (app.default_client_account_id(), v_tp, 'TN01AB' || lpad((random() * 9999)::int::text, 4, '0'), 'lcv-14ft',
+  values (app.default_client_account_id(), v_tp, 'TN01AB' || lpad((random() * 9999)::int::text, 4, '0'), 'mcv-20ft',
     current_date + 365, current_date + 365, current_date + 365, current_date + 365)
   returning id into v_truck;
   insert into public.drivers (client_account_id, transporter_id, name, phone_e164)
@@ -137,13 +137,13 @@ begin
   if v::text ~* '(cost|margin|transporter|Triptest Carriers|98765)' then
     perform pg_temp.fail('internal detail on the trip page: ' || v::text);
   end if;
-  -- 30 h at pickup, 3 free: 27 h = 2 started days at the sample 1,500 rupees a day.
-  if (v -> 'trip' -> 'halting' ->> 'charge_paise')::bigint <> 300000
+  -- 30 h at pickup, 3 free: 27 h = 2 started days, sample rates 800 then 1,000 rupees.
+  if (v -> 'trip' -> 'halting' ->> 'charge_paise')::bigint <> 180000
      or not (v -> 'trip' -> 'halting' ->> 'sample')::boolean then
     perform pg_temp.fail('halting wrong: ' || (v -> 'trip' -> 'halting')::text);
   end if;
-  -- Assigned: 10% of 18,500 = 1,850 rupees (above the 500 minimum), marked sample.
-  if not (v -> 'cancel' ->> 'allowed')::boolean or (v -> 'cancel' ->> 'charge_paise')::bigint <> 185000
+  -- Assigned, never tracked: 25 km both ways at 18 rupees = 900, plus 1,800 halting, marked sample.
+  if not (v -> 'cancel' ->> 'allowed')::boolean or (v -> 'cancel' ->> 'charge_paise')::bigint <> 270000
      or not (v -> 'cancel' ->> 'sample')::boolean or jsonb_array_length(v -> 'cancel' -> 'reasons') < 3 then
     perform pg_temp.fail('cancel quote wrong: ' || (v -> 'cancel')::text);
   end if;
@@ -180,7 +180,7 @@ begin
   exception when no_data_found then null; end;
   begin perform public.portal_save_eway_bill(v_a1, '123456789012'); perform pg_temp.fail('B saved A''s e-way bill');
   exception when no_data_found then null; end;
-  begin perform public.portal_cancel_booking(v_a1, 'not mine', 185000); perform pg_temp.fail('B cancelled A');
+  begin perform public.portal_cancel_booking(v_a1, 'not mine', 270000); perform pg_temp.fail('B cancelled A');
   exception when no_data_found then null; end;
   -- Customers cannot use the console functions.
   begin perform public.ops_trip_papers((select id from trip_refs where k = 'a1')); perform pg_temp.fail('customer ops_trip_papers');
@@ -311,7 +311,7 @@ declare
   v jsonb;
 begin
   perform pg_temp.as_user('staff');
-  if (public.ops_cancellation_quote(v_id) ->> 'charge_paise')::bigint <> 185000 then
+  if (public.ops_cancellation_quote(v_id) ->> 'charge_paise')::bigint <> 270000 then
     perform pg_temp.fail('console quote differs from the portal');
   end if;
   perform pg_temp.as_user('a');
@@ -319,12 +319,12 @@ begin
   exception when check_violation then null; end;
   begin perform public.portal_cancel_booking(v_a2, 'Our plan changed', 100); perform pg_temp.fail('cancel with a wrong charge');
   exception when check_violation then null; end;
-  v := public.portal_cancel_booking(v_a2, 'Our plan changed', 185000);
-  if v ->> 'status' <> 'cancelled' or (v ->> 'cancellation_charge_paise')::bigint <> 185000 then
+  v := public.portal_cancel_booking(v_a2, 'Our plan changed', 270000);
+  if v ->> 'status' <> 'cancelled' or (v ->> 'cancellation_charge_paise')::bigint <> 270000 then
     perform pg_temp.fail('cancel failed: ' || v::text);
   end if;
   perform pg_temp.as_owner();
-  if (select cancellation_charge_paise from public.bookings where id = v_id) <> 185000 then
+  if (select cancellation_charge_paise from public.bookings where id = v_id) <> 270000 then
     perform pg_temp.fail('billed charge differs');
   end if;
   if (select t.status from public.trucks t join public.bookings b on b.truck_id = t.id where b.id = v_id) = 'on_trip' then
@@ -342,7 +342,7 @@ begin
   perform pg_temp.as_owner();
 end $$;
 
--- 6. Console cancel with no charge given uses the slab. After a truck is
+-- 6. Console cancel with no charge given uses the standard one. After a truck is
 -- assigned it needs bookings.approve: a shipper agent is refused, a team lead may.
 do $$
 declare v_ref text; v_id uuid;
@@ -360,8 +360,8 @@ begin
   perform pg_temp.as_user('staff');
   perform public.ops_cancel_booking(v_id, 'Customer called to cancel');
   perform pg_temp.as_owner();
-  if (select cancellation_charge_paise from public.bookings where id = v_id) <> 185000 then
-    perform pg_temp.fail('console cancel did not use the slab');
+  if (select cancellation_charge_paise from public.bookings where id = v_id) <> 270000 then
+    perform pg_temp.fail('console cancel did not use the standard charge');
   end if;
 end $$;
 

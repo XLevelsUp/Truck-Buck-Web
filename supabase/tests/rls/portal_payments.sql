@@ -14,7 +14,7 @@ insert into public.client_accounts (id, slug, name, is_sandbox) values
   ('000005aa-0000-4000-a000-000000000001', 'pay-sandbox', 'Payments sandbox', true);
 insert into public.settings (client_account_id, key, value) values
   ('000005aa-0000-4000-a000-000000000001', 'portal_payments',
-   '{"provider": "test", "advance_pct": 90, "refund_days": 7, "order_minutes": 30, "topup_min_paise": 10000, "topup_max_paise": 100000000, "sample": true}')
+   '{"provider": "test", "advance_pct": 90, "refund_days": 7, "order_minutes": 30, "topup": true, "topup_min_paise": 10000, "topup_max_paise": 100000000, "sample": true}')
 on conflict (client_account_id, key) do update set value = excluded.value;
 insert into public.settings (client_account_id, key, value) values
   ('000005aa-0000-4000-a000-000000000001', 'gst_rules', '{"mode": "forward", "rate_pct": 5, "sac": "996511"}')
@@ -82,7 +82,7 @@ declare
 begin
   perform set_config('app.booking_transition', 'on', true);
   insert into public.bookings (client_account_id, shipper_id, truck_type_slug, pickup_window_start, shipper_fare_paise, status, payment_option)
-  values ('000005aa-0000-4000-a000-000000000001', ('000005ad-0000-4000-a000-00000000000' || p_shipper)::uuid, 'lcv-14ft', now(),
+  values ('000005aa-0000-4000-a000-000000000001', ('000005ad-0000-4000-a000-00000000000' || p_shipper)::uuid, 'mcv-20ft', now(),
     1000000, p_status, 'after_loading') returning id into b;
   perform set_config('app.booking_transition', 'off', true);
   return b;

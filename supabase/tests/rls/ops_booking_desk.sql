@@ -88,7 +88,7 @@ begin
     'pickup_window_start', now() + interval '1 day',
     'pickup', jsonb_build_object('address', 'Gate 2, SIPCOT', 'city', 'Erode'),
     'drop', jsonb_build_object('address', 'Ambattur Estate', 'city', 'Chennai'),
-    'confirmed_via', 'call', 'confirmation_ref', 'REC-1');
+    'payment_terms_days', 30, 'confirmed_via', 'call', 'confirmation_ref', 'REC-1');
 
   begin
     perform public.ops_create_booking(v_base || '{"shipper_fare_paise": 1800000}');
@@ -135,6 +135,7 @@ begin
   assert (select transporter_target_paise from public.quotes where id = v_quote) = 1584000, 'target 88% of fare';
   assert (select confirmed_via || ':' || confirmation_ref from public.bookings where id = v_ids[1]) = 'call:REC-1',
     'confirmation recorded';
+  assert (select max(payment_terms_days) from public.bookings where id = any (v_ids)) = 0, 'no credit days unless credit is on';
   insert into desk_ids values ('booking', v_ids[1]);
 end $$;
 

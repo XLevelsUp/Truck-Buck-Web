@@ -47,7 +47,7 @@ begin
   perform set_config('request.jwt.claims', '', true);
 end $$;
 
-create function pg_temp.booking_input(p_truck text default 'lcv-14ft')
+create function pg_temp.booking_input(p_truck text default 'mcv-20ft')
 returns jsonb language sql as $$
   select jsonb_build_object('truck_type_slug', p_truck, 'from_slug', 'portaltest-a', 'to_slug', 'portaltest-b',
     'pickup_date', ((now() at time zone 'Asia/Kolkata')::date + 2)::text, 'pickup_slot', 'morning',
@@ -293,7 +293,7 @@ do $$
 declare v jsonb;
 begin
   perform pg_temp.as_user('a');
-  v := public.portal_quote_inputs('lcv-14ft', 'portaltest-a', 'portaltest-b');
+  v := public.portal_quote_inputs('mcv-20ft', 'portaltest-a', 'portaltest-b');
   if v -> 'rate_card' is null or v -> 'lane' -> 'from' ->> 'slug' <> 'portaltest-a' then
     raise exception using errcode = 'TB001', message = 'quote inputs wrong: ' || v::text;
   end if;
@@ -302,7 +302,7 @@ begin
   end if;
   perform pg_temp.as_user('nobody');
   begin
-    perform public.portal_quote_inputs('lcv-14ft', 'portaltest-a', 'portaltest-b');
+    perform public.portal_quote_inputs('mcv-20ft', 'portaltest-a', 'portaltest-b');
     raise exception using errcode = 'TB001', message = 'unregistered user priced a trip';
   exception when insufficient_privilege then null;
   end;
