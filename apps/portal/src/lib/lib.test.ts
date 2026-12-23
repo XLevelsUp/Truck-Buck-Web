@@ -112,7 +112,7 @@ describe("Supabase data layer", () => {
       .mockResolvedValueOnce({ data: { ref: "TB-BK-000777" }, error: null })
       .mockResolvedValueOnce({ data: null, error: new Error("network") });
     const api = createSupabaseApi(client({ functions: { invoke } }));
-    const route = { from: "chennai", to: "coimbatore", truck: "lcv-14ft" };
+    const route = { from: "chennai", to: "coimbatore", truck: "truck-22ft" };
     const booking = {
       pickup_date: "2027-01-05",
       pickup_slot: "morning" as const,

@@ -45,7 +45,7 @@ async function fillRepeatBooking(user: ReturnType<typeof userEvent.setup>) {
   await user.keyboard("Chen");
   await screen.findByRole("option", { name: /Chennai/ });
   await user.keyboard("{Enter}");
-  await user.selectOptions(screen.getByLabelText("Truck"), "lcv-14ft");
+  await user.selectOptions(screen.getByLabelText("Truck"), "truck-22ft");
   await screen.findByText("TB-QT-000001");
 }
 
@@ -105,7 +105,8 @@ describe("phase 4 booking desk", () => {
 
     await fillRepeatBooking(user);
     expect(screen.getByLabelText("Fare per truck (₹, before GST)")).toHaveValue("20000");
-    expect(screen.getByLabelText("Payment terms (days)")).toHaveValue("15");
+    // No customer credit: the shipper's old 15-day terms are neither shown nor sent.
+    expect(screen.queryByLabelText("Payment terms (days)")).not.toBeInTheDocument();
     // The agent sees the same figure the caller sees on the website.
     expect(screen.getByTestId("website-rate")).toHaveTextContent("₹21,000 with GST");
 
@@ -118,12 +119,12 @@ describe("phase 4 booking desk", () => {
     expect(draft).toMatchObject({
       shipperId: "shipper-1",
       quoteId: "quote-1",
-      truckTypeSlug: "lcv-14ft",
+      truckTypeSlug: "truck-22ft",
       farePaise: 2_000_000,
+      paymentTermsDays: 0,
       quantity: 1,
       confirmedVia: "call",
       confirmationRef: "REC-77",
-      paymentTermsDays: 15,
     });
     expect(draft.pickup).toMatchObject({ addressId: "addr-1", city: "Erode" });
     expect(draft.drop).toMatchObject({ city: "Chennai" });
@@ -148,7 +149,7 @@ describe("phase 4 booking desk", () => {
     await user.keyboard("Chen");
     await screen.findByRole("option", { name: /Chennai/ });
     await user.keyboard("{Enter}");
-    await user.selectOptions(screen.getByLabelText("Truck"), "lcv-14ft");
+    await user.selectOptions(screen.getByLabelText("Truck"), "truck-22ft");
     await screen.findByText("TB-QT-000001");
     await user.type(screen.getByLabelText("Call recording reference"), "REC-90");
 

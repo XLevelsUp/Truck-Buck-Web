@@ -1,6 +1,5 @@
 /**
- * Paying online. The server works out every amount (only a wallet top-up
- * takes the customer's figure, within limits), then the provider's checkout
+ * Paying online. The server works out every amount, then the provider's checkout
  * takes over. Until the client chooses a provider, staging runs a test
  * checkout: no money moves, and the page says so.
  */

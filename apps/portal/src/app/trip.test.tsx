@@ -20,7 +20,7 @@ const REF = "TB-BK-000101";
 
 async function withBooking() {
   const seed = createFakeApi(READY);
-  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "lcv-14ft" }, LOAD);
+  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "truck-22ft" }, LOAD);
   return { ...READY, bookings: seed.state.bookings };
 }
 

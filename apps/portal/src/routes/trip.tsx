@@ -576,7 +576,7 @@ export function CancelBooking({
             {quote.sample ? <Badge variant="warning">Sample charge</Badge> : null}
           </p>
         ) : (
-          <p>Cancelling now is free, because no truck has been assigned yet.</p>
+          <p>Cancelling now is free, because no truck is on its way yet.</p>
         )}
         {quote.reasons.length ? (
           <fieldset className="grid gap-1">

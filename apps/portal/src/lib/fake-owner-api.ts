@@ -30,6 +30,8 @@ export interface FakeOwnerState {
   owner: Owner | null;
   /** Access the team gave this number, waiting to be joined. */
   grant: { id: string; name: string } | null;
+  /** As typed at sign-up. */
+  referralCode: string | null;
   fleet: Fleet;
   board: Load[];
   invitations: Load[];
@@ -50,8 +52,8 @@ export const FAKE_LOADS: Load[] = [
     ref: "TB-BK-000301",
     from_city: "Coimbatore",
     to_city: "Chennai",
-    truck_type: "lcv-14ft",
-    truck_type_name: "14 ft truck",
+    truck_type: "truck-22ft",
+    truck_type_name: "Truck 22 ft",
     pickup_from: day(1),
     pickup_to: null,
     material: "Cotton yarn",
@@ -65,8 +67,8 @@ export const FAKE_LOADS: Load[] = [
     ref: "TB-BK-000302",
     from_city: "Coimbatore",
     to_city: "Bengaluru",
-    truck_type: "lcv-14ft",
-    truck_type_name: "14 ft truck",
+    truck_type: "truck-22ft",
+    truck_type_name: "Truck 22 ft",
     pickup_from: day(2),
     pickup_to: null,
     material: "Machine parts",
@@ -82,6 +84,7 @@ export function emptyOwnerState(): FakeOwnerState {
   return {
     owner: null,
     grant: null,
+    referralCode: null,
     fleet: { trucks: [], drivers: [] },
     board: FAKE_LOADS.map((l) => ({ ...l })),
     invitations: [],
@@ -121,7 +124,7 @@ export function createFakeOwnerApi(
   const id = () => `00000000-0000-4000-a000-${String(++seq).padStart(12, "0")}`;
 
   function ownerOnly(): Owner {
-    if (me().next !== "owner" || !world.owner) {
+    if (!me().owner || !world.owner) {
       throw fail("Finish signing up first", "not_registered");
     }
     return world.owner;
@@ -268,11 +271,8 @@ export function createFakeOwnerApi(
       await tick();
       const current = me();
       if (!current.profile) throw fail("Sign in with your mobile number first", "not_signed_up");
-      if (current.company)
-        throw fail(
-          "This number books trucks for a company. Use another number for your trucks.",
-          "shipper_account",
-        );
+      if (!current.profile.roles.includes("transporter"))
+        throw fail('Choose "I own trucks" first', "not_signed_up");
       if (world.owner) return me();
       if (input.name.trim().length < 2)
         throw fail("Enter your company or trading name", "invalid_name");
@@ -281,6 +281,7 @@ export function createFakeOwnerApi(
       if (input.city.trim().length < 2) throw fail("Enter your home city", "invalid_city");
       const pan = input.pan.replace(/\s/g, "").toUpperCase();
       if (!PAN.test(pan)) throw fail("That PAN is not valid", "invalid_pan");
+      world.referralCode = input.referral_code?.trim() || null;
       world.owner = refresh({
         id: id(),
         ref: "TB-TR-000501",
@@ -312,7 +313,7 @@ export function createFakeOwnerApi(
         pan_masked: null,
         gstin: null,
         city: "Coimbatore",
-        truck_types: ["lcv-14ft"],
+        truck_types: ["truck-22ft"],
         lanes: [],
         status: "active",
         status_reason: null,
@@ -368,7 +369,7 @@ export function createFakeOwnerApi(
         id: id(),
         vehicle_number: number,
         truck_type,
-        truck_type_name: truck_type === "lcv-14ft" ? "14 ft truck" : "20 ft truck",
+        truck_type_name: truck_type === "truck-22ft" ? "Truck 22 ft" : "Truck 20 ft",
         capacity_tonnes: capacity_tonnes ?? null,
         status: "available",
         ready_today: false,

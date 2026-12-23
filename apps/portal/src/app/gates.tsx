@@ -4,8 +4,8 @@ import { Navigate, Outlet, useLocation } from "react-router";
 
 import { Spinner } from "@truckbuck/ui/spinner";
 
-import { PortalError } from "@/lib/api";
-import { homeFor, safeNext } from "@/lib/format";
+import { type Me, PortalError } from "@/lib/api";
+import { homeFor, ownerHome, safeNext } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 
 import { usePortalApi } from "./api-context";
@@ -31,12 +31,31 @@ const STEP_PATHS = {
   owner: "/loads",
 } as const;
 
+type Step = keyof typeof STEP_PATHS | "ready";
+
+/**
+ * May this person open pages of this kind? One number can book trucks and run
+ * its own, so someone with one business may open the sign-up for the other.
+ */
+function mayOpen(step: Step, me: Me): boolean {
+  switch (step) {
+    case "ready":
+      return me.company !== null;
+    case "owner":
+      return me.owner !== null;
+    case "company":
+      return me.next === "company" || (me.owner !== null && me.company === null);
+    case "owner_signup":
+      return me.next === "owner_signup" || (me.company !== null && me.owner === null);
+    case "invite":
+      return me.next === "invite" || (me.has_invite && me.company === null);
+    case "sign_up":
+      return me.next === "sign_up";
+  }
+}
+
 /** Every page but sign-in: a session first, then the sign-up step the customer is on. */
-export function RequireCustomer({
-  step,
-}: {
-  step: "sign_up" | "invite" | "company" | "owner_signup" | "owner" | "ready";
-}) {
+export function RequireCustomer({ step }: { step: Step }) {
   const api = usePortalApi();
   const client = useQueryClient();
   const location = useLocation();
@@ -77,18 +96,12 @@ export function RequireCustomer({
       </Notice>
     );
   }
-  if (next !== step) {
+  if (next === "sign_up" ? step !== "sign_up" : !mayOpen(step, me.data)) {
     // Keep where they were going (e.g. a rate from the website) through sign-up.
     const asked = new URLSearchParams(location.search).get("next");
-    // Shippers and truck owners never share pages: each goes to their own home.
-    // Owners still sending papers start on the papers page; verified ones on the load board.
-    if (next === "owner")
-      return (
-        <Navigate
-          to={me.data.owner && me.data.owner.status !== "active" ? "/papers" : STEP_PATHS.owner}
-          replace
-        />
-      );
+    // Each business has its own home; finishing owner sign-up goes to the owner's.
+    if (next === "owner" || (step === "owner_signup" && me.data.owner))
+      return <Navigate to={ownerHome(me.data.owner?.status)} replace />;
     if (next === "ready" && step === "owner")
       return <Navigate to={homeFor(me.data.company?.role)} replace />;
     const onward = step === "ready" ? here : safeNext(asked);

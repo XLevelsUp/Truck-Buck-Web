@@ -17,7 +17,6 @@ export function AppAlertsPage() {
     queryFn: () => api.me(),
     enabled: session.data === true,
   });
-  const next = me.data?.next;
   return (
     <>
       <PageTitle title="App and alerts">
@@ -25,8 +24,8 @@ export function AppAlertsPage() {
       </PageTitle>
       <div className="grid gap-8">
         <Install />
-        {next === "ready" || next === "owner" ? (
-          <Alerts owner={next === "owner"} />
+        {me.data?.company || me.data?.owner ? (
+          <Alerts customer={me.data.company !== null} owner={me.data.owner !== null} />
         ) : (
           <p className="text-muted-foreground">Sign in to turn on alerts.</p>
         )}
@@ -58,7 +57,7 @@ function Install() {
   );
 }
 
-function Alerts({ owner }: { owner: boolean }) {
+function Alerts({ customer, owner }: { customer: boolean; owner: boolean }) {
   const api = usePortalApi();
   const client = useQueryClient();
   const supported = pushSupported();
@@ -75,9 +74,12 @@ function Alerts({ owner }: { owner: boolean }) {
     <section className="grid justify-items-start gap-3">
       <h2 className="text-xl font-bold">Alerts on this phone</h2>
       <p className="text-muted-foreground">
+        {customer
+          ? "We tell you when a booking is confirmed or cancelled, when a truck is assigned, at each step of the trip and when an invoice is ready. "
+          : null}
         {owner
-          ? "We tell you when you are offered a load, your truck is confirmed, a trip is cancelled, your POD is accepted and a payment is sent."
-          : "We tell you when a booking is confirmed or cancelled, when a truck is assigned, at each step of the trip and when an invoice is ready."}{" "}
+          ? "We tell you when you are offered a load, your truck is confirmed, a trip is cancelled, your POD is accepted and a payment is sent. "
+          : null}
         An alert shows the booking number, never prices or addresses.
       </p>
       {!supported ? (

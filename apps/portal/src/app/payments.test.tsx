@@ -24,7 +24,7 @@ const as = (role: string): Partial<FakeState> => ({
 
 async function withBooking(role = "owner") {
   const seed = createFakeApi(READY);
-  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "lcv-14ft" }, LOAD);
+  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "truck-22ft" }, LOAD);
   return { ...as(role), bookings: seed.state.bookings };
 }
 
@@ -123,21 +123,11 @@ describe("paying", () => {
     expect(within(list).getByText("₹1,942.50 left")).toBeInTheDocument();
   });
 
-  it("tops up the wallet, uses it for dues and asks for a refund of the rest", async () => {
+  it("uses wallet money for dues and asks for a refund of the rest", async () => {
     const fake = renderPortal("/bookings", await withBooking());
     fake.issueInvoice(REF, 300_000);
+    fake.state.money.wallet = 1_000_000;
     await fake.router.navigate("/payments");
-
-    await fake.user.type(await screen.findByLabelText("Amount (₹)"), "50");
-    await fake.user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("Enter between ₹100 and ₹10,00,000")).toBeInTheDocument();
-    await fake.user.clear(screen.getByLabelText("Amount (₹)"));
-    await fake.user.type(screen.getByLabelText("Amount (₹)"), "10,000");
-    await fake.user.click(screen.getByRole("button", { name: "Continue" }));
-    await fake.user.click(await screen.findByRole("button", { name: "Pay ₹10,000 online" }));
-    await fake.user.click(await screen.findByRole("button", { name: "Pay (test)" }));
-    await screen.findByText(/Paid\. Receipt/);
-    expect(fake.state.money.wallet).toBe(1_000_000);
 
     await fake.user.click(await screen.findByRole("button", { name: "Use wallet for dues" }));
     expect(await screen.findByText(/₹3,000 from your wallet/)).toBeInTheDocument();
@@ -176,9 +166,6 @@ describe("paying", () => {
     fake.issueInvoice(REF, 100_000);
     await fake.router.navigate("/payments");
     await screen.findByRole("list", { name: "Invoices" });
-    expect(
-      screen.queryByRole("heading", { name: "Add money to your wallet" }),
-    ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /online/ })).not.toBeInTheDocument();
   });
 });

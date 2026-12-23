@@ -7,12 +7,14 @@ import { READY, renderPortal } from "@/test/render";
 
 describe("sign in and sign up", () => {
   it("takes a new shipper from a website rate to the booking form", async () => {
-    const { user, router, state } = renderPortal("/book?from=chennai&to=coimbatore&truck=lcv-14ft");
+    const { user, router, state } = renderPortal(
+      "/book?from=chennai&to=coimbatore&truck=truck-22ft",
+    );
 
     // Not signed in: sent to sign-in, keeping where they were going.
     await screen.findByRole("heading", { name: "Sign in to book" });
     expect(router.state.location.search).toContain(
-      encodeURIComponent("/book?from=chennai&to=coimbatore&truck=lcv-14ft"),
+      encodeURIComponent("/book?from=chennai&to=coimbatore&truck=truck-22ft"),
     );
 
     await user.click(screen.getByRole("button", { name: "Send code" }));
@@ -55,7 +57,7 @@ describe("sign in and sign up", () => {
     expect(router.state.location.pathname).toBe("/book");
     expect(screen.getByLabelText(/Pickup city/)).toHaveValue("chennai");
     expect(screen.getByLabelText(/Drop city/)).toHaveValue("coimbatore");
-    expect(screen.getByLabelText("Truck")).toHaveValue("lcv-14ft");
+    expect(screen.getByLabelText("Truck")).toHaveValue("truck-22ft");
     expect(state.company?.name).toBe("Asha Textiles");
     expect(state.profile?.roles).toEqual(["shipper"]);
   });

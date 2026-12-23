@@ -59,7 +59,7 @@ test("a new Erode to Chennai booking is waiting in the dispatch queue", async ({
   await expect(page.getByRole("link", { name: `E2E Dispatch ${RUN}` })).toBeVisible();
   await pickPlace(page, "Pickup", "Erode");
   await pickPlace(page, "Drop", "Chennai");
-  await page.locator("#desk-truck").selectOption("lcv-14ft");
+  await page.locator("#desk-truck").selectOption("mcv-20ft");
   await expect(page.getByText(/^TB-QT-/)).toBeVisible({ timeout: 15_000 });
   await page.getByLabel("Call recording reference").fill(`REC-${RUN}`);
   await page.keyboard.press("Control+Enter");

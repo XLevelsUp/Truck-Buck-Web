@@ -134,12 +134,16 @@ export function CompanyPage() {
   }>({});
 
   const register = useMutation({
-    mutationFn: () =>
-      api.registerCompany({
+    mutationFn: async () => {
+      // A truck owner's number starts booking too.
+      const me = await client.ensureQueryData({ queryKey: queryKeys.me, queryFn: () => api.me() });
+      if (!me.profile?.roles.includes("shipper")) await api.addRole("shipper");
+      return api.registerCompany({
         company: company.trim(),
         city: city.trim(),
         ...(gstin ? { gstin: normalizeGstin(gstin) } : {}),
-      }),
+      });
+    },
     onSuccess: async (me) => {
       client.setQueryData(queryKeys.me, me);
       await navigate(safeNext(params.get("next")), { replace: true });

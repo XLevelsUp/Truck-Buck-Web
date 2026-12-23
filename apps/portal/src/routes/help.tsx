@@ -98,8 +98,9 @@ const SHIPPER: Guide[] = [
         <B>Cancel this request</B>.
       </>,
       <>
-        You see the charge, if there is one, before you confirm. It is free until a truck is
-        assigned.
+        You see the charge, if there is one, before you confirm. It is free until a truck owner
+        accepts. After that it depends on how far the truck has travelled and how long it has
+        waited.
       </>,
       <>Once the goods are loaded you cannot cancel here. Call us instead.</>,
     ],
@@ -255,14 +256,16 @@ export function HelpPage() {
     queryFn: () => api.me(),
     enabled: session.data === true,
   });
-  const next = me.data?.next;
+  // Someone with both businesses, or neither yet, sees both guides.
+  const books = me.data?.company != null;
+  const owns = me.data?.owner != null;
   return (
     <>
       <PageTitle title="Help">How to do the common things, step by step.</PageTitle>
       <div className="grid gap-8">
-        {next !== "owner" ? <Guides heading="Booking trucks" guides={SHIPPER} /> : null}
-        {next !== "ready" ? <Guides heading="Truck owners" guides={OWNER} /> : null}
-        {next === "ready" || next === "owner" ? <ReportProblem /> : null}
+        {books || !owns ? <Guides heading="Booking trucks" guides={SHIPPER} /> : null}
+        {owns || !books ? <Guides heading="Truck owners" guides={OWNER} /> : null}
+        {books || owns ? <ReportProblem /> : null}
       </div>
     </>
   );

@@ -49,7 +49,7 @@ async function routeAndTruck(page: Page) {
   await pickPlace(page, "Pickup", "Erode");
   await pickPlace(page, "Drop", "Chennai");
   await page.locator("#desk-truck").focus();
-  await page.locator("#desk-truck").selectOption("lcv-14ft");
+  await page.locator("#desk-truck").selectOption("mcv-20ft");
   await expect(page.getByText(/^TB-QT-/)).toBeVisible({ timeout: 15_000 });
 }
 

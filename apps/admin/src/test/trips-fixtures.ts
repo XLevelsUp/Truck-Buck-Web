@@ -163,7 +163,7 @@ export function createFakeTripsApi() {
         statusChangedAt: ago(1),
         pickupWindowStart: t.pickupWindowStart,
         pickupWindowEnd: null,
-        truckTypeSlug: "lcv-14ft",
+        truckTypeSlug: "truck-22ft",
         material: "Cotton yarn",
         packages: 40,
         weightTonnes: 6,

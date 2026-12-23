@@ -21,7 +21,7 @@ const TRIP: BookingInput = {
 /** A shipper with one booking already requested. */
 async function withBooking() {
   const seed = createFakeApi(READY);
-  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "lcv-14ft" }, TRIP);
+  await seed.api.createBooking({ from: "coimbatore", to: "chennai", truck: "truck-22ft" }, TRIP);
   return { ...READY, bookings: seed.state.bookings };
 }
 

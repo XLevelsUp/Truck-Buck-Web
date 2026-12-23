@@ -67,6 +67,7 @@ type Errors = Partial<Record<"name" | "owner" | "pan" | "city" | "types" | "form
 
 function RegisterOwner() {
   const api = usePortalApi();
+  const client = useQueryClient();
   const done = useDone();
   const catalogue = useQuery({ queryKey: queryKeys.catalogue, queryFn: () => api.catalogue() });
   const [name, setName] = useState("");
@@ -75,11 +76,15 @@ function RegisterOwner() {
   const [city, setCity] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([{ from: "", to: "" }]);
+  const [referral, setReferral] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
   const register = useMutation({
-    mutationFn: () =>
-      api.registerOwner({
+    mutationFn: async () => {
+      // A customer's number starts running its own trucks too.
+      const me = await client.ensureQueryData({ queryKey: queryKeys.me, queryFn: () => api.me() });
+      if (!me.profile?.roles.includes("transporter")) await api.addRole("transporter");
+      return api.registerOwner({
         name: name.trim(),
         owner_name: owner.trim(),
         pan,
@@ -88,7 +93,9 @@ function RegisterOwner() {
         lanes: lanes
           .filter((l) => l.from.trim())
           .map((l) => ({ from: l.from.trim(), to: l.to.trim() || "*" })),
-      }),
+        ...(referral.trim() ? { referral_code: referral.trim() } : {}),
+      });
+    },
     onSuccess: done,
     onError: (e) => {
       const code = "code" in e ? e.code : null;
@@ -243,6 +250,21 @@ function RegisterOwner() {
               </Button>
             ) : null}
           </fieldset>
+          <Field
+            label="Referral code"
+            optional
+            hint="If someone told you about TruckBuck, type their code."
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={referral}
+                onChange={(e) => setReferral(e.target.value)}
+                maxLength={40}
+                autoComplete="off"
+              />
+            )}
+          </Field>
           {errors.form ? (
             <p className="text-sm font-medium text-danger" role="alert">
               {errors.form}

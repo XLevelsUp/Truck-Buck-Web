@@ -98,6 +98,8 @@ export interface ShipperContext {
   name: string;
   status: string;
   notes: string | null;
+  /** False: no customer gets credit, and the days and limit below are ignored. */
+  creditEnabled: boolean;
   creditTermsDays: number;
   creditLimitPaise: number;
   preferredLanguage: string;

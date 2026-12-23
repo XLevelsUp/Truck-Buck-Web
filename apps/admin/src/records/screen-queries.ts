@@ -60,7 +60,7 @@ export const SCREEN_QUERIES: Record<RecordScreen, ScreenQuery> = {
     module: "transporters",
     listSelect: "id, ref, name, owner_name, home_city, status, fleet_size, rating, updated_at",
     detailSelect:
-      "id, ref, name, owner_name, gstin, pan, home_city, status, status_reason, fleet_size, rating, notes, merged_into, created_at, updated_at, transporter_contacts(id, name, phone_masked, preferred_language, is_primary), trucks(id, vehicle_number, truck_type_slug, status, blocked_reason, insurance_expiry, permit_expiry, fitness_expiry, rc_expiry), drivers(id, name, phone_masked, licence_expiry, languages, status)",
+      "id, ref, name, owner_name, gstin, pan, home_city, status, status_reason, fleet_size, rating, referral_code, notes, merged_into, created_at, updated_at, transporter_contacts(id, name, phone_masked, preferred_language, is_primary), trucks(id, vehicle_number, truck_type_slug, status, blocked_reason, insurance_expiry, permit_expiry, fitness_expiry, rc_expiry), drivers(id, name, phone_masked, licence_expiry, languages, status)",
     textColumns: ["ref", "name", "owner_name", "home_city", "gstin"],
     filterColumns: ["status", "home_city"],
     orderBy: { column: "name", ascending: true },

@@ -15,7 +15,7 @@ async function fillTrip(user: ReturnType<typeof renderPortal>["user"]) {
 describe("booking a truck", () => {
   it("prices the trip as a sample and sends the request to an agent", async () => {
     const { user, router, state } = renderPortal(
-      `/book?from=coimbatore&to=chennai&truck=lcv-14ft&date=${istDate(3)}`,
+      `/book?from=coimbatore&to=chennai&truck=truck-22ft&date=${istDate(3)}`,
       READY,
     );
     await screen.findByRole("heading", { name: "Book a truck" });
@@ -45,7 +45,7 @@ describe("booking a truck", () => {
     expect(router.state.location.pathname).toBe("/bookings/TB-BK-000101");
     expect(state.created).toEqual([
       {
-        route: { from: "coimbatore", to: "chennai", truck: "lcv-14ft" },
+        route: { from: "coimbatore", to: "chennai", truck: "truck-22ft" },
         booking: {
           pickup_date: istDate(3),
           pickup_slot: "afternoon",
@@ -103,7 +103,7 @@ describe("booking a truck", () => {
     await screen.findByRole("heading", { name: "Book a truck" });
     await user.selectOptions(screen.getByLabelText(/Pickup city/), "chennai");
     await user.selectOptions(screen.getByLabelText(/Drop city/), "bengaluru");
-    await user.selectOptions(screen.getByLabelText("Truck"), "lcv-14ft");
+    await user.selectOptions(screen.getByLabelText("Truck"), "truck-22ft");
     expect(await screen.findByText(/cannot price this truck yet/)).toBeInTheDocument();
   });
 

@@ -30,7 +30,7 @@ async function signIn(page: Page, start: string) {
 }
 
 test("a shipper signs up from a website rate, books, and cancels", async ({ page }) => {
-  await signIn(page, "/book?from=coimbatore&to=chennai&truck=lcv-14ft");
+  await signIn(page, "/book?from=coimbatore&to=chennai&truck=truck-22ft");
   await page.getByLabel(/Your name/).fill("Asha Kumar");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -77,7 +77,7 @@ test("a truck owner registers and sees loads, but cannot accept one yet", async 
   await page.getByLabel(/Owner's name/).fill("Ravi Kumar");
   await page.getByLabel(/^PAN/).fill("ABCDE1234F");
   await page.getByLabel(/^Home city/).fill("Coimbatore");
-  await page.getByRole("checkbox", { name: "14 ft truck" }).check();
+  await page.getByRole("checkbox", { name: "Truck 22 ft" }).check();
   await page.getByLabel("Route 1 from").fill("Coimbatore");
   await checkScreen(page);
   await page.getByRole("button", { name: "Register and continue" }).click();

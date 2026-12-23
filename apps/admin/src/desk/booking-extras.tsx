@@ -103,7 +103,7 @@ export function CancelBookingDialog({
     enabled: open,
     staleTime: 0,
   });
-  const slabRupees =
+  const quotedRupees =
     quote.data?.allowed && quote.data.chargePaise !== null
       ? String(quote.data.chargePaise / 100)
       : null;
@@ -119,10 +119,10 @@ export function CancelBookingDialog({
       setError(null);
     }
   }
-  if (open && slabRupees !== null && prefilled !== slabRupees) {
+  if (open && quotedRupees !== null && prefilled !== quotedRupees) {
     // Only replace a charge staff have not typed over.
-    if (charge === (prefilled ?? "0")) setCharge(slabRupees);
-    setPrefilled(slabRupees);
+    if (charge === (prefilled ?? "0")) setCharge(quotedRupees);
+    setPrefilled(quotedRupees);
   }
 
   const cancel = useMutation({
@@ -199,10 +199,10 @@ export function CancelBookingDialog({
         onChange={(e) => setCharge(e.target.value.replace(/[^\d.]/g, ""))}
         hint={
           quote.data?.allowed
-            ? `Slab charge ${quote.data.label ? `(${quote.data.label.toLowerCase()})` : ""}: ₹${(quote.data.chargePaise ?? 0) / 100}${quote.data.sample ? " (sample rates)" : ""}. The customer portal shows the same figure. Change it only with a reason.`
+            ? `Standard charge ${quote.data.label ? `(${quote.data.label.toLowerCase()})` : ""}: ₹${(quote.data.chargePaise ?? 0) / 100}${quote.data.sample ? " (sample rates)" : ""}. The customer portal shows the same figure. Change it only with a reason.`
             : quote.data
-              ? "No slab covers this stage. Enter the agreed charge, or 0."
-              : "Loading the slab charge…"
+              ? "No standard charge at this stage. Enter the agreed charge, or 0."
+              : "Loading the standard charge…"
         }
       />
     </FormDialog>

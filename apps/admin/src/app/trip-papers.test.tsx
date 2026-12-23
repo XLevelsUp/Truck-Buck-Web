@@ -130,7 +130,7 @@ describe("trip papers in the console", () => {
 });
 
 describe("cancelling from the console", () => {
-  it("starts from the slab charge the customer sees, and lets the server apply it", async () => {
+  it("starts from the standard charge the customer sees, and lets the server apply it", async () => {
     const user = userEvent.setup();
     const fake = createFakeApi();
     fake.desk.cancelQuotePaise = 185_000;
@@ -142,7 +142,9 @@ describe("cancelling from the console", () => {
     const dialog = await screen.findByRole("dialog");
     const charge = within(dialog).getByLabelText("Cancellation charge (₹)");
     await waitFor(() => expect(charge).toHaveValue("1850"));
-    expect(within(dialog).getByText(/Slab charge .*₹1850 \(sample rates\)/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Standard charge .*₹1850 \(sample rates\)/),
+    ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Material not ready" }));
     await user.click(within(dialog).getByRole("button", { name: "Cancel booking" }));
     await waitFor(() =>

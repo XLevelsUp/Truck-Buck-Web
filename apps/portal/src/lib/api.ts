@@ -34,6 +34,8 @@ export const MeSchema = z.object({
     .default(null),
   /** Access the team gave this number to an existing truck owner record. */
   owner_grant: z.object({ id: z.string(), name: z.string() }).nullable().optional().default(null),
+  /** A company's invitation is waiting for this number. */
+  has_invite: z.boolean().optional().default(false),
   next: z.enum(["sign_up", "blocked", "invite", "company", "owner_signup", "owner", "ready"]),
 });
 export type Me = z.infer<typeof MeSchema>;
@@ -297,8 +299,6 @@ export const AccountSchema = z.object({
   online: z.object({ enabled: z.boolean(), test_mode: z.boolean() }),
   bank_transfer_possible: z.boolean(),
   refund_days: z.number().int(),
-  topup_min_paise: Paise,
-  topup_max_paise: Paise,
   terms_are_sample: z.boolean(),
   role: z.string(),
 });
@@ -332,8 +332,7 @@ export type BookingMoney = z.infer<typeof BookingMoneySchema>;
 
 export type PaymentPurpose =
   | { purpose: "advance" | "balance"; bookingRef: string }
-  | { purpose: "invoices"; invoiceIds: string[] }
-  | { purpose: "wallet"; amountPaise: number };
+  | { purpose: "invoices"; invoiceIds: string[] };
 
 export const PaymentOrderSchema = z.object({
   ref: z.string(),
@@ -406,6 +405,8 @@ export interface PortalApi extends OwnerApi {
   signOut(): Promise<void>;
   me(): Promise<Me>;
   signUp(input: { fullName: string; role: "shipper" | "transporter" }): Promise<void>;
+  /** Lets a signed-up number also book trucks, or also run its own. Safe to repeat. */
+  addRole(role: "shipper" | "transporter"): Promise<void>;
   registerCompany(input: { company: string; city: string; gstin?: string }): Promise<Me>;
   catalogue(): Promise<Catalogue>;
   price(route: Route): Promise<Price>;
@@ -709,6 +710,8 @@ export interface OwnerRegistration {
   city: string;
   truck_types: string[];
   lanes: Lane[];
+  /** Saved as typed; no reward is attached. */
+  referral_code?: string;
 }
 
 export interface PaperUpload {

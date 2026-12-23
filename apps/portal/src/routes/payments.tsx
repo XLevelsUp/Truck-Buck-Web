@@ -1,5 +1,5 @@
 /**
- * The company's money: what is due, the wallet (money paid ahead), invoices
+ * The company's money: what is due, the wallet (money to use or refund), invoices
  * and credit notes with their PDFs, payments, bank transfer details and
  * refunds. Owners and accounts users only; portal_account decides what they see.
  */
@@ -54,12 +54,11 @@ export function PaymentsPage() {
 
   return (
     <>
-      <PageTitle title="Payments">Invoices, payments and money you have paid ahead.</PageTitle>
+      <PageTitle title="Payments">Invoices, payments and refunds.</PageTitle>
       <div className="grid gap-6">
         <Summary account={a} />
         <Invoices account={a} />
         <BankTransfer account={a} />
-        <AddMoney account={a} />
         <Payments account={a} />
         <Refunds account={a} />
       </div>
@@ -99,7 +98,7 @@ function Summary({ account: a }: { account: Account }) {
           {a.overdue_paise > 0 ? `${rupees(a.overdue_paise)} overdue` : "Nothing overdue"}
         </Figure>
         <Figure label="Wallet" value={rupees(a.wallet_paise)}>
-          Paid ahead, ready to use or refund
+          Ready to use for dues or refund
         </Figure>
         <Figure label="Held for bookings" value={rupees(a.held_for_bookings_paise)}>
           Advances waiting for their invoice
@@ -341,63 +340,6 @@ function BankTransfer({ account: a }: { account: Account }) {
             </p>
           ) : null}
         </>
-      ) : null}
-    </Card>
-  );
-}
-
-function AddMoney({ account: a }: { account: Account }) {
-  const [amount, setAmount] = useState("");
-  const [ready, setReady] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  if (!a.online.enabled) return null;
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    const paise = toPaise(amount);
-    if (!paise || paise < a.topup_min_paise || paise > a.topup_max_paise) {
-      setError(`Enter between ${rupees(a.topup_min_paise)} and ${rupees(a.topup_max_paise)}`);
-      return;
-    }
-    setReady(paise);
-  };
-
-  return (
-    <Card padding="lg" className="grid gap-3">
-      <h2 className="text-lg font-bold">Add money to your wallet</h2>
-      <p className="text-muted-foreground">
-        Pay ahead once and use it for trips as they are invoiced. Anything unused can be refunded to
-        your bank account.
-      </p>
-      {ready ? (
-        <PayButton
-          purpose={{ purpose: "wallet", amountPaise: ready }}
-          label={`Pay ${rupees(ready)} online`}
-        />
-      ) : (
-        <form noValidate className="flex flex-wrap items-end gap-2" onSubmit={submit}>
-          <Field label="Amount (₹)" error={error}>
-            {(control) => (
-              <Input
-                {...control}
-                inputMode="decimal"
-                value={amount}
-                onChange={(ev) => setAmount(ev.target.value)}
-              />
-            )}
-          </Field>
-          <Button type="submit" variant="secondary">
-            Continue
-          </Button>
-        </form>
-      )}
-      {ready ? (
-        <div>
-          <Button size="sm" variant="ghost" onClick={() => setReady(null)}>
-            Change amount
-          </Button>
-        </div>
       ) : null}
     </Card>
   );

@@ -216,7 +216,8 @@ function BookingDesk() {
     enabled: !!form.shipperId,
   });
   const shipper = context.data;
-  if (shipper && form.paymentTerms === "") set("paymentTerms", String(shipper.creditTermsDays));
+  if (shipper?.creditEnabled && form.paymentTerms === "")
+    set("paymentTerms", String(shipper.creditTermsDays));
 
   // A new caller: the shipper is created from the name (city defaults to the pickup city).
   const newShipperCity = form.newCity.trim() || form.pickup?.place.city?.trim() || "";
@@ -337,7 +338,7 @@ function BookingDesk() {
         loadingBy: form.loadingBy || null,
         unloadingBy: form.unloadingBy || null,
         instructions: form.instructions.trim() || null,
-        paymentTermsDays: toInt(form.paymentTerms) ?? 0,
+        paymentTermsDays: shipper?.creditEnabled ? (toInt(form.paymentTerms) ?? 0) : 0,
         farePaise,
         quantity: toInt(form.quantity) ?? 1,
         confirmedVia: form.confirmedVia,
@@ -635,13 +636,15 @@ function BookingDesk() {
                 value={form.unloadingBy}
                 onChange={(v) => set("unloadingBy", v)}
               />
-              <TextField
-                id="desk-terms"
-                label="Payment terms (days)"
-                inputMode="numeric"
-                value={form.paymentTerms}
-                onChange={(e) => set("paymentTerms", e.target.value.replace(/\D/g, ""))}
-              />
+              {shipper?.creditEnabled ? (
+                <TextField
+                  id="desk-terms"
+                  label="Payment terms (days)"
+                  inputMode="numeric"
+                  value={form.paymentTerms}
+                  onChange={(e) => set("paymentTerms", e.target.value.replace(/\D/g, ""))}
+                />
+              ) : null}
               <TextField
                 id="desk-quantity"
                 label="Trucks"
@@ -1025,7 +1028,9 @@ function ShipperSidePanel({
             <dl className="grid grid-cols-[7rem_1fr] gap-x-2 gap-y-0.5">
               <dt className="text-muted-foreground">Credit</dt>
               <dd>
-                {shipper.creditTermsDays} days · limit {formatRupees(shipper.creditLimitPaise)}
+                {shipper.creditEnabled
+                  ? `${shipper.creditTermsDays} days · limit ${formatRupees(shipper.creditLimitPaise)}`
+                  : "None: customers pay per trip"}
               </dd>
               <dt className="text-muted-foreground">Dues</dt>
               <dd className={cn(shipper.duesPaise > 0 && "text-warning")}>

@@ -8,6 +8,7 @@ import { Logo } from "@truckbuck/ui/logo";
 
 import { env } from "@/env";
 import { canBook, seesMoney } from "@/lib/api";
+import { homeFor, isOwnerPath, ownerHome } from "@/lib/format";
 import { dropOthersAlerts, turnAlertsOff } from "@/lib/push";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -31,11 +32,16 @@ export function Layout() {
     queryFn: () => api.me(),
     enabled: session.data === true,
   });
-  const ready = me.data?.next === "ready";
-  const owner = me.data?.next === "owner";
-  const role = me.data?.company?.role;
+  const active = me.data?.next === "ready" || me.data?.next === "owner";
+  const company = active ? me.data?.company : null;
+  const ownTrucks = active ? me.data?.owner : null;
+  // Someone with both businesses sees one menu at a time, by the page they are on.
+  const owner = Boolean(ownTrucks) && (!company || isOwnerPath(pathname));
+  const ready = Boolean(company) && !owner;
+  const both = Boolean(company && ownTrucks);
+  const role = company?.role;
 
-  const registered = ready || owner;
+  const registered = active;
   useEffect(() => {
     // Best effort: a phone that changed hands must not keep the last person's alerts.
     if (registered) dropOthersAlerts(api).catch(() => undefined);
@@ -99,6 +105,14 @@ export function Layout() {
               </NavLink>
             </nav>
           ) : null}
+          {both ? (
+            <Link
+              to={owner ? homeFor(role) : ownerHome(ownTrucks?.status)}
+              className="rounded-md border border-border px-3 py-2 text-sm font-semibold hover:bg-surface-muted"
+            >
+              {owner ? "Switch to booking" : "Switch to my trucks"}
+            </Link>
+          ) : null}
           {session.data ? (
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               Sign out
@@ -110,15 +124,34 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted-foreground">
-        {me.data?.company ? <p>Booking for {me.data.company.name}</p> : null}
-        {me.data?.owner ? <p>Signed in for {me.data.owner.name}</p> : null}
+        {me.data?.company && !owner ? <p>Booking for {me.data.company.name}</p> : null}
+        {me.data?.owner && !ready ? <p>Signed in for {me.data.owner.name}</p> : null}
+        {company && !ownTrucks ? (
+          <p>
+            <Link className="inline-block py-1.5 text-link underline" to="/owner/join">
+              Have your own trucks? Find loads for them
+            </Link>
+          </p>
+        ) : null}
+        {ownTrucks && !company ? (
+          <p>
+            <Link
+              className="inline-block py-1.5 text-link underline"
+              to={me.data?.has_invite ? "/invite" : "/company"}
+            >
+              {me.data?.has_invite
+                ? "A company has invited you to book trucks"
+                : "Need to send goods? Book trucks too"}
+            </Link>
+          </p>
+        ) : null}
         <p>
           <Link
             className="inline-block py-1.5 text-link underline"
             to="/help"
             state={{ from: pathname }}
           >
-            {ready || owner ? "Help, or report a problem" : "Step-by-step help"}
+            {registered ? "Help, or report a problem" : "Step-by-step help"}
           </Link>
         </p>
         <p>

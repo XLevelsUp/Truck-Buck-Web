@@ -101,6 +101,15 @@ export const ROLE_TEXT: Record<TeamRole, { label: string; detail: string }> = {
   accounts: { label: "Accounts", detail: "Invoices, payments and refunds; no booking" },
 };
 
+/** Where a truck owner starts: papers until they are checked, then the load board. */
+export const ownerHome = (status: string | undefined) =>
+  status === "active" ? "/loads" : "/papers";
+
+const OWNER_PATHS = ["/loads", "/trips", "/fleet", "/papers", "/earnings", "/owner"];
+/** Is this one of the truck owner pages? */
+export const isOwnerPath = (path: string) =>
+  OWNER_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+
 /** Rupees typed by the customer → paise, or null if it is not a plain amount. */
 export function toPaise(value: string): number | null {
   const clean = value.replace(/[,\s₹]/g, "");

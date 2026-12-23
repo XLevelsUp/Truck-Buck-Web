@@ -45,8 +45,20 @@ const CATALOGUE: Catalogue = {
     { slug: "bengaluru", name: "Bengaluru", state: "Karnataka" },
   ],
   trucks: [
-    { slug: "lcv-14ft", name: "14 ft truck", payload_tonnes: 4, length_ft: 14, body_type: "open" },
-    { slug: "mcv-20ft", name: "20 ft truck", payload_tonnes: 7, length_ft: 20, body_type: "open" },
+    {
+      slug: "truck-22ft",
+      name: "Truck 22 ft",
+      payload_tonnes: 9,
+      length_ft: 22,
+      body_type: "closed",
+    },
+    {
+      slug: "mcv-20ft",
+      name: "Truck 20 ft",
+      payload_tonnes: 7,
+      length_ft: 20,
+      body_type: "closed",
+    },
   ],
 };
 
@@ -154,6 +166,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
           }
         : null,
       owner_grant: state.ownerWorld.owner ? null : state.ownerWorld.grant,
+      has_invite: state.invites.length > 0,
       next: !state.profile
         ? "sign_up"
         : state.profile.status !== "active"
@@ -170,7 +183,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     };
   }
   function member() {
-    if (me().next !== "ready") throw new PortalError("Finish signing up first", "not_registered");
+    if (!me().company) throw new PortalError("Finish signing up first", "not_registered");
   }
   function role(roles: (r: string | undefined) => boolean) {
     member();
@@ -295,7 +308,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       cancel: {
         allowed: free,
         charge_paise: free ? 0 : null,
-        label: free ? "Before a truck is assigned" : null,
+        label: free ? "Before a truck owner accepts" : null,
         sample: true,
         reasons: FAKE_CANCEL_REASONS,
       },
@@ -322,7 +335,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     if (!truck || from.slug === to.slug) {
       throw new PortalError("Choose two different cities and a truck", "invalid_route");
     }
-    const preTax = truck.slug === "lcv-14ft" ? 1_850_000 : 2_600_000;
+    const preTax = truck.slug === "truck-22ft" ? 1_850_000 : 2_600_000;
     return {
       truck: { slug: truck.slug, name: truck.name },
       from: { slug: from.slug, name: from.name },
@@ -391,11 +404,17 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       if (fullName.trim().length < 2) throw new PortalError("Enter your full name", "invalid_name");
       state.profile ??= { full_name: fullName.trim(), roles: [role], status: "active" };
     },
+    async addRole(role) {
+      await tick();
+      guard("addRole");
+      if (state.profile && !state.profile.roles.includes(role)) state.profile.roles.push(role);
+    },
     async registerCompany({ company, city, gstin }) {
       await tick();
       guard("registerCompany");
-      if (me().next === "ready") return me();
-      if (me().next !== "company") throw new PortalError('Choose "I book trucks" first');
+      if (state.company) return me();
+      if (!state.profile?.roles.includes("shipper"))
+        throw new PortalError('Choose "I book trucks" first');
       if (gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) {
         throw new PortalError("That GSTIN is not valid", "invalid_gstin");
       }
@@ -642,8 +661,6 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         online: m.online,
         bank_transfer_possible: m.online.test_mode || m.virtualAccount !== null,
         refund_days: 7,
-        topup_min_paise: 10_000,
-        topup_max_paise: 100_000_000,
         terms_are_sample: true,
         role: state.company?.role ?? "owner",
       });
@@ -678,12 +695,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         );
       }
       let amount = 0;
-      if (input.purpose === "wallet") {
-        if (input.amountPaise < 10_000 || input.amountPaise > 100_000_000) {
-          throw new PortalError("Enter between ₹100 and ₹10,00,000", "bad_amount");
-        }
-        amount = input.amountPaise;
-      } else if (input.purpose === "invoices") {
+      if (input.purpose === "invoices") {
         amount = state.money.invoices
           .filter((i) => input.invoiceIds.includes(i.id))
           .reduce((sum, i) => sum + i.outstanding_paise, 0);
@@ -734,9 +746,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
             ? state.money.invoices
                 .filter((i) => i.booking_ref === input.bookingRef)
                 .map((i) => i.id)
-            : input.purpose === "wallet"
-              ? []
-              : null,
+            : null,
         input.purpose === "advance" ? input.bookingRef : null,
       );
       order.status = "paid";
@@ -921,7 +931,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       ...trip.cancel,
       allowed: true,
       charge_paise: 185_000,
-      label: "After the truck is assigned",
+      label: "The truck has travelled about 40 km, both ways",
     };
   }
 

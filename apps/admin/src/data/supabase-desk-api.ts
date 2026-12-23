@@ -301,6 +301,7 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
         name: String(raw.name),
         status: String(raw.status),
         notes: (raw.notes as string | null) ?? null,
+        creditEnabled: raw.credit_enabled === true,
         creditTermsDays: Number(raw.credit_terms_days ?? 0),
         creditLimitPaise: Number(raw.credit_limit_paise ?? 0),
         preferredLanguage:

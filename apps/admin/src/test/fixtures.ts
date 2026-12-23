@@ -63,7 +63,7 @@ export function leadDetail(overrides: Partial<LeadDetail> = {}): LeadDetail {
     assignedTo: null,
     isTest: true,
     clientAccountId: ACCOUNT_ID,
-    truckTypeSlug: "lcv-14ft",
+    truckTypeSlug: "truck-22ft",
     pickupDate: null,
     weightTonnes: 4,
     material: "Steel coils",
@@ -91,7 +91,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     ref: "TB-BK-000001",
     status: "in_transit",
     pickup_window_start: new Date().toISOString(),
-    truck_type_slug: "lcv-14ft",
+    truck_type_slug: "truck-22ft",
     material: "Steel coils",
     shipper_fare_paise: 2_000_000,
     margin_paise: 300_000,
@@ -176,7 +176,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
         phoneMasked: "+91 •••••• 3210",
         pickupText: "Erode",
         dropText: "Chennai",
-        truckTypeSlug: "lcv-14ft",
+        truckTypeSlug: "truck-22ft",
         pickupDate: null,
         status: "new" as EnquiryStatus,
         assignedTo: null as string | null,
@@ -234,7 +234,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
   const deskApi: DeskApi = {
     listTruckTypes: () =>
       Promise.resolve([
-        { slug: "lcv-14ft", name: "LCV 14 ft", payloadTonnes: 4 },
+        { slug: "truck-22ft", name: "Truck 22 ft", payloadTonnes: 9 },
         { slug: "mcv-20ft", name: "Truck 20 ft", payloadTonnes: 7 },
       ]),
     listEnquiryInbox: (_account, scope, staffId) =>
@@ -308,6 +308,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
         name: "Om Steel Works",
         status: "active",
         notes: "Gate closes at 6 pm",
+        creditEnabled: false,
         creditTermsDays: 15,
         creditLimitPaise: 50_000_000,
         preferredLanguage: "ta",
@@ -341,7 +342,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
       Promise.resolve({
         shipperId: "shipper-1",
         shipperName: "Om Steel Works",
-        truckTypeSlug: "lcv-14ft",
+        truckTypeSlug: "truck-22ft",
         material: "Steel coils",
         weightTonnes: 4,
         packages: null,
@@ -375,7 +376,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
           ref: "TB-BK-000001",
           status: "confirmed",
           pickupWindowStart: new Date().toISOString(),
-          truckTypeSlug: "lcv-14ft",
+          truckTypeSlug: "truck-22ft",
           shipperName: "Om Steel Works",
           fromCity: "Erode",
           toCity: "Chennai",

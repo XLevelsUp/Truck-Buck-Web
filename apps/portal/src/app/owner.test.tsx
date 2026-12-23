@@ -22,10 +22,10 @@ async function seededOwner({ verified = false } = {}) {
     owner_name: "Ravi Kumar",
     pan: "ABCDE1234F",
     city: "Coimbatore",
-    truck_types: ["lcv-14ft"],
+    truck_types: ["truck-22ft"],
     lanes: [{ from: "Coimbatore", to: "Chennai" }],
   });
-  const fleet = await api.addTruck({ vehicle_number: "TN38AB1234", truck_type: "lcv-14ft" });
+  const fleet = await api.addTruck({ vehicle_number: "TN38AB1234", truck_type: "truck-22ft" });
   const truck = fleet.trucks[0]!.id;
   for (const docType of ["rc", "insurance", "permit", "fitness"] as const)
     await api.uploadPaper({
@@ -77,17 +77,19 @@ afterEach(() => open.mockRestore());
 
 describe("truck owner portal", () => {
   it("registers an owner, who can look at loads but not accept them yet", async () => {
-    const { user, router } = renderPortal("/loads", OWNER);
+    const { user, router, state } = renderPortal("/loads", OWNER);
     await screen.findByRole("heading", { name: "Find loads for your trucks" });
     await user.type(screen.getByLabelText(/Company or trading name/), "Ravi Transport");
     await user.type(screen.getByLabelText(/Owner's name/), "Ravi Kumar");
     await user.type(screen.getByLabelText(/^PAN/), "abcde1234f");
     await user.type(screen.getByLabelText(/^Home city/), "Coimbatore");
-    await user.click(await screen.findByRole("checkbox", { name: "14 ft truck" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Truck 22 ft" }));
     await user.type(screen.getByLabelText("Route 1 from"), "Coimbatore");
+    await user.type(screen.getByLabelText(/Referral code/), " RAVI10 ");
     await user.click(screen.getByRole("button", { name: "Register and continue" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/papers"));
+    expect(state.ownerWorld.referralCode).toBe("RAVI10");
     expect(
       await screen.findByText("Still needed before we can check your papers:"),
     ).toBeInTheDocument();
@@ -262,5 +264,63 @@ describe("truck owner portal", () => {
   it("keeps shippers off the owner pages", async () => {
     const { router } = renderPortal("/loads", READY);
     await waitFor(() => expect(router.state.location.pathname).toBe("/book"));
+  });
+});
+
+describe("one number, both businesses", () => {
+  it("lets a customer add their own trucks and switch between the two", async () => {
+    const { user, router, state } = renderPortal("/bookings", {
+      ...READY,
+      profile: { full_name: "Asha Kumar", roles: ["shipper"], status: "active" },
+    });
+    await user.click(await screen.findByRole("link", { name: /Have your own trucks/ }));
+    await user.type(await screen.findByLabelText(/Company or trading name/), "Asha Transport");
+    await user.type(screen.getByLabelText(/Owner's name/), "Asha Kumar");
+    await user.type(screen.getByLabelText(/^PAN/), "ABCDE1234F");
+    await user.type(screen.getByLabelText(/^Home city/), "Coimbatore");
+    await user.click(await screen.findByRole("checkbox", { name: "Truck 22 ft" }));
+    await user.click(screen.getByRole("button", { name: "Register and continue" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/papers"));
+    expect(state.profile?.roles).toEqual(["shipper", "transporter"]);
+
+    // One menu at a time.
+    expect(screen.getByRole("link", { name: "Find loads" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "My bookings" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Switch to booking" }));
+    await screen.findByRole("heading", { name: "Book a truck" });
+    expect(screen.queryByRole("link", { name: "Find loads" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Switch to my trucks" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/papers"));
+  });
+
+  it("lets a truck owner start booking trucks", async () => {
+    const seed = await seededOwner({ verified: true });
+    const { user, router } = renderPortal("/loads", seed.state);
+    await user.click(await screen.findByRole("link", { name: /Book trucks too/ }));
+    await user.type(await screen.findByLabelText(/Company or trading name/), "Ravi Traders");
+    await user.type(screen.getByLabelText(/^City/), "Coimbatore");
+    await user.click(screen.getByRole("button", { name: "Save and continue" }));
+    await screen.findByRole("heading", { name: "Book a truck" });
+    expect(seed.state.profile?.roles).toEqual(["transporter", "shipper"]);
+    await user.click(screen.getByRole("link", { name: "Switch to my trucks" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/loads"));
+  });
+
+  it("offers an owner's waiting company invitation", async () => {
+    const seed = await seededOwner();
+    seed.state.invites = [
+      {
+        id: "i1",
+        company: "Asha Textiles",
+        city: "Coimbatore",
+        role: "booker",
+        invited_by: "Asha",
+        expires_at: "2027-12-31T00:00:00Z",
+      },
+    ];
+    const { user, router } = renderPortal("/papers", seed.state);
+    await user.click(await screen.findByRole("link", { name: /invited you to book trucks/ }));
+    await user.click(await screen.findByRole("button", { name: "Decline" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/papers"));
   });
 });

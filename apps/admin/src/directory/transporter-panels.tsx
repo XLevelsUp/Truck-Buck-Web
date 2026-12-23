@@ -295,8 +295,6 @@ function KycList({ checks }: { checks: KycCheck[] }) {
 // Trucks
 // ---------------------------------------------------------------------------
 
-const TRUCK_TYPES = ["lcv-14ft", "mcv-20ft", "container-32ft", "open"];
-
 export function TrucksPanel({ row }: { row: RecordRow }) {
   const canEdit = usePermission("transporters.edit");
   const canCheck = usePermission(["verification.create", "transporters.edit"]);
@@ -437,6 +435,11 @@ function AddTruckDialog({
   const [city, setCity] = useState("");
   const [gps, setGps] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const truckTypes = useQuery({
+    queryKey: queryKeys.truckTypes(),
+    queryFn: api.listTruckTypes,
+    enabled: open,
+  });
 
   const add = useMutation({
     mutationFn: () =>
@@ -444,7 +447,7 @@ function AddTruckDialog({
         accountId: clientAccountId,
         transporterId,
         vehicleNumber: normaliseVehicleNumber(vehicle),
-        truckTypeSlug: type.trim(),
+        truckTypeSlug: type,
         capacityTonnes: capacity ? Number(capacity) : null,
         bodyType: null,
         permitType: permit || null,
@@ -479,7 +482,7 @@ function AddTruckDialog({
       error={error}
       onSubmit={() => {
         if (normaliseVehicleNumber(vehicle).length < 6) return setError("Enter the vehicle number");
-        if (!type.trim()) return setError("Enter the truck type");
+        if (!type) return setError("Pick the truck type");
         setError(null);
         add.mutate();
       }}
@@ -492,19 +495,17 @@ function AddTruckDialog({
         value={vehicle}
         onChange={(e) => setVehicle(e.target.value)}
       />
-      <TextField
-        id="truck-type"
-        label="Truck type"
-        list="truck-type-options"
-        autoComplete="off"
-        value={type}
-        onChange={(e) => setType(e.target.value)}
-      />
-      <datalist id="truck-type-options">
-        {TRUCK_TYPES.map((t) => (
-          <option key={t} value={t} />
-        ))}
-      </datalist>
+      <label htmlFor="truck-type" className="grid gap-1 text-sm font-medium">
+        Truck type
+        <SelectField id="truck-type" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">Pick a type</option>
+          {(truckTypes.data ?? []).map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.name}
+            </option>
+          ))}
+        </SelectField>
+      </label>
       <TextField
         id="truck-capacity"
         label="Capacity (tonnes)"

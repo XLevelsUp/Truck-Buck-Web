@@ -19,7 +19,7 @@ import { usePortalApi } from "@/app/api-context";
 import { Loading } from "@/app/gates";
 import { PageTitle } from "@/app/layout";
 import { TEAM_ROLES, type TeamRole } from "@/lib/api";
-import { homeFor, ROLE_TEXT, safeNext } from "@/lib/format";
+import { homeFor, ownerHome, ROLE_TEXT, safeNext } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
 
 export function TeamPage() {
@@ -217,7 +217,9 @@ export function InvitePage() {
         queryFn: () => api.me(),
         staleTime: 0,
       });
-      if (accept || me.next === "ready") {
+      if (!accept && me.owner && !me.has_invite) {
+        await navigate(ownerHome(me.owner.status), { replace: true });
+      } else if (accept || me.next === "ready") {
         const asked = params.get("next");
         await navigate(
           asked ? safeNext(asked, homeFor(me.company?.role)) : homeFor(me.company?.role),

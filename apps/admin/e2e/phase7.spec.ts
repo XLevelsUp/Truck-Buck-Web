@@ -93,7 +93,7 @@ test("assigning a truck queues the offer, truck and driver messages", async ({ b
   await expect(desk.getByRole("link", { name: `E2E Comms ${RUN}` })).toBeVisible();
   await pickPlace(desk, "Pickup", "Erode");
   await pickPlace(desk, "Drop", "Chennai");
-  await desk.locator("#desk-truck").selectOption("lcv-14ft");
+  await desk.locator("#desk-truck").selectOption("mcv-20ft");
   await expect(desk.getByText(/^TB-QT-/)).toBeVisible({ timeout: 15_000 });
   await desk.getByLabel("Call recording reference").fill(`REC-${RUN}`);
   await desk.keyboard.press("Control+Enter");

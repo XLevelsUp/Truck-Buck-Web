@@ -169,6 +169,10 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
         );
       }
     },
+    async addRole(role) {
+      const { error } = (await client.rpc("mobile_add_role", { p_role: role })) as RpcResult;
+      if (error) throw new PortalError("We could not update your account. Try again.");
+    },
     registerCompany: ({ company, city, gstin }) =>
       rpc("portal_register_shipper", MeSchema, {
         p_company: company,
@@ -258,11 +262,9 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
     },
     async createPaymentOrder(input) {
       const body =
-        input.purpose === "wallet"
-          ? { purpose: "wallet", amount_paise: input.amountPaise }
-          : input.purpose === "invoices"
-            ? { purpose: "invoices", invoice_ids: input.invoiceIds }
-            : { purpose: input.purpose, booking_ref: input.bookingRef };
+        input.purpose === "invoices"
+          ? { purpose: "invoices", invoice_ids: input.invoiceIds }
+          : { purpose: input.purpose, booking_ref: input.bookingRef };
       return PaymentOrderSchema.parse(
         await invoke({ action: "create_order", ...body }, "payments"),
       );

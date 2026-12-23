@@ -143,6 +143,27 @@ const factMoney = (label: string, key: string): Fact => ({
 const options = (values: readonly string[], label: (v: string) => string = humanize) =>
   values.map((value) => ({ value, label: label(value) }));
 
+/** For the filter only. The older types are no longer offered but old bookings use them. */
+const TRUCK_TYPES = {
+  "open-19ft": "Open body 19 ft",
+  "mcv-20ft": "20 ft",
+  "truck-22ft": "22 ft",
+  "truck-24ft": "24 ft",
+  "container-32ft-sxl": "32 ft SXL",
+  "container-32ft": "32 ft MXL",
+  "open-10-tyre": "10 tyre",
+  "open-12-tyre": "12 tyre",
+  "open-14-tyre": "14 tyre",
+  "open-16-tyre": "16 tyre",
+  "trailer-40ft": "Trailer 40 ft",
+  "mini-truck": "Mini truck (old)",
+  "pickup-8ft": "Pickup 8 ft (old)",
+  "lcv-14ft": "LCV 14 ft (old)",
+  "lcv-17ft": "LCV 17 ft (old)",
+  "open-body-22ft": "Open body 22 ft (old)",
+  "reefer-20ft": "Refrigerated 20 ft (old)",
+};
+
 // ---------------------------------------------------------------------------
 // Screens
 // ---------------------------------------------------------------------------
@@ -241,7 +262,7 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       {
         key: "truck_type_slug",
         label: "Truck",
-        options: options(["lcv-14ft", "mcv-20ft", "container-32ft"], (v) => v),
+        options: Object.entries(TRUCK_TYPES).map(([value, label]) => ({ value, label })),
       },
     ],
     recordTitle: (row) => str(nested(row, "shipper", "name")) || str(row.ref),
@@ -297,7 +318,6 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       },
       factMoney("Transporter cost", "transporter_cost_paise"),
       factMoney("Margin", "margin_paise"),
-      factText("Payment terms (days)", "payment_terms_days"),
       { label: "Transporter", value: (row) => str(nested(row, "transporter", "name")) || "—" },
       { label: "Vehicle", value: (row) => str(nested(row, "truck", "vehicle_number")) || "—" },
       {
@@ -337,13 +357,6 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       text("name", "Name"),
       text("gstin", "GSTIN", 140),
       text("preferred_language", "Language", 70),
-      {
-        header: "Credit",
-        cell: (row) => `${str(row.credit_terms_days)} d`,
-        csv: (row) => str(row.credit_terms_days),
-        width: 70,
-      },
-      money("credit_limit_paise", "Limit"),
       status(),
       when("updated_at", "Updated"),
     ],
@@ -361,8 +374,6 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       factText("GSTIN", "gstin"),
       factText("PAN", "pan"),
       { label: "Status", value: (row) => humanize(str(row.status)) },
-      factText("Credit terms (days)", "credit_terms_days"),
-      factMoney("Credit limit", "credit_limit_paise"),
       factText("Language", "preferred_language"),
       {
         label: "Tags",
@@ -441,6 +452,7 @@ export const SCREEN_VIEWS: Record<RecordScreen, ScreenView> = {
       factText("Status reason", "status_reason"),
       factText("Fleet size", "fleet_size"),
       factText("Rating", "rating"),
+      factText("Referral code", "referral_code"),
       factText("Notes", "notes"),
     ],
     sections: [

@@ -78,7 +78,7 @@ export function createFakeDispatchApi() {
       status: "confirmed",
       pickupWindowStart: new Date(Date.now() + 20 * 3_600_000).toISOString(),
       pickupWindowEnd: null,
-      truckTypeSlug: "lcv-14ft",
+      truckTypeSlug: "truck-22ft",
       shipperName: "Om Steel Works",
       fromCity: "Erode",
       toCity: "Chennai",
@@ -260,7 +260,7 @@ export function createFakeDispatchApi() {
           {
             id: "truck-1",
             vehicleNumber: "TN33AB5011",
-            truckTypeSlug: "lcv-14ft",
+            truckTypeSlug: "truck-22ft",
             status: "available",
             ok: true,
             reason: null,
@@ -268,7 +268,7 @@ export function createFakeDispatchApi() {
           {
             id: "truck-2",
             vehicleNumber: "TN33AB5012",
-            truckTypeSlug: "lcv-14ft",
+            truckTypeSlug: "truck-22ft",
             status: "available",
             ok: false,
             reason: "Documents not valid on the pickup date",
