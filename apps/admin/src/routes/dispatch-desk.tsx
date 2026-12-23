@@ -22,6 +22,7 @@ import type {
   OfferOutcome,
 } from "@/data/dispatch-api";
 import { queryKeys } from "@/data/query-keys";
+import { LoadBoardPanel } from "@/desk/load-board-panel";
 import { errorMessage } from "@/directory/directory-utils";
 import { INPUT_CLASS, Panel, TextField } from "@/directory/form-bits";
 import { FormDialog } from "@/directory/form-dialog";
@@ -309,6 +310,7 @@ function BookingDispatch({
       {offering ? (
         <CandidatesPanel booking={b} targetPaise={queueItem?.targetPaise ?? null} />
       ) : null}
+      {offering ? <LoadBoardPanel booking={b} /> : null}
       <OffersPanel booking={b} />
       {b.status === "accepted" ? <AssignPanel booking={b} /> : null}
       {b.status === "assigned" || b.status === "reached_pickup" ? (

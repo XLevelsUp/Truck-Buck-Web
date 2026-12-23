@@ -32,7 +32,7 @@ export function WelcomePage() {
       await client.invalidateQueries({ queryKey: queryKeys.me });
       const next = safeNext(params.get("next"));
       await navigate(
-        role === "shipper" ? `/company?next=${encodeURIComponent(next)}` : "/truck-owner",
+        role === "shipper" ? `/company?next=${encodeURIComponent(next)}` : "/owner/join",
         { replace: true },
       );
     },
@@ -218,21 +218,6 @@ export function CompanyPage() {
           </Button>
         </form>
       </Card>
-    </>
-  );
-}
-
-/** Truck owners sign in here too; their tools come in a later phase. */
-export function TruckOwnerPage() {
-  return (
-    <>
-      <PageTitle title="Thanks for joining">
-        Load booking for truck owners is coming to this site soon. Until then, our team will call
-        you with loads on your routes.
-      </PageTitle>
-      <Button asChild variant="secondary">
-        <a href={`${env.VITE_SITE_URL}/find-load`}>See how finding loads works</a>
-      </Button>
     </>
   );
 }

@@ -80,7 +80,9 @@ describe("sign in and sign up", () => {
     await user.click(screen.getByRole("radio", { name: "Find loads for my truck" }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByRole("heading", { name: "Thanks for joining" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Find loads for your trucks" }),
+    ).toBeInTheDocument();
     // They cannot reach the booking form.
     expect(screen.queryByRole("link", { name: "Book a truck" })).not.toBeInTheDocument();
   });

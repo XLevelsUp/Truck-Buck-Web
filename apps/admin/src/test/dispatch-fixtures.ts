@@ -3,6 +3,7 @@ import type {
   DispatchApi,
   DispatchCandidate,
   DispatchQueueItem,
+  LoadBoardState,
   OfferResponseInput,
 } from "@/data/dispatch-api";
 import { OpsError } from "@/lib/errors";
@@ -103,6 +104,15 @@ export function createFakeDispatchApi() {
     approvals: [] as { offerId: string; reason: string }[],
     assigned: [] as { truckId: string; driverId: string }[],
     changes: [] as { truckId: string; driverId: string; reason: string }[],
+    board: {
+      open: true,
+      setting: null,
+      autoOpen: true,
+      ratePaise: 1_760_000,
+      rateSet: false,
+      targetPaise: 1_760_000,
+      acceptedOnPortal: false,
+    } as LoadBoardState,
   };
 
   const accept = (offer: BookingOffer, rate: number) => {
@@ -317,6 +327,21 @@ export function createFakeDispatchApi() {
           })),
       ),
     dispatchMetrics: () => Promise.resolve([]),
+    loadBoard: () => Promise.resolve({ ...state.board }),
+    setLoadBoard: (_id, open, ratePaise) => {
+      if (ratePaise !== null && ratePaise >= MAX_COST)
+        return Promise.reject(
+          new OpsError("unknown", "The board rate must leave the minimum margin"),
+        );
+      state.board = {
+        ...state.board,
+        open,
+        setting: open,
+        ratePaise: ratePaise ?? state.board.targetPaise,
+        rateSet: ratePaise !== null,
+      };
+      return Promise.resolve({ ...state.board });
+    },
   };
   return { api, state };
 }

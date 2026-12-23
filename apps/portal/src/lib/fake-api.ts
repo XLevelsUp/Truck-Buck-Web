@@ -5,6 +5,7 @@
  * until a truck is assigned (then the sample slab charge, which must be
  * passed back), one answer to the truck check, trip papers and help; the
  * company's money (invoices, test payments, wallet, refunds) and its team.
+ * The truck owner side lives in fake-owner-api.ts.
  */
 import {
   type Account,
@@ -32,6 +33,7 @@ import {
   type TripDocument,
   type VirtualAccount,
 } from "./api";
+import { createFakeOwnerApi, emptyOwnerState, type FakeOwnerState } from "./fake-owner-api";
 import { fareWithGst } from "./format";
 
 export const FAKE_OTP = "123456";
@@ -88,6 +90,8 @@ export interface FakeState {
   openedInvoices: string[];
   /** Set to make the next call to that method fail with this error. */
   failNext: Partial<Record<keyof PortalApi, PortalError>>;
+  /** Truck owner: profile, fleet, load board, trips and payments. */
+  ownerWorld: FakeOwnerState;
 }
 
 export function createFakeApi(initial: Partial<FakeState> = {}) {
@@ -115,6 +119,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     invites: [],
     openedInvoices: [],
     failNext: {},
+    ownerWorld: emptyOwnerState(),
     ...initial,
   };
   const signOutListeners = new Set<() => void>();
@@ -134,17 +139,28 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       phone_masked: state.phone ? `${state.phone.slice(0, 5)}*****${state.phone.slice(-2)}` : null,
       profile: state.profile,
       company: state.company,
+      owner: state.ownerWorld.owner
+        ? {
+            name: state.ownerWorld.owner.name,
+            ref: state.ownerWorld.owner.ref,
+            status: state.ownerWorld.owner.status,
+            city: state.ownerWorld.owner.city,
+          }
+        : null,
+      owner_grant: state.ownerWorld.owner ? null : state.ownerWorld.grant,
       next: !state.profile
         ? "sign_up"
         : state.profile.status !== "active"
           ? "blocked"
           : state.company
             ? "ready"
-            : state.invites.length > 0
-              ? "invite"
-              : state.profile.roles.includes("shipper")
-                ? "company"
-                : "truck_owner",
+            : state.ownerWorld.owner
+              ? "owner"
+              : state.invites.length > 0
+                ? "invite"
+                : state.profile.roles.includes("shipper")
+                  ? "company"
+                  : "owner_signup",
     };
   }
   function member() {
@@ -314,7 +330,14 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     };
   }
 
+  const { verifyOwner, advanceOwnerTrip, payOwner, ...ownerApi } = createFakeOwnerApi(
+    state.ownerWorld,
+    me,
+    tick,
+  );
+
   const api: PortalApi = {
+    ...ownerApi,
     async isSignedIn() {
       await tick();
       return state.signedIn;
@@ -918,5 +941,14 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     return invoice;
   }
 
-  return { api, state, assignTruck, advanceTrip, issueInvoice };
+  return {
+    api,
+    state,
+    assignTruck,
+    advanceTrip,
+    issueInvoice,
+    verifyOwner,
+    advanceOwnerTrip,
+    payOwner,
+  };
 }

@@ -3,7 +3,13 @@ import { Navigate, type RouteObject } from "react-router";
 import { canBook, seesMoney } from "@/lib/api";
 import { BookPage } from "@/routes/book";
 import { BookingPage, BookingsPage } from "@/routes/bookings";
-import { CompanyPage, TruckOwnerPage, WelcomePage } from "@/routes/onboarding";
+import { CompanyPage, WelcomePage } from "@/routes/onboarding";
+import { FleetPage } from "@/routes/owner-fleet";
+import { OwnerJoinPage } from "@/routes/owner-join";
+import { LoadsPage } from "@/routes/owner-loads";
+import { EarningsPage } from "@/routes/owner-money";
+import { OwnerPapersPage } from "@/routes/owner-papers";
+import { OwnerTripPage, OwnerTripsPage } from "@/routes/owner-trips";
 import { PaymentsPage } from "@/routes/payments";
 import { SignInPage } from "@/routes/sign-in";
 import { InvitePage, TeamPage } from "@/routes/team";
@@ -30,8 +36,19 @@ export const routes: RouteObject[] = [
         children: [{ path: "company", element: <CompanyPage /> }],
       },
       {
-        element: <RequireCustomer step="truck_owner" />,
-        children: [{ path: "truck-owner", element: <TruckOwnerPage /> }],
+        element: <RequireCustomer step="owner_signup" />,
+        children: [{ path: "owner/join", element: <OwnerJoinPage /> }],
+      },
+      {
+        element: <RequireCustomer step="owner" />,
+        children: [
+          { path: "loads", element: <LoadsPage /> },
+          { path: "trips", element: <OwnerTripsPage /> },
+          { path: "trips/:ref", element: <OwnerTripPage /> },
+          { path: "fleet", element: <FleetPage /> },
+          { path: "papers", element: <OwnerPapersPage /> },
+          { path: "earnings", element: <EarningsPage /> },
+        ],
       },
       {
         element: <RequireCustomer step="ready" />,

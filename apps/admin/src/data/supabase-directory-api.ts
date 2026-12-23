@@ -8,8 +8,28 @@ import type {
   DocumentType,
   KycCheck,
   KycDocument,
+  OwnerAccess,
   RelatedQuery,
 } from "./directory-api";
+
+interface OwnerAccessRow {
+  id: string;
+  phone_masked: string | null;
+  contact: string | null;
+  joined: boolean;
+  claimed_at: string | null;
+  created_at: string;
+}
+
+const ownerAccessRows = (data: unknown): OwnerAccess[] =>
+  ((data ?? []) as OwnerAccessRow[]).map((r) => ({
+    id: r.id,
+    phoneMasked: r.phone_masked,
+    contact: r.contact,
+    joined: r.joined,
+    claimedAt: r.claimed_at,
+    createdAt: r.created_at,
+  }));
 
 const BUCKET = "kyc-documents";
 
@@ -473,6 +493,31 @@ export function createSupabaseDirectoryApi(supabase: OpsSupabase): DirectoryApi 
         .limit(limit);
       return unwrapRows(
         (await query) as { data: Record<string, unknown>[] | null; error: unknown },
+      );
+    },
+
+    async ownerAccess(transporterId) {
+      return ownerAccessRows(
+        unwrapRequired(await supabase.rpc("ops_owner_access", { p_transporter: transporterId })),
+      );
+    },
+
+    async grantOwnerAccess(transporterId, contactId) {
+      return ownerAccessRows(
+        unwrapRequired(
+          await supabase.rpc("ops_grant_owner_access", {
+            p_transporter: transporterId,
+            p_contact: contactId,
+          }),
+        ),
+      );
+    },
+
+    async revokeOwnerAccess(id, reason) {
+      return ownerAccessRows(
+        unwrapRequired(
+          await supabase.rpc("ops_revoke_owner_access", { p_id: id, p_reason: reason }),
+        ),
       );
     },
   };

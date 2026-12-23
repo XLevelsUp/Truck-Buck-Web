@@ -8,6 +8,7 @@ import type {
   CounterApproval,
   DispatchApi,
   DispatchCandidate,
+  LoadBoardState,
   OfferStatus,
   ScorePart,
 } from "./dispatch-api";
@@ -328,5 +329,44 @@ export function createSupabaseDispatchApi(supabase: OpsSupabase): DispatchApi {
         avgMarginPct: num(r.avg_margin_pct),
       }));
     },
+
+    async loadBoard(bookingId) {
+      return loadBoardState(
+        unwrapRequired(await supabase.rpc("ops_load_board", { p_booking: bookingId })),
+      );
+    },
+
+    async setLoadBoard(bookingId, open, ratePaise) {
+      return loadBoardState(
+        unwrapRequired(
+          await supabase.rpc("ops_set_load_board", {
+            p_booking: bookingId,
+            p_open: open,
+            ...(ratePaise === null ? {} : { p_rate_paise: ratePaise }),
+          }),
+        ),
+      );
+    },
+  };
+}
+
+function loadBoardState(data: unknown): LoadBoardState {
+  const d = data as {
+    open: boolean;
+    setting: boolean | null;
+    auto_open: boolean;
+    rate_paise: number | string | null;
+    rate_set: boolean;
+    target_paise: number | string | null;
+    accepted_on_portal: boolean;
+  };
+  return {
+    open: d.open,
+    setting: d.setting,
+    autoOpen: d.auto_open,
+    ratePaise: num(d.rate_paise),
+    rateSet: d.rate_set,
+    targetPaise: num(d.target_paise),
+    acceptedOnPortal: d.accepted_on_portal,
   };
 }

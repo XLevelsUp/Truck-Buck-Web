@@ -171,6 +171,19 @@ export interface DispatchMetricsRow {
   avgMarginPct: number | null;
 }
 
+/** A booking on the truck owners' load board (Phase 6). */
+export interface LoadBoardState {
+  open: boolean;
+  /** null: follows the account setting (auto_open). */
+  setting: boolean | null;
+  autoOpen: boolean;
+  /** The rate owners see: the board rate if set, else the target cost. */
+  ratePaise: number | null;
+  rateSet: boolean;
+  targetPaise: number | null;
+  acceptedOnPortal: boolean;
+}
+
 export interface DispatchApi {
   dispatchQueue: (accountId: string) => Promise<DispatchQueueItem[]>;
   dispatchBooking: (accountId: string, bookingId: string) => Promise<DispatchBooking | null>;
@@ -196,4 +209,11 @@ export interface DispatchApi {
   ) => Promise<void>;
   listCounterApprovals: (accountId: string) => Promise<CounterApproval[]>;
   dispatchMetrics: (accountId: string, from: string, to: string) => Promise<DispatchMetricsRow[]>;
+  loadBoard: (bookingId: string) => Promise<LoadBoardState>;
+  /** ratePaise null: owners see the target cost. */
+  setLoadBoard: (
+    bookingId: string,
+    open: boolean,
+    ratePaise: number | null,
+  ) => Promise<LoadBoardState>;
 }

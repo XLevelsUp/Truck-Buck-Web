@@ -147,6 +147,17 @@ export interface RelatedQuery {
   limit?: number;
 }
 
+/** A number that can sign in to the truck owner portal for a transporter (Phase 6). */
+export interface OwnerAccess {
+  id: string;
+  phoneMasked: string | null;
+  contact: string | null;
+  /** They have signed in and claimed it. */
+  joined: boolean;
+  claimedAt: string | null;
+  createdAt: string;
+}
+
 export interface DirectoryApi {
   quickCreateShipper: (
     accountId: string,
@@ -192,4 +203,8 @@ export interface DirectoryApi {
 
   /** Small related lists for record tabs (bookings of a shipper, its tickets, ...). */
   relatedRows: (query: RelatedQuery) => Promise<Record<string, unknown>[]>;
+
+  ownerAccess: (transporterId: string) => Promise<OwnerAccess[]>;
+  grantOwnerAccess: (transporterId: string, contactId: string) => Promise<OwnerAccess[]>;
+  revokeOwnerAccess: (id: string, reason: string) => Promise<OwnerAccess[]>;
 }

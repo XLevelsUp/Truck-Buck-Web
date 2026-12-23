@@ -68,6 +68,10 @@ export const queryKeys = {
     [accountId, "dispatch", "offers", bookingId] as const,
   assignable: (accountId: string, bookingId: string) =>
     [accountId, "dispatch", "assignable", bookingId] as const,
+  loadBoard: (accountId: string, bookingId: string) =>
+    [accountId, "dispatch", "load-board", bookingId] as const,
+  ownerAccess: (accountId: string, transporterId: string) =>
+    [accountId, "owner-access", transporterId] as const,
   counterApprovals: (accountId: string) => [accountId, "dispatch", "counter-approvals"] as const,
   dispatchMetrics: (accountId: string, from: string, to: string) =>
     [accountId, "dispatch", "metrics", from, to] as const,

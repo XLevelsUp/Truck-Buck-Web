@@ -11,6 +11,7 @@ import type {
   KycDocument,
   LeadDetail,
   LeadUpdate,
+  OwnerAccess,
   Place,
   QuoteRequest,
   RecordRow,
@@ -110,7 +111,15 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     rating: null,
     service_lanes: [],
     preferred_truck_types: [],
-    transporter_contacts: [],
+    transporter_contacts: [
+      {
+        id: "contact-1",
+        name: "Murugan",
+        phone_masked: "98•••••210",
+        preferred_language: "ta",
+        is_primary: true,
+      },
+    ],
     trucks: [],
     drivers: [],
   };
@@ -129,6 +138,7 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     transporters: transporter,
     shippers: shipper,
   };
+  let ownerAccess: OwnerAccess[] = [];
   let documents: KycDocument[] = [
     {
       id: "doc-1",
@@ -586,6 +596,26 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     findDuplicates: () => Promise.resolve([]),
     mergeRecords: () => Promise.resolve({}),
     relatedRows: () => Promise.resolve([]),
+    ownerAccess: () => Promise.resolve(structuredClone(ownerAccess)),
+    grantOwnerAccess: (_transporter, contactId) => {
+      if (ownerAccess.some((a) => a.id === `access-${contactId}`))
+        return Promise.reject(
+          new OpsError("invalid", "This number already has portal access", "duplicate"),
+        );
+      ownerAccess.push({
+        id: `access-${contactId}`,
+        phoneMasked: "98•••••210",
+        contact: "Murugan",
+        joined: false,
+        claimedAt: null,
+        createdAt: new Date().toISOString(),
+      });
+      return Promise.resolve(structuredClone(ownerAccess));
+    },
+    revokeOwnerAccess: (id) => {
+      ownerAccess = ownerAccess.filter((a) => a.id !== id);
+      return Promise.resolve(structuredClone(ownerAccess));
+    },
   };
   return {
     api,
@@ -598,6 +628,9 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
     statusChanges,
     bankRequests,
     desk,
+    get ownerAccess() {
+      return ownerAccess;
+    },
     dispatch: dispatch.state,
     trips: trips.state,
     comms: comms.state,

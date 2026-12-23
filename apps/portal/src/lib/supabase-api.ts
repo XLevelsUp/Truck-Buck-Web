@@ -22,6 +22,7 @@ import {
   TripSchema,
   VirtualAccountSchema,
 } from "./api";
+import { createOwnerApi } from "./supabase-owner-api";
 
 /**
  * The browser's Supabase client. It holds only the PUBLISHABLE key: every call
@@ -102,6 +103,12 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
   const parseBooking = (data: unknown): Booking => BookingSchema.parse(data);
 
   return {
+    ...createOwnerApi({
+      client,
+      call,
+      rpc,
+      documents: (body) => invoke(body, "trip-documents"),
+    }),
     async isSignedIn() {
       const { data } = await client.auth.getSession();
       return data.session !== null;

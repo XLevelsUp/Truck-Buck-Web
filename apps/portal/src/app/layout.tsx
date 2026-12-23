@@ -1,5 +1,5 @@
+import { type ReactNode, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
@@ -30,6 +30,7 @@ export function Layout() {
     enabled: session.data === true,
   });
   const ready = me.data?.next === "ready";
+  const owner = me.data?.next === "owner";
   const role = me.data?.company?.role;
 
   async function signOut() {
@@ -70,6 +71,25 @@ export function Layout() {
               ) : null}
             </nav>
           ) : null}
+          {owner ? (
+            <nav aria-label="Truck owner" className="flex flex-wrap gap-1">
+              <NavLink to="/loads" className={navClass}>
+                Find loads
+              </NavLink>
+              <NavLink to="/trips" className={navClass}>
+                My trips
+              </NavLink>
+              <NavLink to="/fleet" className={navClass}>
+                Trucks and drivers
+              </NavLink>
+              <NavLink to="/papers" className={navClass}>
+                Papers and bank
+              </NavLink>
+              <NavLink to="/earnings" className={navClass}>
+                Payments
+              </NavLink>
+            </nav>
+          ) : null}
           {session.data ? (
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               Sign out
@@ -82,6 +102,7 @@ export function Layout() {
       </main>
       <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted-foreground">
         {me.data?.company ? <p>Booking for {me.data.company.name}</p> : null}
+        {me.data?.owner ? <p>Signed in for {me.data.owner.name}</p> : null}
         {env.VITE_SUPPORT_PHONE ? (
           <p>
             Need help? Call{" "}
@@ -96,6 +117,9 @@ export function Layout() {
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
+  useEffect(() => {
+    document.title = `${title} · TruckBuck`;
+  }, [title]);
   return (
     <div className="mb-6 grid gap-1">
       <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>

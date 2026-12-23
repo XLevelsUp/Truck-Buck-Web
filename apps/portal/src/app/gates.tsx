@@ -27,14 +27,15 @@ const STEP_PATHS = {
   sign_up: "/welcome",
   invite: "/invite",
   company: "/company",
-  truck_owner: "/truck-owner",
+  owner_signup: "/owner/join",
+  owner: "/loads",
 } as const;
 
 /** Every page but sign-in: a session first, then the sign-up step the customer is on. */
 export function RequireCustomer({
   step,
 }: {
-  step: "sign_up" | "invite" | "company" | "truck_owner" | "ready";
+  step: "sign_up" | "invite" | "company" | "owner_signup" | "owner" | "ready";
 }) {
   const api = usePortalApi();
   const client = useQueryClient();
@@ -79,6 +80,17 @@ export function RequireCustomer({
   if (next !== step) {
     // Keep where they were going (e.g. a rate from the website) through sign-up.
     const asked = new URLSearchParams(location.search).get("next");
+    // Shippers and truck owners never share pages: each goes to their own home.
+    // Owners still sending papers start on the papers page; verified ones on the load board.
+    if (next === "owner")
+      return (
+        <Navigate
+          to={me.data.owner && me.data.owner.status !== "active" ? "/papers" : STEP_PATHS.owner}
+          replace
+        />
+      );
+    if (next === "ready" && step === "owner")
+      return <Navigate to={homeFor(me.data.company?.role)} replace />;
     const onward = step === "ready" ? here : safeNext(asked);
     const to = next === "ready" ? onward : `${STEP_PATHS[next]}?next=${encodeURIComponent(onward)}`;
     return <Navigate to={to} replace />;

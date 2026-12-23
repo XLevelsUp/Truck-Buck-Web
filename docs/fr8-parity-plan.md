@@ -429,6 +429,87 @@ Not built yet:
 
 **Done when:** a verified owner accepts a load, completes it and sees the payment, and two owners can never win the same load.
 
+#### Phase 6 build plan (22 December 2026)
+
+Builds on what the console already has: transporters, trucks and drivers, the verification desk, bank approvals,
+dispatch offers with "first acceptance wins", automatic payables, and payouts with UTR. The truck owner portal is a
+second side of the customer portal (`apps/portal`), chosen at sign-up ("I own trucks"), as client question 11 assumes;
+serving it at its own address is a deployment step. The mobile app's own truck owner sign-up is a separate project and
+is not changed.
+
+| Item                 | What gets built                                                                                                                                                                                                                                                                                                                            | Waits on the client for |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Register             | Company or trading name, owner name, PAN, home city, truck types and lanes. Creates the console transporter (documents pending) and links the login. A number the team already has on a transporter is not linked by itself: staff give it portal access from the transporter's page, and the owner joins on sign-in.                      | Nothing                 |
+| Trucks, drivers, KYC | Add trucks and drivers; upload PAN, Aadhaar (masked), bank proof, and each truck's RC, insurance, permit, fitness and PUC, and each driver's licence. Every file goes to the verification desk as it does today. Bank details go to finance approval. "Send for review" once the minimum is in. The checklist shows what is still missing. | Nothing                 |
+| Load board           | Open loads matched to the owner's truck types and lanes (declared lane, home city, or near the pickup), with route, truck type and date filters, return loads from where the owner's trucks are heading, and invitations at the top. Visible before KYC. Each shows the rate on offer (marked sample when the booking's price is sample).  | Nothing                 |
+| Accept               | Accept at the shown rate, first come or by invitation; decline an invitation with a reason. Needs an active (verified) owner, not blocked for that shipper, with a truck of the right type whose papers are valid on the pickup date. The booking is locked, so two owners can never both win; the loser is told it is taken.              | Nothing                 |
+| Assign, LR, POD      | Pick the truck and driver (same checks as the console), see the trip and the LR, upload the signed LR and the POD photos. The POD goes to the console's POD check.                                                                                                                                                                         | Nothing                 |
+| Payments             | Per trip: agreed rate, advance, balance, waiting charge, deductions with reasons, TDS, and paid amounts with UTR and date, from the payables and payouts finance already keeps.                                                                                                                                                            | Nothing                 |
+| Console              | Load board column on the dispatch desk: on or off per booking and the board rate. "Portal access" on a transporter. Offers accepted on the portal show as such; owner uploads show in the verification desk and POD check as they do now.                                                                                                  | Nothing                 |
+| Load alerts          | Not built: needs the WhatsApp template (as the LR on WhatsApp).                                                                                                                                                                                                                                                                            | WhatsApp template       |
+| Hiring charge (FR8)  | Not built: TruckBuck keeps the margin model until client question 12 is answered.                                                                                                                                                                                                                                                          | Decision                |
+
+Database: one migration with rollback, staging only. RLS tests prove that an owner sees only their own trucks, drivers,
+papers, trips and money; that shippers and staff cannot act as owners; that an unverified owner sees loads but cannot
+accept; that the second acceptance of a load is refused; and that a completed trip's payment shows with its UTR.
+
+#### Phase 6 build status (22 December 2026)
+
+Built and on staging, except load alerts and the hiring charge, which wait on the client as planned. Every rate an
+owner sees is marked sample.
+
+- **Database** (`20261225090000_portal_truck_owners`, applied to staging only; rollback in `supabase/rollbacks/`):
+  - Owner registration and joining. A number the team already has on a transporter cannot register by itself; staff
+    give it portal access (`transporter_portal_access`) and the owner joins on sign-in.
+  - Trucks, drivers, papers (to the verification desk), bank details (to finance approval) and "send for review".
+  - The load board: open loads matched by truck type, declared lane, home city and return loads, with invitations
+    first. Two new booking columns, `board_open` and `board_rate_paise`. A `load_board` setting per account (on by
+    default, provisional).
+  - Accepting locks the booking. The rate the owner saw is sent back and checked. Only an active owner with a ready
+    truck of the right type can accept, and the first acceptance wins.
+  - Assigning the truck and driver, the signed LR, the POD (source `owner`) and the owner's payables and payouts with
+    TDS and UTR.
+- **Edge Function** `trip-documents` (staging, version 2): the owner's LR PDF, signed files, and signed uploads for the
+  signed LR, POD photos and KYC papers. Every lookup runs as the caller first.
+- **Portal** (same app, chosen at sign-up with "Find loads for my truck"):
+  - Registration with PAN, city, truck types and routes, or one tap to join when our team gave access.
+  - Papers and bank: the checklist of what is missing, uploads with valid-until dates, bank details, and send for
+    checking. New owners land here; verified owners land on the load board.
+  - Trucks and drivers, each with their papers.
+  - Find loads: filters, invitations, accept after confirming the rate, decline with a reason. Before verification the
+    accept button is off and the page says why.
+  - My trips: pick the truck and driver, download the LR, upload the signed LR and the POD, and see this trip's money.
+  - Payments: due and paid totals, payments sent with TDS and UTR, and each trip's advance and balance.
+  - Owners and shippers never see each other's pages.
+- **Console**:
+  - A "Truck owner load board" panel on the dispatch desk: on or off per booking, and the board rate (refused if it
+    breaks the margin rule).
+  - A "Truck owner portal" panel on a transporter: give a contact access, see who has signed in, remove access with a
+    reason.
+  - PODs show who sent them, including the truck owner portal.
+
+Checks:
+
+- The RLS test `portal_owner.sql` (new) passes on staging and rolls back, and nothing it made remains. It covers:
+  - an owner sees only their own trucks, drivers, papers, trips and money;
+  - shippers, staff and known numbers cannot act as owners;
+  - an unverified owner sees loads but cannot accept;
+  - the second acceptance of a load is refused;
+  - a completed trip's payment shows with its UTR.
+- A focused check of `portal_me` on staging gives the right next step for each kind of user. The Phase 3 to 5 RLS tests
+  were not re-run in full.
+- The security advisor shows no Phase 6 function callable without signing in, and the new table is not flagged.
+- Typecheck is clean across the repo; ESLint is clean for the portal and the console.
+- Tests pass: portal 62, console 138. The portal and console build.
+- In the browser, on local test data: an owner's sign-up, registration and the papers page. Landing new owners on
+  Find loads instead of their papers was found and fixed there.
+
+Not built yet:
+
+- Load alerts (needs the WhatsApp template) and the hiring charge (needs the client's decision).
+- Serving the owner side at its own address (`loads.truckbuck.in`): a deployment step.
+- The rollback's dry run on staging did not run: its confirmation could not be shown.
+
 ### Phase 7: FASTag, e-way bill and hardening
 
 - **FASTag tracking** as another source in the trip timeline, through ULIP or a paid provider.

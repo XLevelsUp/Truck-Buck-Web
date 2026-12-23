@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@truckbuck/ui/tabs";
 import type { RecordRow } from "@/data/console-api";
 import { DocumentsPanel } from "@/directory/documents-panel";
 import { Panel } from "@/directory/form-bits";
+import { OwnerAccessPanel } from "@/directory/owner-access-panel";
 import { RelatedList } from "@/directory/related-list";
 import {
   BankPanel,
@@ -56,6 +57,7 @@ export function TransporterBody({ row, overview }: { row: RecordRow; overview: R
       </Panel>
       <KycPanel row={row} subjectType="transporter" />
       <BankPanel transporterId={row.id} />
+      <OwnerAccessPanel row={row} />
     </>
   );
 }

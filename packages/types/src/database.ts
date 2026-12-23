@@ -467,6 +467,8 @@ export type Database = {
           assigned_at: string | null
           auto_cascade: boolean
           billing_entity: NonNullable<Json>
+          board_open: boolean | null
+          board_rate_paise: number | null
           cancellation_charge_paise: number | null
           client_account_id: string
           confirmation_ref: string | null
@@ -512,6 +514,8 @@ export type Database = {
           assigned_at?: string | null
           auto_cascade?: boolean
           billing_entity?: NonNullable<Json>
+          board_open?: boolean | null
+          board_rate_paise?: number | null
           cancellation_charge_paise?: number | null
           client_account_id: string
           confirmation_ref?: string | null
@@ -556,6 +560,8 @@ export type Database = {
           assigned_at?: string | null
           auto_cascade?: boolean
           billing_entity?: NonNullable<Json>
+          board_open?: boolean | null
+          board_rate_paise?: number | null
           cancellation_charge_paise?: number | null
           client_account_id?: string
           confirmation_ref?: string | null
@@ -5177,6 +5183,77 @@ export type Database = {
           },
         ]
       }
+      transporter_portal_access: {
+        Row: {
+          active: boolean
+          claimed_at: string | null
+          client_account_id: string
+          created_at: string
+          created_by: string | null
+          granted_by: string | null
+          id: string
+          phone_e164: string
+          revoked_reason: string | null
+          transporter_id: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          claimed_at?: string | null
+          client_account_id: string
+          created_at?: string
+          created_by?: string | null
+          granted_by?: string | null
+          id?: string
+          phone_e164: string
+          revoked_reason?: string | null
+          transporter_id: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          claimed_at?: string | null
+          client_account_id?: string
+          created_at?: string
+          created_by?: string | null
+          granted_by?: string | null
+          id?: string
+          phone_e164?: string
+          revoked_reason?: string | null
+          transporter_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transporter_portal_access_client_account_id_fkey"
+            columns: ["client_account_id"]
+            isOneToOne: false
+            referencedRelation: "client_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_portal_access_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transporter_portal_access_transporter_id_client_account_id_fkey"
+            columns: ["transporter_id", "client_account_id"]
+            isOneToOne: false
+            referencedRelation: "transporters"
+            referencedColumns: ["id", "client_account_id"]
+          },
+        ]
+      }
       transporter_tds_declarations: {
         Row: {
           active: boolean
@@ -6382,6 +6459,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      ops_grant_owner_access: {
+        Args: { p_contact: string; p_transporter: string }
+        Returns: Json
+      }
       ops_gst_register: {
         Args: { p_account: string; p_from: string; p_to: string }
         Returns: Json
@@ -6444,6 +6525,7 @@ export type Database = {
         Args: { p_booking: string; p_id: string }
         Returns: undefined
       }
+      ops_load_board: { Args: { p_booking: string }; Returns: Json }
       ops_log_export: {
         Args: {
           p_account: string
@@ -6563,6 +6645,7 @@ export type Database = {
         }
         Returns: number
       }
+      ops_owner_access: { Args: { p_transporter: string }; Returns: Json }
       ops_payables: { Args: { p_account: string }; Returns: Json }
       ops_payout_file: {
         Args: { p_account: string; p_payouts: string[] }
@@ -6785,6 +6868,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      ops_revoke_owner_access: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
+      }
       ops_revoke_tracking_link: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
@@ -6901,6 +6988,10 @@ export type Database = {
       ops_set_deduction: {
         Args: { p_amount_paise: number; p_payable: string; p_reason: string }
         Returns: undefined
+      }
+      ops_set_load_board: {
+        Args: { p_booking: string; p_open: boolean; p_rate_paise?: number }
+        Returns: Json
       }
       ops_set_status: { Args: { p_status: string }; Returns: undefined }
       ops_set_tds_declaration: {

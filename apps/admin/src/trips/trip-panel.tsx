@@ -33,6 +33,7 @@ import { PodDialog, PodFileDialog, RaiseExceptionDialog } from "./trip-dialogs";
 import { TripPapersPanel } from "./trip-papers";
 import {
   allowedMoves,
+  POD_SOURCE_LABELS,
   podOpen,
   riskTone,
   ruleLabel,
@@ -463,6 +464,7 @@ function PodPanel({
               </span>
               <span className="text-xs text-muted-foreground">
                 Submitted {formatShortIST(p.createdAt)}
+                {POD_SOURCE_LABELS[p.source] ? ` by ${POD_SOURCE_LABELS[p.source]}` : ""}
               </span>
             </div>
             <p className="text-muted-foreground">

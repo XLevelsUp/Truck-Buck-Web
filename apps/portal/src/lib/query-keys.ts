@@ -12,4 +12,10 @@ export const queryKeys = {
   paymentOrder: (ref: string) => ["payment-order", ref] as const,
   team: ["team"] as const,
   invites: ["invites"] as const,
+  owner: ["owner"] as const,
+  fleet: ["fleet"] as const,
+  loads: (filters: object) => ["loads", filters] as const,
+  ownerTrips: ["owner-trips"] as const,
+  ownerTrip: (ref: string) => ["owner-trip", ref] as const,
+  ownerMoney: ["owner-money"] as const,
 };

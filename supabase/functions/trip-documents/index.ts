@@ -8,18 +8,24 @@
 //   { action: "file", ref, kind, id? }   customer: lr_signed | eway_bill | pod_file
 //   { action: "file", booking_id, kind } staff: lr_signed | eway_bill (audited)
 //   { action: "eway_upload", ref, mime } customer: a signed upload into their booking's folder
+//   { action: "owner_lr_pdf", ref }      truck owner (portal_owner_lr_document)
+//   { action: "owner_file", ref, kind, id? }   truck owner: lr_signed | pod_file
+//   { action: "owner_trip_upload", ref, kind, mime }   truck owner: lr_signed | pod
+//   { action: "owner_paper_upload", owner_type, owner_id, doc_type, mime }
+//                                        truck owner: a KYC paper into kyc-documents
 //
 // Security: every lookup runs as the caller, so the database decides who may
-// see what (a customer only reaches their own company's bookings, staff need
-// trips.view). Only then does the service role sign a 10-minute URL, and only
-// for the two private buckets below. Nothing is priced here: an LR carries no
-// fare.
+// see what (a customer only reaches their own company's bookings, a truck owner
+// only their own trips and fleet, staff need trips.view). Only then does the
+// service role sign a 10-minute URL, and only for the private buckets below.
+// Nothing is priced here: an LR carries no fare.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, type PDFFont, rgb, StandardFonts } from "npm:pdf-lib@1.17.1";
 
 const EXPIRES_IN_SECONDS = 600;
 const BUCKET = "trip-documents";
 const SIGNABLE = new Set(["trip-documents", "pod-files"]);
+const KYC_BUCKET = "kyc-documents";
 // Until the client approves the LR wording, every LR says it is a draft format.
 const LR_TERMS_APPROVED = false;
 const CORS = {
@@ -245,6 +251,9 @@ Deno.serve(async (req) => {
     kind?: string;
     id?: string;
     mime?: string;
+    owner_type?: string;
+    owner_id?: string;
+    doc_type?: string;
   };
   try {
     body = await req.json();
@@ -253,7 +262,13 @@ Deno.serve(async (req) => {
   }
   const byRef = typeof body.ref === "string" && REF.test(body.ref);
   const byBooking = typeof body.booking_id === "string" && UUID.test(body.booking_id);
-  if (byRef === byBooking) return json({ error: "Give ref or booking_id" }, 400);
+  const isOwner = typeof body.action === "string" && body.action.startsWith("owner_");
+  if (body.action === "owner_paper_upload") {
+    if (!(typeof body.owner_id === "string" && UUID.test(body.owner_id)))
+      return json({ error: "Bad owner id" }, 400);
+  } else if (isOwner ? !byRef || byBooking : byRef === byBooking) {
+    return json({ error: isOwner ? "Give ref" : "Give ref or booking_id" }, 400);
+  }
   if (body.id !== undefined && !(typeof body.id === "string" && UUID.test(body.id)))
     return json({ error: "Bad file id" }, 400);
 
@@ -273,10 +288,13 @@ Deno.serve(async (req) => {
   const fail = (error: { message: string; code?: string; hint?: string | null }) =>
     json({ error: error.message, code: error.hint ?? null }, statusFor(error.code));
 
-  if (body.action === "lr_pdf") {
-    const { data, error } = byRef
-      ? await asCaller.rpc("portal_lr_document", { p_ref: body.ref })
-      : await asCaller.rpc("ops_lr_document", { p_booking: body.booking_id });
+  if (body.action === "lr_pdf" || body.action === "owner_lr_pdf") {
+    const { data, error } =
+      body.action === "owner_lr_pdf"
+        ? await asCaller.rpc("portal_owner_lr_document", { p_ref: body.ref })
+        : byRef
+          ? await asCaller.rpc("portal_lr_document", { p_ref: body.ref })
+          : await asCaller.rpc("ops_lr_document", { p_booking: body.booking_id });
     if (error) return fail(error);
     const lr = data as LrDocument;
     const { error: uploadError } = await admin.storage
@@ -293,19 +311,29 @@ Deno.serve(async (req) => {
     });
   }
 
-  if (body.action === "file") {
-    const kinds = byRef ? ["lr_signed", "eway_bill", "pod_file"] : ["lr_signed", "eway_bill"];
+  if (body.action === "file" || body.action === "owner_file") {
+    const kinds = isOwner
+      ? ["lr_signed", "pod_file"]
+      : byRef
+        ? ["lr_signed", "eway_bill", "pod_file"]
+        : ["lr_signed", "eway_bill"];
     if (!body.kind || !kinds.includes(body.kind)) return json({ error: "Unknown file kind" }, 400);
-    const { data, error } = byRef
-      ? await asCaller.rpc("portal_document_file", {
+    const { data, error } = isOwner
+      ? await asCaller.rpc("portal_owner_trip_file", {
           p_ref: body.ref,
           p_kind: body.kind,
           p_id: body.id ?? null,
         })
-      : await asCaller.rpc("ops_trip_document_file", {
-          p_booking: body.booking_id,
-          p_kind: body.kind,
-        });
+      : byRef
+        ? await asCaller.rpc("portal_document_file", {
+            p_ref: body.ref,
+            p_kind: body.kind,
+            p_id: body.id ?? null,
+          })
+        : await asCaller.rpc("ops_trip_document_file", {
+            p_booking: body.booking_id,
+            p_kind: body.kind,
+          });
     if (error) return fail(error);
     const file = data as { bucket: string; path: string; name: string };
     if (!SIGNABLE.has(file.bucket)) return json({ error: "Not found" }, 404);
@@ -332,6 +360,40 @@ Deno.serve(async (req) => {
       .createSignedUploadUrl(path);
     if (signError || !signed) return json({ error: "The upload could not start. Try again" }, 500);
     return json({ path, token: signed.token });
+  }
+
+  if (body.action === "owner_trip_upload") {
+    if (body.kind !== "lr_signed" && body.kind !== "pod")
+      return json({ error: "Unknown upload" }, 400);
+    const { data, error } = await asCaller.rpc("portal_owner_trip_upload_path", {
+      p_ref: body.ref,
+      p_kind: body.kind,
+      p_mime: body.mime ?? "",
+    });
+    if (error) return fail(error);
+    const target = data as { bucket: string; path: string };
+    if (!SIGNABLE.has(target.bucket)) return json({ error: "Not found" }, 404);
+    const { data: signed, error: signError } = await admin.storage
+      .from(target.bucket)
+      .createSignedUploadUrl(target.path);
+    if (signError || !signed) return json({ error: "The upload could not start. Try again" }, 500);
+    return json({ bucket: target.bucket, path: target.path, token: signed.token });
+  }
+
+  if (body.action === "owner_paper_upload") {
+    const { data, error } = await asCaller.rpc("portal_owner_paper_path", {
+      p_owner_type: body.owner_type ?? "",
+      p_owner_id: body.owner_id,
+      p_doc_type: body.doc_type ?? "",
+      p_mime: body.mime ?? "",
+    });
+    if (error) return fail(error);
+    const path = data as string;
+    const { data: signed, error: signError } = await admin.storage
+      .from(KYC_BUCKET)
+      .createSignedUploadUrl(path);
+    if (signError || !signed) return json({ error: "The upload could not start. Try again" }, 500);
+    return json({ bucket: KYC_BUCKET, path, token: signed.token });
   }
 
   return json({ error: "Unknown action" }, 400);

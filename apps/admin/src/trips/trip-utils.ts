@@ -157,6 +157,15 @@ export const SOURCE_LABELS: Record<string, string> = {
   system: "System",
 };
 
+/** Who sent a POD in (pods.source). */
+export const POD_SOURCE_LABELS: Record<string, string> = {
+  agent: "our team",
+  whatsapp: "WhatsApp",
+  driver_app: "the driver app",
+  shipper: "the customer portal",
+  owner: "the truck owner portal",
+};
+
 /** Can a POD be added now: unloaded, or the last one was rejected. */
 export function podOpen(detail: TripDetail): boolean {
   return (
