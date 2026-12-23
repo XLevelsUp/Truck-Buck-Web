@@ -17,6 +17,7 @@ import { formatDateIST } from "@truckbuck/utils";
 import { usePortalApi } from "@/app/api-context";
 import { Loading } from "@/app/gates";
 import { PageTitle } from "@/app/layout";
+import { FilePicker } from "@/components/file-picker";
 import type { DocType, Lane, Owner, OwnerPaper, PaperOwner } from "@/lib/api";
 import {
   DATED_PAPERS,
@@ -25,7 +26,6 @@ import {
   ownerStatus,
   PAPER_LABELS,
   PAPER_STATUS,
-  UPLOAD_TYPES,
 } from "@/lib/owner-format";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -360,13 +360,7 @@ export function PaperRow({
         <form onSubmit={submit} noValidate className="grid gap-3">
           <Field label={`File for ${label}`} hint="PDF or photo, up to 10 MB.">
             {(control) => (
-              <input
-                {...control}
-                type="file"
-                accept={UPLOAD_TYPES.join(",")}
-                className="text-sm"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
+              <FilePicker control={control} onFiles={(files) => setFile(files[0] ?? null)} />
             )}
           </Field>
           {dated ? (

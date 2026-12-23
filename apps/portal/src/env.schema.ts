@@ -48,6 +48,15 @@ export const envSchema = z
     VITE_WHATSAPP_NUMBER: optionalPhone,
     VITE_SITE_URL: z._default(z.url({ protocol: /^https?$/ }), "https://truckbuck.in"),
     VITE_TERMS_VERSION: z._default(z.string().check(z.minLength(1), z.maxLength(20)), "2026-12"),
+    /** Web Push public key (VAPID). Empty: the portal offers no alerts. */
+    VITE_PUSH_PUBLIC_KEY: z._default(
+      z.string().check(
+        z.refine((v) => v === "" || /^B[A-Za-z0-9_-]{86}$/.test(v), {
+          error: "Must be empty or the PUBLIC push key (87 characters, starts with B)",
+        }),
+      ),
+      "",
+    ),
     /** In-memory backend for local development. Never in staging or production. */
     VITE_PORTAL_FAKE: flag,
   })

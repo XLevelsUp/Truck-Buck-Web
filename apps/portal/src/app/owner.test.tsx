@@ -195,6 +195,12 @@ describe("truck owner portal", () => {
     expect(await screen.findByText("Attach a photo or PDF of the signed POD")).toBeInTheDocument();
     await page.user.type(screen.getByLabelText(/Received by/), "Selvi");
     await page.user.upload(screen.getByLabelText(/POD photos or PDFs/), pdf("pod.pdf"));
+    // A photo from the camera is added to the picked file.
+    await page.user.upload(
+      screen.getByTestId("camera"),
+      new File(["x"], "photo.jpg", { type: "image/jpeg" }),
+    );
+    expect(await screen.findByText("Ready to send: pod.pdf, photo.jpg")).toBeInTheDocument();
     await page.user.click(screen.getByRole("button", { name: "Send POD" }));
     expect(await screen.findByText(/Received by Selvi/)).toBeInTheDocument();
 

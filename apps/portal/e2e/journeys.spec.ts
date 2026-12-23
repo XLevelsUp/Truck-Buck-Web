@@ -103,3 +103,9 @@ test("the help page opens without signing in and reads well", async ({ page }) =
   await expect(page.getByText("Yes, take the load")).toBeVisible();
   await checkScreen(page);
 });
+
+test("the app and alerts page opens and reads well", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page.getByText("Sign in to turn on alerts.")).toBeVisible();
+  await checkScreen(page);
+});

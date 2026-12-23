@@ -90,6 +90,8 @@ export interface FakeState {
   openedInvoices: string[];
   /** Problems reported about the portal itself. */
   problems: { message: string; page: string | null }[];
+  /** Browsers that get this person's alerts. */
+  devices: string[];
   /** Set to make the next call to that method fail with this error. */
   failNext: Partial<Record<keyof PortalApi, PortalError>>;
   /** Truck owner: profile, fleet, load board, trips and payments. */
@@ -121,6 +123,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     invites: [],
     openedInvoices: [],
     problems: [],
+    devices: [],
     failNext: {},
     ownerWorld: emptyOwnerState(),
     ...initial,
@@ -535,6 +538,19 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         url: `https://truckbuck.in/track/fake-${ref.toLowerCase()}-token`,
         expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
       };
+    },
+    async saveDevice({ endpoint }) {
+      await tick();
+      guard("saveDevice");
+      state.devices = [...new Set([...state.devices, endpoint])];
+    },
+    async removeDevice(endpoint) {
+      await tick();
+      state.devices = state.devices.filter((d) => d !== endpoint);
+    },
+    async hasDevice(endpoint) {
+      await tick();
+      return state.devices.includes(endpoint);
     },
     async reportProblem(message, page) {
       await tick();

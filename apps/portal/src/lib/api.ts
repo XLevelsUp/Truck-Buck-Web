@@ -423,6 +423,12 @@ export interface PortalApi extends OwnerApi {
   openHelp(ref: string, topic: HelpTopic, message: string): Promise<HelpTicket>;
   /** Something on the portal does not work: goes to the pilot team, not to a booking. */
   reportProblem(message: string, page: string | null): Promise<void>;
+
+  // Alerts on this browser (Web Push).
+  saveDevice(device: { endpoint: string; p256dh: string; auth: string }): Promise<void>;
+  removeDevice(endpoint: string): Promise<void>;
+  /** True when this browser gets the signed-in person's alerts. */
+  hasDevice(endpoint: string): Promise<boolean>;
   saveEwayBill(ref: string, input: EwayBillInput): Promise<Trip>;
   /** A short-lived link to open the paper. */
   documentUrl(ref: string, document: TripDocument): Promise<string>;

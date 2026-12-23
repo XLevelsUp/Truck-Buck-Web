@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from "react-router";
 
 import { canBook, seesMoney } from "@/lib/api";
+import { AppAlertsPage } from "@/routes/app-alerts";
 import { BookPage } from "@/routes/book";
 import { BookingPage, BookingsPage } from "@/routes/bookings";
 import { HelpPage } from "@/routes/help";
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/book" replace /> },
       { path: "sign-in", element: <SignInPage /> },
       { path: "help", element: <HelpPage /> },
+      { path: "app", element: <AppAlertsPage /> },
       {
         element: <RequireCustomer step="sign_up" />,
         children: [{ path: "welcome", element: <WelcomePage /> }],

@@ -9,6 +9,14 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { AppProviders } from "./app/providers";
 import { routes } from "./app/router";
 import type { PortalApi } from "./lib/api";
+import { watchInstall } from "./lib/install";
+
+watchInstall();
+// Not in development: it would sit between Vite and the page.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  // Without it the portal still works, only not offline and without alerts.
+  navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+}
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root element in index.html");

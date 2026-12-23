@@ -8,6 +8,7 @@ import { Logo } from "@truckbuck/ui/logo";
 
 import { env } from "@/env";
 import { canBook, seesMoney } from "@/lib/api";
+import { dropOthersAlerts, turnAlertsOff } from "@/lib/push";
 import { queryKeys } from "@/lib/query-keys";
 
 import { usePortalApi } from "./api-context";
@@ -34,7 +35,14 @@ export function Layout() {
   const owner = me.data?.next === "owner";
   const role = me.data?.company?.role;
 
+  const registered = ready || owner;
+  useEffect(() => {
+    // Best effort: a phone that changed hands must not keep the last person's alerts.
+    if (registered) dropOthersAlerts(api).catch(() => undefined);
+  }, [api, registered]);
+
   async function signOut() {
+    await turnAlertsOff(api).catch(() => undefined);
     await api.signOut();
     client.clear();
     await navigate("/sign-in", { replace: true });
@@ -105,8 +113,17 @@ export function Layout() {
         {me.data?.company ? <p>Booking for {me.data.company.name}</p> : null}
         {me.data?.owner ? <p>Signed in for {me.data.owner.name}</p> : null}
         <p>
-          <Link className="text-link underline" to="/help" state={{ from: pathname }}>
+          <Link
+            className="inline-block py-1.5 text-link underline"
+            to="/help"
+            state={{ from: pathname }}
+          >
             {ready || owner ? "Help, or report a problem" : "Step-by-step help"}
+          </Link>
+        </p>
+        <p>
+          <Link className="inline-block py-1.5 text-link underline" to="/app">
+            Install the app and turn on alerts
           </Link>
         </p>
         {env.VITE_SUPPORT_PHONE ? (

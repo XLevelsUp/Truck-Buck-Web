@@ -18,6 +18,7 @@ import { formatDateIST, formatDateTimeIST } from "@truckbuck/utils";
 import { usePortalApi } from "@/app/api-context";
 import { Loading } from "@/app/gates";
 import { Notice, PageTitle } from "@/app/layout";
+import { FilePicker } from "@/components/file-picker";
 import type { OwnerTrip, OwnerTripDocument } from "@/lib/api";
 import { amount, rupees } from "@/lib/format";
 import {
@@ -27,7 +28,6 @@ import {
   routeText,
   TO_DO_TEXT,
   tripStatus,
-  UPLOAD_TYPES,
 } from "@/lib/owner-format";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -344,13 +344,7 @@ function TripLr({ trip }: { trip: OwnerTrip }) {
                 hint="A photo or PDF of the LR signed at pickup, up to 10 MB."
               >
                 {(control) => (
-                  <input
-                    {...control}
-                    type="file"
-                    accept={UPLOAD_TYPES.join(",")}
-                    className="text-sm"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  />
+                  <FilePicker control={control} onFiles={(files) => setFile(files[0] ?? null)} />
                 )}
               </Field>
               {error ? (
@@ -492,16 +486,7 @@ function TripPod({ trip }: { trip: OwnerTrip }) {
             label="POD photos or PDFs"
             hint="The signed delivery copy. Up to 10 files, 10 MB each."
           >
-            {(control) => (
-              <input
-                {...control}
-                type="file"
-                multiple
-                accept={UPLOAD_TYPES.join(",")}
-                className="text-sm"
-                onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
-              />
-            )}
+            {(control) => <FilePicker control={control} multiple onFiles={setFiles} />}
           </Field>
           {error ? (
             <p className="text-sm font-medium text-danger" role="alert">

@@ -635,10 +635,58 @@ number sends no message. Team invitations and access given by staff work whether
 Checks: the `pilot_tools` rules test passes on staging. The rollback has not been run; only its rewrite of the three
 changed functions was checked.
 
+### Phase 8: The portal as a phone app
+
+**Goal:** customers and truck owners keep TruckBuck on their home screen, hear about changes without opening it, and send
+papers with the phone's camera.
+
+#### Phase 8 build plan (23 December 2026)
+
+FR8 has two store apps. TruckBuck's native app is a separate project, so this phase makes the portal itself installable
+from the browser. It uses the same login and pages. A native app can later use the same message queue with its own sender.
+
+| Need             | What gets built                                                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install          | App name, icons, an offline page and an "App and alerts" page with an install button, or the steps on an iPhone. No booking data is kept on the phone.                                                          |
+| Alerts, customer | Booking confirmed, truck assigned, truck at pickup, loaded, truck at drop, unloaded, invoice ready, cancelled. Trip alerts go to owners and bookers, invoice alerts to owners and accounts users.               |
+| Alerts, owner    | Load offered, truck confirmed on a trip, trip cancelled, POD accepted, payment sent.                                                                                                                            |
+| Privacy          | An alert shows the booking number and what happened, never an amount, address, name or phone number, as it can appear on a locked screen. Signing out stops alerts on that phone.                               |
+| Camera           | "Take a photo" next to each owner upload. Large photos are made smaller before sending, for weak signal.                                                                                                        |
+| Sending          | A queue in the database and a `push-send` function run by the scheduler. It sends only to the known push services of Chrome, Firefox, Edge and Safari. Off until the keys are set and the `push` setting is on. |
+
+Not in this phase: finding a paper's edges in a photo, alerts for every new load on a lane, and store listings.
+
+#### Phase 8 build status (23 December 2026)
+
+Built on staging, not on production. Alerts are off: they need keys and the setting below.
+
+- **Install:** app name, icons, offline page and the "App and alerts" page, linked at the bottom of every page. The phone
+  keeps only the offline page, no bookings.
+- **Alerts:** the queue, the triggers and the `push-send` function, which runs every minute when something waits. Three
+  tries, and nothing older than six hours is sent.
+- **Camera:** "Take a photo" on the owner's papers, signed LR and POD. Photos over 1.5 MB are made smaller first.
+
+To switch alerts on for staging:
+
+1. Make a key pair with `npx web-push generate-vapid-keys`. Keep the private key out of chat and out of the repository.
+2. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:` contact) as Edge Function secrets.
+3. Build the portal with `VITE_PUSH_PUBLIC_KEY` set to the public key.
+4. Store the function's address in the vault as `push_send_url`. It uses the existing `comms_cron_secret`.
+5. Set `push` to `{"enabled": true}` in the settings.
+
+Checks: the `portal_push` rules test passes on staging. The built portal was tried in Edge: the app details are valid, the
+offline page shows, and a test alert appears with a link only to our own pages.
+
+Not proven yet:
+
+- A real alert from `push-send` to a phone, which needs the keys. Encryption and delivery have not run at all.
+- Installing and taking photos on a real Android phone or iPhone. iPhones need the home screen app for alerts.
+- The payment sent and POD accepted alerts: they are built, but the rules test does not cover them.
+- The rollback has not been run.
+
 ### After the web
 
-The mobile apps come next, and reuse the same login, functions and rate engine. FR8's app-only extras (push notifications, camera
-scanning) belong there.
+The native mobile app is a separate project. It can reuse the same login, functions, rate engine and the alert queue from Phase 8.
 
 ---
 

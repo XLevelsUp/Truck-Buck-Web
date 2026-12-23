@@ -347,3 +347,11 @@ Check the grade after deploy at https://securityheaders.com. All the headers it 
 - [ ] Lead retention period from counsel (NFC-19), then schedule `prune_leads`.
 - [ ] Supabase Auth: turn on leaked password protection (Authentication → Policies).
 - [ ] Ops Console: Google sign-in set up in Supabase Auth for the staff domain; only real staff in the `truckbuck` account; the sandbox E2E password rotated, or the sandbox removed with `supabase/seed/ops_sandbox_remove.sql`.
+
+## Portal alerts (phase 8)
+
+- `portal_devices` and `push_messages` have no direct access for anyone; only functions read and write them.
+- A browser's push address must belong to Google, Mozilla, Apple or Microsoft, so `push-send` cannot be pointed elsewhere.
+- An alert carries the booking number and the step, never an amount, address, name or phone number.
+- Signing out removes the phone. A phone left subscribed by someone else is unsubscribed at the next sign-in.
+- The service worker keeps only the offline page and opens only this portal's own pages.

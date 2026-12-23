@@ -134,6 +134,15 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
       await client.auth.signOut();
     },
     me: () => rpc("portal_me", MeSchema),
+    async saveDevice({ endpoint, p256dh, auth }) {
+      await call("portal_save_device", { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth });
+    },
+    async removeDevice(endpoint) {
+      await call("portal_remove_device", { p_endpoint: endpoint });
+    },
+    async hasDevice(endpoint) {
+      return (await call("portal_has_device", { p_endpoint: endpoint })) === true;
+    },
     async reportProblem(message, page) {
       await call("portal_report_problem", {
         p_message: message,
