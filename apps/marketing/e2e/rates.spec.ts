@@ -9,9 +9,9 @@ import { expect, type Page, test } from "@playwright/test";
 const MOBILE = { width: 360, height: 740 };
 const LANE = "/truck-booking/chennai-to-bengaluru";
 /** Has sample trips, so it shows a market rate. */
-const MARKET = "lcv-14ft";
+const MARKET = "truck-22ft";
 /** Has none, so it shows the rate-card estimate. */
-const ESTIMATE = "mini-truck";
+const ESTIMATE = "trailer-40ft";
 
 const card = (page: Page, truck: string) => page.locator(`li[data-truck="${truck}"]`);
 

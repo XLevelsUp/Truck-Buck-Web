@@ -203,7 +203,7 @@ export const en = {
     },
     trucks: {
       title: "Trucks for every load",
-      lead: "From mini trucks to large containers. Pick by size and payload.",
+      lead: "From 19 ft open trucks to 40 ft trailers. Pick by size and payload.",
       payload: "Payload",
       length: "Length",
       tonnes: "{value} tonnes",
@@ -1406,7 +1406,7 @@ export const en = {
     meta: {
       title: "Truck types",
       description:
-        "Mini trucks to large containers: sizes, payloads and what fits. Pick the right truck and get a fare.",
+        "19 ft open trucks to 40 ft trailers: sizes, payloads and what fits. Pick the right truck and get a fare.",
     },
     title: "Truck types",
     listTitle: "All trucks we book",

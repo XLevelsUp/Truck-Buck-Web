@@ -684,13 +684,40 @@ Not proven yet:
 - The payment sent and POD accepted alerts: they are built, but the rules test does not cover them.
 - The rollback has not been run.
 
+### Phase 9: FR8's choices, group 1
+
+**Goal.** The decisions of 23 December 2026 ([app-team-sync.md](app-team-sync.md), section 7) that do not wait for the client.
+The hiring charge is not in this group: its amount, GST and visibility are still open.
+
+**Status.** Built. Migration `20270104090000_fr8_alignment.sql` was applied to **staging only** on 23 December 2026. The new rules
+test `fr8_alignment.sql` passed there, as did checks of the changed parts of booking, cancellation, invoices, owner access and
+top-up, and a trial of the rollback; all were rolled back. The older rules tests that were edited have not been run in full: the
+`Database` workflow does that when the branch is pushed.
+
+| Part          | What changes                                                                                                                                                                                                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trucks        | FR8's eleven types, nine of them new, each with our own sample rate card. The six types FR8 does not offer are hidden, not deleted: old bookings and trucks keep them. Owners cannot add a truck of a hidden type. Old website truck pages redirect to `/trucks`                                   |
+| Cancellation  | Free until a truck is on its way. Then the kilometres travelled since it was assigned, both ways, at a rate by truck class, plus halting; never more than the fare. Not online once loaded. Distance is a straight line between the truck's locations; with no location, a sample 25 km is counted |
+| Halting       | By started day after the free hours, rising over the first three days, by truck class                                                                                                                                                                                                              |
+| Wallet        | Refunds only. The portal no longer offers "Add money" and the database refuses it. Money already in a wallet can still be used or refunded                                                                                                                                                         |
+| No credit     | Staff bookings get no credit days, invoices are due after 7 days (sample), and the panel no longer shows credit terms. A credit hold still blocks a customer                                                                                                                                       |
+| Both roles    | One number can book trucks and run its own, with a switch in the header. A person who books for a company never sees or takes that company's loads as a truck owner, because they would see both prices                                                                                            |
+| Referral code | Optional when a truck owner signs up, shown on the transporter's record. No reward                                                                                                                                                                                                                 |
+
+The amounts are in two settings per account, `trip_charges` and `customer_credit`, both marked sample.
+
 ### After the web
 
 The native mobile app is a separate project. It can reuse the same login, functions, rate engine and the alert queue from Phase 8.
+What the app team has built, where it clashes with the portal and what is still to be agreed: [app-team-sync.md](app-team-sync.md).
 
 ---
 
 ## 5. What we need from the client
+
+Questions 2, 6, 11 and 12 were answered on 23 December 2026, and 8 and 10 in part: FR8's truck list only, online booking on top of
+agents, one portal with both roles, a hiring charge, FR8's terms and charging method, and a refunds-only wallet. Details and what is
+still open: [app-team-sync.md, section 7](app-team-sync.md#7-decisions-taken-on-23-december-2026). What is built so far: Phase 9. The hiring charge is not.
 
 **Blocks Phase 1 or 2**
 

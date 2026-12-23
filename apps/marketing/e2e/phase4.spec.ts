@@ -45,7 +45,7 @@ test.describe("transporter application on a 360px phone", () => {
       timeout: 10_000,
     });
     await form.getByText("2–5", { exact: true }).tap();
-    await form.getByText("LCV 14 ft", { exact: true }).tap();
+    await form.getByText("Truck 22 ft", { exact: true }).tap();
     await form.getByText("Container 32 ft MXL", { exact: true }).tap();
     await form.getByRole("textbox", { name: "Home base" }).fill("Chennai");
     await form.getByRole("button", { name: "Send application" }).tap();
@@ -157,12 +157,12 @@ test("drivers: QR code on desktop only", async ({ page }) => {
 test("trucks: catalogue, helper and every detail page", async ({ page }) => {
   await page.goto("/trucks");
   const cards = page.getByRole("link", { name: /^See details/ });
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(11);
 
-  // 3.7 t × 1.1 headroom = 4.07 t: too much for the 4 t LCV 14 ft, so the 5 t LCV 17 ft.
-  await page.getByRole("spinbutton", { name: "Weight (tonnes)" }).fill("3.7");
+  // 8.5 t × 1.1 headroom = 9.35 t: too much for the 9 t Truck 22 ft, so the 10 t Truck 24 ft.
+  await page.getByRole("spinbutton", { name: "Weight (tonnes)" }).fill("8.5");
   await page.getByRole("button", { name: "Suggest a truck" }).click();
-  await expect(page.getByText("We suggest: LCV 17 ft")).toBeVisible();
+  await expect(page.getByText("We suggest: Truck 24 ft")).toBeVisible();
 
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href")));
   for (const href of hrefs) {
@@ -261,7 +261,7 @@ const pages = [
   "/hi/drivers",
   "/ta/drivers",
   "/trucks",
-  "/trucks/lcv-14ft",
+  "/trucks/truck-22ft",
   "/pricing",
   "/how-it-works",
 ];

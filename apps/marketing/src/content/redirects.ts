@@ -11,4 +11,9 @@ export const legacyRedirects: readonly { source: string; destination: string }[]
 export const movedPages: readonly { source: string; destination: string }[] = [
   { source: "/transporters", destination: "/find-load" },
   { source: "/:locale(hi|ta)/transporters", destination: "/:locale/find-load" },
+  // Truck types no longer offered (20270104090000_fr8_alignment.sql).
+  {
+    source: "/trucks/:slug(mini-truck|pickup-8ft|lcv-14ft|lcv-17ft|open-body-22ft|reefer-20ft)",
+    destination: "/trucks",
+  },
 ];

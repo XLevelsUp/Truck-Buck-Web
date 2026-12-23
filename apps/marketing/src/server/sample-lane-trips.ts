@@ -22,7 +22,7 @@ export interface SampleTrip {
   farePaise: number;
 }
 
-const NO_HISTORY = new Set(["mini-truck", "reefer-20ft"]);
+const NO_HISTORY = new Set(["open-16-tyre", "trailer-40ft"]);
 const DAY_MS = 86_400_000;
 
 /** Small deterministic generator: the same lane always gets the same trips. */

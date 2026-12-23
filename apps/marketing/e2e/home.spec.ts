@@ -51,7 +51,7 @@ test.describe("home at 360×740", () => {
     await pickPlace(page, "Drop", "beng", "Bengaluru");
 
     let taps = 0;
-    await page.getByText("LCV 14 ft", { exact: true }).first().tap();
+    await page.getByText("Truck 22 ft", { exact: true }).first().tap();
     taps++;
     // "Today" is preselected, so the date needs no tap.
     await page.getByRole("button", { name: "Get price" }).tap();
@@ -61,7 +61,9 @@ test.describe("home at 360×740", () => {
     const fare = page.getByTestId("fare-range");
     await expect(fare).toHaveText(/^₹[\d,]+ – ₹[\d,]+$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Your estimate" })).toBeFocused();
-    expect(page.url()).toMatch(/from=sample%3Achennai&to=sample%3Abengaluru&truck=lcv-14ft&date=/);
+    expect(page.url()).toMatch(
+      /from=sample%3Achennai&to=sample%3Abengaluru&truck=truck-22ft&date=/,
+    );
     await expect(
       page.locator("#get-price").getByText("Sample rates — for testing only"),
     ).toBeVisible();
@@ -154,7 +156,7 @@ test("mobile drawer opens, traps focus and closes with Escape", async ({ page })
 test("estimate API: validates input, needs the bot check, caches, never exposes rate cards", async ({
   request,
 }) => {
-  const query = "from=sample:chennai&to=sample:madurai&truck=lcv-17ft&date=2099-01-01";
+  const query = "from=sample:chennai&to=sample:madurai&truck=truck-24ft&date=2099-01-01";
   expect((await request.get("/api/estimate?from=x")).status()).toBe(400);
   // No bot-check cookie yet.
   const blocked = await request.get(`/api/estimate?${query}`);
@@ -177,10 +179,10 @@ test("estimate API: validates input, needs the bot check, caches, never exposes 
 });
 
 test("truck pages exist for every carousel card", async ({ page }) => {
-  await page.goto("/trucks/lcv-14ft");
-  await expect(page.getByRole("heading", { level: 1, name: "LCV 14 ft" })).toBeVisible();
+  await page.goto("/trucks/truck-22ft");
+  await expect(page.getByRole("heading", { level: 1, name: "Truck 22 ft" })).toBeVisible();
   // The detail page carries its own quote widget with this truck preselected.
-  await expect(page.getByRole("radio", { name: /LCV 14 ft/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Truck 22 ft/ })).toBeChecked();
   // Cache Components streams the shell before notFound() runs, so the status
   // is 200; Next marks the page noindex (a soft 404) and shows the 404 UI.
   await page.goto("/trucks/not-a-truck");

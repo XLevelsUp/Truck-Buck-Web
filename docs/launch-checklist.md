@@ -5,9 +5,11 @@ Everything so far is on **staging only**. Nothing here runs on production withou
 ## 1. Decisions and data that must be in first
 
 - [ ] Real lane rates. Until then every price stays marked sample.
-- [ ] Payment, halting and cancellation terms. Today's slabs and halting rate are samples (`sample: true` in settings).
+- [ ] Payment, halting and cancellation terms. Today's amounts are samples (`sample: true` in the
+      `trip_charges`, `customer_credit` and `portal_payments` settings).
 - [ ] LR wording approved, and who issues it. The LR says "draft format" until then.
-- [ ] SMS provider with DLT registration, for sign-in codes.
+- [ ] How sign-in codes are sent: an SMS provider with DLT registration, or the app team's WhatsApp hook. The hook applies to
+      the portal as well as the app ([app-team-sync.md](app-team-sync.md)).
 - [ ] Legal name, GSTIN, support phone and WhatsApp number.
 - [ ] Names of the pilot shippers and owners, added on the console's Pilot page with the pilot lanes, and the limit
       switched on before the portal opens.
@@ -24,6 +26,9 @@ Everything so far is on **staging only**. Nothing here runs on production withou
 
 1. [ ] Take a backup and note its time. Check it can be restored.
 2. [ ] List the migrations already on production. Apply the missing files from `supabase/migrations`, oldest first, one at a time. Stop at the first error.
+       The app team's profile and account files (`20261219120000`, `20261219130000`) must be in before
+       `20261222090000_portal_shipper_booking.sql`. Agree the order with them. Adding a second role on the portal calls their
+       `mobile_add_role`.
 3. [ ] Do **not** load anything from `supabase/seed` or `supabase/tests`.
 4. [ ] Check the Vault secrets `comms_cron_secret` and `comms_webhook_secret` exist, and are not the staging values.
 5. [ ] Run the security advisor and compare with the notes in SECURITY.md.

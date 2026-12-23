@@ -175,7 +175,7 @@ const imagePages = [
   "/find-load",
   "/drivers",
   "/trucks",
-  "/trucks/lcv-14ft",
+  "/trucks/truck-22ft",
   "/pricing",
   "/how-it-works",
   "/hi",

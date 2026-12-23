@@ -34,6 +34,7 @@ test("old /transporters links redirect to /find-load, also translated ones", asy
   for (const [from, to] of [
     ["/transporters", "/find-load"],
     ["/hi/transporters", "/hi/find-load"],
+    ["/trucks/lcv-14ft", "/trucks"],
   ]) {
     const response = await page.request.get(from!, { maxRedirects: 0 });
     expect(response.status(), from).toBe(308);

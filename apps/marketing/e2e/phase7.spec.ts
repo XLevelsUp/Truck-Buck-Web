@@ -146,7 +146,7 @@ test("structured data is valid on home, a truck page, a lane page and a help pag
 }) => {
   const expectations: [string, string[]][] = [
     ["/", ["Organization", "WebSite", "FAQPage"]],
-    ["/trucks/lcv-14ft", ["BreadcrumbList", "FAQPage"]],
+    ["/trucks/truck-22ft", ["BreadcrumbList", "FAQPage"]],
     [FULL_LANE, ["BreadcrumbList", "Service"]],
     ["/help/how-is-the-fare-calculated", ["BreadcrumbList", "FAQPage"]],
   ];

@@ -136,7 +136,7 @@ test.describe(() => {
     await page.goto("/pricing?utm_source=e2e&utm_medium=qa&utm_campaign=phase9");
     await pickPlace(page, "Pickup", "chen", "Chennai");
     await pickPlace(page, "Drop", "beng", "Bengaluru");
-    await page.getByText("LCV 14 ft", { exact: true }).first().click();
+    await page.getByText("Truck 22 ft", { exact: true }).first().click();
     await page.getByRole("button", { name: "Get price" }).click();
     await expect(page.getByTestId("fare-range")).toBeVisible({ timeout: 20_000 });
 
@@ -160,7 +160,7 @@ test.describe(() => {
       expect(names, step).toContain(step);
     }
     const shown = events.find((e) => e.event === "estimate_shown")!;
-    expect(shown).toMatchObject({ truck: "lcv-14ft", served: true });
+    expect(shown).toMatchObject({ truck: "truck-22ft", served: true });
     expect(typeof shown.distance_km).toBe("number");
 
     // No name, phone or place names reach analytics.
@@ -187,9 +187,9 @@ test("analytics guard drops unknown params and anything that looks like a phone 
     name: "Priya",
   });
   expect(cleaned).toEqual({});
-  expect(sanitize("estimate_failed", { reason: "no_route", truck: "lcv-14ft" })).toEqual({
+  expect(sanitize("estimate_failed", { reason: "no_route", truck: "truck-22ft" })).toEqual({
     reason: "no_route",
-    truck: "lcv-14ft",
+    truck: "truck-22ft",
   });
 });
 

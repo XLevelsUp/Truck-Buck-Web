@@ -67,7 +67,7 @@ packages/
   utils/              Pure helpers: formatINR (paise), IST dates, +91 mobile numbers. No dependencies.
   config-typescript/  tsconfig presets: base, nextjs, vite, react-library.
   config-eslint/      ESLint flat configs: base, library, react, next.
-docs/                 Blueprint, design system, voice & tone, ADRs.
+docs/                 Blueprint, design system, voice & tone, ADRs, app team sync.
 .github/workflows/    CI.
 ```
 
