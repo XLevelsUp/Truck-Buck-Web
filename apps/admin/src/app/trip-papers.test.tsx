@@ -76,6 +76,42 @@ describe("trip papers in the console", () => {
     ]);
   });
 
+  it("creates a sample e-way bill, marks it as not valid, and cancels it with a reason", async () => {
+    const user = userEvent.setup();
+    const fake = createFakeApi();
+    renderApp("/trips?booking=booking-t2", "trip_agent", fake.api);
+    await signIn(user);
+    const panel = await screen.findByRole("region", { name: "Papers" });
+
+    await user.click(await within(panel).findByRole("button", { name: "Create e-way bill" }));
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Sender's GSTIN (or URP)")).toHaveValue("27AAPFU0939F1ZV");
+    expect(within(dialog).getByLabelText("Pickup pincode")).toHaveValue("641001");
+    await user.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(await within(dialog).findByText("Enter the value of the goods")).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Invoice or challan number"), "INV/22");
+    await user.type(within(dialog).getByLabelText("Value of the goods (₹)"), "2,50,000");
+    await user.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(await within(panel).findByText("999900000001")).toBeInTheDocument();
+    expect(await within(panel).findByText("Sample, not valid on the road")).toBeInTheDocument();
+    expect(fake.trips.ewayRequests[0]).toMatchObject({
+      action: "create",
+      details: { doc_number: "INV/22", value_paise: "25000000", goods: "Cotton bales" },
+    });
+
+    await user.click(within(panel).getByRole("button", { name: "Cancel e-way bill" }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel e-way bill" }));
+    expect(await within(dialog).findByText("Give a reason for cancelling")).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Reason"), "Wrong value");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel e-way bill" }));
+    expect(await within(panel).findByText("None yet")).toBeInTheDocument();
+    expect(fake.trips.ewayRequests[1]).toMatchObject({
+      action: "cancel",
+      details: { reason: "Wrong value" },
+    });
+  });
+
   it("offers Issue LR only for a loaded trip without one", async () => {
     const user = userEvent.setup();
     const fake = createFakeApi();

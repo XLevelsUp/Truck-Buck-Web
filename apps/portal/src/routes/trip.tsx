@@ -111,6 +111,18 @@ export function TripProgress({ booking, trip }: { booking: Booking; trip: Trip }
           </li>
         ))}
       </ol>
+      {t.crossings.length ? (
+        <div className="grid gap-1">
+          <h3 className="font-bold">Toll crossings</h3>
+          <ol className="grid gap-1 text-sm" aria-label="Toll crossings">
+            {t.crossings.map((c) => (
+              <li key={`${c.plaza} ${c.at}`}>
+                {c.plaza}, <span className="text-muted-foreground">{when(c.at)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       {t.halting.charge_paise ? (
         <p className="text-sm">
           Waiting charge so far: <strong>{rupees(t.halting.charge_paise)}</strong> for{" "}
@@ -320,6 +332,11 @@ function EwayBill({ trip, openFile }: { trip: Trip; openFile: () => void }) {
         <p>
           <strong>{e.number}</strong>
           {e.valid_until ? `, valid until ${formatDateIST(e.valid_until)}` : ""}
+          {e.sample ? (
+            <span className="block text-sm font-semibold">
+              Sample for testing. Not valid on the road.
+            </span>
+          ) : null}
         </p>
       ) : (
         <p className="text-muted-foreground">

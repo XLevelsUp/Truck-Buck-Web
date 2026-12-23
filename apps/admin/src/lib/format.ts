@@ -136,7 +136,7 @@ export function sinceText(
   if (!iso) return "no update yet";
   const ago = formatAgo(iso, now);
   return source
-    ? `${ago} · ${source === "whatsapp" ? "WhatsApp" : source.replaceAll("_", " ")}`
+    ? `${ago} · ${source === "whatsapp" ? "WhatsApp" : source === "fastag" ? "FASTag" : source.replaceAll("_", " ")}`
     : ago;
 }
 

@@ -47,6 +47,8 @@ describe("following a trip", () => {
     expect(screen.getByText(/Expected at drop/)).toBeInTheDocument();
     const steps = screen.getByRole("list", { name: "Trip milestones" });
     expect(within(steps).getAllByText("Not yet")).toHaveLength(4);
+    const tolls = screen.getByRole("list", { name: "Toll crossings" });
+    expect(within(tolls).getAllByRole("listitem")[0]).toHaveTextContent("Sample toll plaza 2");
     expect(screen.getByText(/The LR is issued when your goods are loaded/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Download LR" })).not.toBeInTheDocument();
     expect(screen.queryByText("Running late")).not.toBeInTheDocument();

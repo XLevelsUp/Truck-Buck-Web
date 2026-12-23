@@ -283,6 +283,27 @@ export interface TripPapers {
 
 export type TripPaperKind = "lr_pdf" | "lr_signed" | "eway_bill";
 
+export type EwayAction = "create" | "vehicle" | "cancel";
+
+/** What can be done through the GST provider, and what the form starts from (ops_eway_draft). */
+export interface EwayDraft {
+  /** Made by the mock provider: not valid on the road. */
+  sample: boolean;
+  canCreate: boolean;
+  canCancel: boolean;
+  canChangeVehicle: boolean;
+  lastError: string | null;
+  draft: {
+    fromGstin: string | null;
+    goods: string | null;
+    vehicleNumber: string | null;
+    fromPlace: string | null;
+    toPlace: string | null;
+    fromPincode: string | null;
+    toPincode: string | null;
+  };
+}
+
 export interface EwayBillSave {
   accountId: string;
   bookingId: string;
@@ -318,7 +339,15 @@ export interface TripsApi {
   /** Issues the LR for a booking loaded before LRs existed; returns its number. */
   issueLr: (bookingId: string) => Promise<string>;
   saveSignedLr: (input: { accountId: string; bookingId: string; file: File }) => Promise<void>;
+  /** Saves a number made elsewhere, typed in by hand. */
   saveEwayBill: (input: EwayBillSave) => Promise<void>;
+  ewayDraft: (bookingId: string) => Promise<EwayDraft>;
+  /** Asks the GST provider; `details` are the fields of ops_begin_eway. */
+  requestEwayBill: (
+    bookingId: string,
+    action: EwayAction,
+    details?: Record<string, string>,
+  ) => Promise<void>;
   /** A 10-minute link to the LR PDF or an uploaded paper (opening one is audited). */
   tripPaperUrl: (bookingId: string, kind: TripPaperKind) => Promise<string>;
   revokeTrackingLink: (id: string, reason: string) => Promise<void>;

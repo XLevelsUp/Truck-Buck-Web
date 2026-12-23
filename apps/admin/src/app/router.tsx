@@ -118,6 +118,10 @@ export function createRoutes(): RouteObject[] {
                   },
                 },
                 {
+                  path: "pilot",
+                  lazy: { Component: async () => (await import("@/routes/pilot")).PilotRoute },
+                },
+                {
                   path: "tickets",
                   lazy: {
                     Component: async () => (await import("@/routes/tickets")).TicketDeskRoute,

@@ -134,6 +134,13 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
       await client.auth.signOut();
     },
     me: () => rpc("portal_me", MeSchema),
+    async reportProblem(message, page) {
+      await call("portal_report_problem", {
+        p_message: message,
+        p_page: page,
+        p_device: navigator.userAgent,
+      });
+    },
     async signUp({ fullName, role }) {
       const consents = [
         { kind: "terms", granted: true, version: env.VITE_TERMS_VERSION },

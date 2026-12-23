@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 
 import {
@@ -11,10 +12,9 @@ import {
   OwnerTripSchema,
   PortalError,
 } from "./api";
-import type { PortalSupabase } from "./supabase-api";
 
 interface Deps {
-  client: PortalSupabase;
+  client: Pick<SupabaseClient, "storage">;
   call: (name: string, args?: Record<string, unknown>) => Promise<unknown>;
   rpc: <T>(name: string, schema: z.ZodType<T>, args?: Record<string, unknown>) => Promise<T>;
   /** The trip-documents Edge Function: every lookup in it runs as the owner. */

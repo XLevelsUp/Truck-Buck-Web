@@ -131,6 +131,7 @@ export const queryKeys = {
     [accountId, "finance", "invoice-preview", booking, extras, place] as const,
   invoices: (accountId: string, scope: string, text: string) =>
     [accountId, "finance", "invoices", scope, text] as const,
+  pilot: (accountId: string) => [accountId, "pilot"] as const,
   notificationRules: (accountId: string) => [accountId, "notification-rules"] as const,
   templatesAll: (accountId: string) => [accountId, "templates"] as const,
   templates: (accountId: string) => [accountId, "templates", "all"] as const,

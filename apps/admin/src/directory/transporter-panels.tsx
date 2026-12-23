@@ -196,14 +196,19 @@ function useKycCheck() {
       ]);
       toast({
         title: `${KYC_LABELS[input.kind]}: ${humanize(check.status).toLowerCase()}`,
-        description: `Provider: ${check.provider}`,
-        variant: check.status === "verified" ? "success" : "danger",
+        description: isPractice(check)
+          ? "Practice result, not a real check. Review the papers by hand."
+          : `Provider: ${check.provider}`,
+        variant: isPractice(check) ? "default" : check.status === "verified" ? "success" : "danger",
       });
     },
     onError: (error) =>
       toast({ title: "Check not run", description: errorMessage(error), variant: "danger" }),
   });
 }
+
+/** The mock provider makes its answers up: never a reason to approve anyone. */
+const isPractice = (check: KycCheck) => check.provider === "mock";
 
 const KYC_LABELS: Record<KycKind, string> = {
   gstin: "GSTIN check",
@@ -270,6 +275,11 @@ function KycList({ checks }: { checks: KycCheck[] }) {
           <span className="text-xs text-muted-foreground">
             {c.provider} · {formatShortIST(c.createdAt)}
           </span>
+          {isPractice(c) ? (
+            <span className="text-xs font-semibold text-warning">
+              Practice result, not a real check
+            </span>
+          ) : null}
           <span className="min-w-0 truncate text-xs text-muted-foreground">
             {Object.entries(c.summary)
               .map(([k, v]) => `${humanize(k)}: ${str(v) || String(v)}`)

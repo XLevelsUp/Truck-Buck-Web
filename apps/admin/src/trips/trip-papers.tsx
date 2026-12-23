@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@truckbuck/ui/button";
@@ -6,7 +6,7 @@ import { useToast } from "@truckbuck/ui/toaster";
 
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
-import type { TripPaperKind } from "@/data/trips-api";
+import type { EwayDraft, TripPaperKind } from "@/data/trips-api";
 import { errorMessage } from "@/directory/directory-utils";
 import { Panel, TextField } from "@/directory/form-bits";
 import { FormDialog } from "@/directory/form-dialog";
@@ -33,7 +33,11 @@ export function TripPapersPanel({
   const { toast } = useToast();
   const key = queryKeys.tripPapers(accountId, bookingId);
   const papers = useQuery({ queryKey: key, queryFn: () => api.tripPapers(bookingId) });
-  const [dialog, setDialog] = useState<"signed" | "eway" | null>(null);
+  // Under the papers key, so every change refreshes both.
+  const eway = useQuery({ queryKey: [...key, "eway"], queryFn: () => api.ewayDraft(bookingId) });
+  const [dialog, setDialog] = useState<"signed" | "eway" | "eway-create" | "eway-cancel" | null>(
+    null,
+  );
 
   const done = async (title: string) => {
     setDialog(null);
@@ -51,6 +55,12 @@ export function TripPapersPanel({
   const issue = useMutation({
     mutationFn: () => api.issueLr(bookingId),
     onSuccess: (number) => done(`LR ${number} issued`),
+    onError: fail,
+  });
+
+  const changeVehicle = useMutation({
+    mutationFn: () => api.requestEwayBill(bookingId, "vehicle"),
+    onSuccess: () => done("Truck changed on the e-way bill"),
     onError: fail,
   });
 
@@ -130,6 +140,11 @@ export function TripPapersPanel({
           ) : (
             <span className="text-muted-foreground">None yet</span>
           )}
+          {eway.data?.sample ? (
+            <span className="text-xs font-semibold text-warning">
+              Sample, not valid on the road
+            </span>
+          ) : null}
           {ewayBill.validUntil ? (
             <span className="text-xs text-muted-foreground">valid until {ewayBill.validUntil}</span>
           ) : null}
@@ -143,6 +158,40 @@ export function TripPapersPanel({
             >
               {ewayBill.number ? "Change" : "Add e-way bill"}
             </Button>
+          ) : null}
+          {canEdit && eway.data?.canCreate ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="min-h-7"
+              onClick={() => setDialog("eway-create")}
+            >
+              Create e-way bill
+            </Button>
+          ) : null}
+          {canEdit && eway.data?.canChangeVehicle ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="min-h-7"
+              loading={changeVehicle.isPending}
+              onClick={() => changeVehicle.mutate()}
+            >
+              Update truck to {eway.data.draft.vehicleNumber}
+            </Button>
+          ) : null}
+          {canEdit && eway.data?.canCancel ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="min-h-7"
+              onClick={() => setDialog("eway-cancel")}
+            >
+              Cancel e-way bill
+            </Button>
+          ) : null}
+          {eway.data?.lastError ? (
+            <p className="basis-full text-xs text-danger">Last request: {eway.data.lastError}</p>
           ) : null}
         </dd>
       </dl>
@@ -161,6 +210,21 @@ export function TripPapersPanel({
           initial={{ number: ewayBill.number ?? "", validUntil: ewayBill.validUntil ?? "" }}
           onClose={() => setDialog(null)}
           onSaved={() => done("E-way bill saved")}
+        />
+      ) : null}
+      {dialog === "eway-create" && eway.data ? (
+        <CreateEwayDialog
+          bookingId={bookingId}
+          draft={eway.data.draft}
+          onClose={() => setDialog(null)}
+          onSaved={() => done("E-way bill created")}
+        />
+      ) : null}
+      {dialog === "eway-cancel" ? (
+        <CancelEwayDialog
+          bookingId={bookingId}
+          onClose={() => setDialog(null)}
+          onSaved={() => done("E-way bill cancelled")}
         />
       ) : null}
     </Panel>
@@ -309,6 +373,124 @@ function EwayBillDialog({
         label="Copy of the e-way bill"
         hint="Optional. PDF or photo, up to 5 MB."
         onFile={setFile}
+      />
+    </FormDialog>
+  );
+}
+
+/** Asks the GST provider for a bill. The server checks every field again and names the one to fix. */
+function CreateEwayDialog({
+  bookingId,
+  draft,
+  onClose,
+  onSaved,
+}: {
+  bookingId: string;
+  draft: EwayDraft["draft"];
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const api = useConsoleApi();
+  const [form, setForm] = useState({
+    doc_number: "",
+    doc_date: "",
+    value: "",
+    from_gstin: draft.fromGstin ?? "",
+    to_gstin: "",
+    from_pincode: draft.fromPincode ?? "",
+    to_pincode: draft.toPincode ?? "",
+    goods: draft.goods ?? "",
+    hsn: "",
+    distance_km: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: (paise: number) => {
+      const { value: _value, ...rest } = form;
+      return api.requestEwayBill(bookingId, "create", { ...rest, value_paise: String(paise) });
+    },
+    onSuccess: onSaved,
+    onError: (e) => setError(errorMessage(e)),
+  });
+  const field = (name: keyof typeof form, label: string, extra: ComponentProps<"input"> = {}) => (
+    <TextField
+      {...extra}
+      id={`eway-${name}`}
+      label={label}
+      value={form[name]}
+      onChange={(e) => setForm({ ...form, [name]: e.target.value })}
+    />
+  );
+  return (
+    <FormDialog
+      open
+      onOpenChange={(v) => !v && onClose()}
+      title="Create an e-way bill"
+      description={`Truck ${draft.vehicleNumber ?? "not set"}, ${draft.fromPlace ?? "?"} to ${draft.toPlace ?? "?"}. Copy the details from the shipper's invoice.`}
+      submitLabel="Create"
+      pending={save.isPending}
+      error={error}
+      onSubmit={() => {
+        const paise = Math.round(Number(form.value.replace(/[,\s]/g, "")) * 100);
+        if (!Number.isFinite(paise) || paise <= 0) return setError("Enter the value of the goods");
+        setError(null);
+        save.mutate(paise);
+      }}
+    >
+      <div className="sm:grid-cols-2 grid gap-3">
+        {field("doc_number", "Invoice or challan number")}
+        {field("doc_date", "Invoice date", { type: "date" })}
+        {field("from_gstin", "Sender's GSTIN (or URP)")}
+        {field("to_gstin", "Receiver's GSTIN (or URP)")}
+        {field("from_pincode", "Pickup pincode", { inputMode: "numeric" })}
+        {field("to_pincode", "Drop pincode", { inputMode: "numeric" })}
+        {field("goods", "Goods")}
+        {field("hsn", "HSN code", { inputMode: "numeric" })}
+        {field("value", "Value of the goods (₹)", { inputMode: "decimal" })}
+        {field("distance_km", "Distance (km)", { inputMode: "numeric" })}
+      </div>
+      <p className="text-xs text-muted-foreground">URP means a party without a GSTIN.</p>
+    </FormDialog>
+  );
+}
+
+function CancelEwayDialog({
+  bookingId,
+  onClose,
+  onSaved,
+}: {
+  bookingId: string;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const api = useConsoleApi();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => api.requestEwayBill(bookingId, "cancel", { reason }),
+    onSuccess: onSaved,
+    onError: (e) => setError(errorMessage(e)),
+  });
+  return (
+    <FormDialog
+      open
+      onOpenChange={(v) => !v && onClose()}
+      title="Cancel the e-way bill"
+      description="Possible within 24 hours and before the trip starts. The number comes off the LR."
+      submitLabel="Cancel e-way bill"
+      pending={save.isPending}
+      error={error}
+      onSubmit={() => {
+        if (reason.trim().length < 5) return setError("Give a reason for cancelling");
+        setError(null);
+        save.mutate();
+      }}
+    >
+      <TextField
+        id="eway-cancel-reason"
+        label="Reason"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
       />
     </FormDialog>
   );

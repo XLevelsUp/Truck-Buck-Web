@@ -177,6 +177,8 @@ export const TripSchema = z.object({
       delayed: z.boolean(),
       vehicle_number: z.string().nullable(),
       driver: z.string().nullable(),
+      /** FASTag toll crossings since loading, newest first. */
+      crossings: z.array(z.object({ plaza: z.string(), at: z.string() })).default([]),
       halting: MoneyRule.extend({ minutes: z.number().int(), days: z.number().int() }),
     })
     .nullable(),
@@ -195,6 +197,8 @@ export const TripSchema = z.object({
     number: z.string().nullable(),
     valid_until: z.string().nullable(),
     has_file: z.boolean(),
+    /** Made by the practice GST provider: not valid on the road. */
+    sample: z.boolean().default(false),
     can_edit: z.boolean(),
   }),
   cancel: MoneyRule.extend({
@@ -417,6 +421,8 @@ export interface PortalApi extends OwnerApi {
   trip(ref: string): Promise<Trip>;
   shareLink(ref: string): Promise<{ url: string; expires_at: string }>;
   openHelp(ref: string, topic: HelpTopic, message: string): Promise<HelpTicket>;
+  /** Something on the portal does not work: goes to the pilot team, not to a booking. */
+  reportProblem(message: string, page: string | null): Promise<void>;
   saveEwayBill(ref: string, input: EwayBillInput): Promise<Trip>;
   /** A short-lived link to open the paper. */
   documentUrl(ref: string, document: TripDocument): Promise<string>;

@@ -153,6 +153,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   whatsapp: "WhatsApp",
   agent: "Agent",
   gps: "GPS",
+  fastag: "FASTag",
   driver_app: "Driver app",
   system: "System",
 };

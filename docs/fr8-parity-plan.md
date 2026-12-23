@@ -496,8 +496,14 @@ Checks:
   - an unverified owner sees loads but cannot accept;
   - the second acceptance of a load is refused;
   - a completed trip's payment shows with its UTR.
-- A focused check of `portal_me` on staging gives the right next step for each kind of user. The Phase 3 to 5 RLS tests
-  were not re-run in full.
+- A focused check of `portal_me` on staging gives the right next step for each kind of user.
+- The Phase 3 to 5 RLS tests (`portal_booking`, `portal_trip`, `portal_payments`) were re-run in full on staging on
+  23 December, after Phase 6. All pass, and no test users, accounts, areas or transporters remain.
+- Owner files, signed out only (23 December): the live `trip-documents` function answers 401 without a valid login,
+  and its three buckets are private, limited to 10 MB and to PDF or photos.
+- Owner files with a real login (23 December, staging, calling the same endpoints as the portal): KYC papers, the LR
+  PDF, the signed LR and the POD upload and download, and each uploaded trip file comes back identical. Refused: another
+  owner's truck, trip and files, a web page as a file, reusing an upload link, and uploads at the wrong trip stage.
 - The security advisor shows no Phase 6 function callable without signing in, and the new table is not flagged.
 - Typecheck is clean across the repo; ESLint is clean for the portal and the console.
 - Tests pass: portal 62, console 138. The portal and console build.
@@ -508,7 +514,16 @@ Not built yet:
 
 - Load alerts (needs the WhatsApp template) and the hiring charge (needs the client's decision).
 - Serving the owner side at its own address (`loads.truckbuck.in`): a deployment step.
-- The rollback's dry run on staging did not run: its confirmation could not be shown.
+
+Not proven yet:
+
+- The rollback's dry run on staging did not run: its confirmation could not be shown (twice). A read-only check on
+  23 December found all 44 functions it drops, no other function left using them (`portal_me` is restored by the
+  rollback), no foreign keys to the dropped table, and, at that time, no owner PODs that would make it refuse.
+
+Still to clean up on staging: the owner file test data in `truckbuck-sandbox` (login `owner-files@truckbuck.test`,
+blocked; bookings TB-BK-000077 and TB-BK-000078; ids starting `0000f11e`; six files in the three buckets). Deleting it
+needs a confirmation that could not be completed. The rollback refuses to run while its owner POD exists.
 
 ### Phase 7: FASTag, e-way bill and hardening
 
@@ -518,6 +533,107 @@ Not built yet:
 - Security review, load test, video guides, and a pilot with real shippers and owners.
 
 **Done when:** the pilot finishes with no critical bugs open.
+
+#### Phase 7 build plan (23 December 2026)
+
+Part A is built on staging, apart from item 1 (see "Phase 7 build status" below). Part B is built against mock providers in
+part A, then switched on when the client picks a provider. Part C is the pilot, and needs people and real data.
+
+**Part A: build now, on staging**
+
+| Order | Item                    | What gets built                                                                                                                                                                                                                                                                                                                                                                                                           | Waits on the client for |
+| ----- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| 1     | Open checks             | The Phase 6 rollback dry run, after removing the owner file test data.                                                                                                                                                                                                                                                                                                                                                    | Nothing                 |
+| 2     | Tests in CI             | Playwright tests for the portal, which has none: a shipper books, pays and tracks; an owner joins, accepts and uploads. CI runs the RLS tests against a throwaway local database, as today they run only by hand.                                                                                                                                                                                                         | Nothing                 |
+| 3     | FASTag tracking         | A new `fastag` source on trip events. A scheduled job asks the provider for toll crossings of trucks on active trips, stores each crossing once, and shows plaza and time in the console, portal and tracking link. Starts with a mock provider, off by default. Late crossings must not move the truck backwards: `app.ingest_trip_ping` overwrites the last position even when a ping is older, so this is fixed first. | Nothing                 |
+| 4     | KYC and bank checks     | `kyc-check` already has one interface for GSTIN, PAN, RC, licence and bank name. Add timeouts, retries, a cost limit per day and a clear "provider down" state that leaves the manual review working. Mock results are labelled as mock on the desk, so nobody approves an owner on one.                                                                                                                                  | Nothing                 |
+| 5     | E-way bill creation     | Today the number and PDF are typed in or uploaded. Add "create e-way bill" in the console: a check that every required field is present, a request to a mock GST provider, then number, validity and PDF saved on the trip. Covers a vehicle change, a cancellation and an expiry warning. Manual entry stays.                                                                                                            | Nothing                 |
+| 6     | Security review         | Every function a signed-in or signed-out user can call, checked for one company or owner reaching another's data; file links; login and upload limits; the webhooks. Staging's advisor also shows `rls_auto_enable` callable signed out and leaked-password protection off.                                                                                                                                               | Nothing                 |
+| 7     | Load test               | Search, quote, booking, load board and two owners racing for one load, on staging with made-up data. Targets agreed first; slow queries fixed.                                                                                                                                                                                                                                                                            | Expected daily volumes  |
+| 8     | Guides and launch sheet | Step-by-step help pages for shippers and owners, scripts for the videos, and a launch and rollback checklist for production.                                                                                                                                                                                                                                                                                              | Nothing                 |
+
+**Part B: switch on when the client decides**
+
+| Item                | What is needed                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| FASTag              | ULIP registration and agreement, or a paid provider (client question 13), and the truck owner's consent wording.  |
+| KYC, RC, bank check | A provider, its contract and keys.                                                                                |
+| E-way bill          | A GST provider and API access on the GSTIN that will create the bills. Depends on who issues the LR (question 9). |
+| Videos              | Someone to record them, and approval of the scripts.                                                              |
+| New lanes           | Real trips and rates. Until then prices stay marked sample and lanes without real data stay out of Google.        |
+
+**Part C: pilot**
+
+A small group of real shippers and owners on a few lanes, with daily bug review. It needs the pilot names, real lane
+rates, SMS login (question 7), payment and cancellation terms (question 8), LR wording approval (question 9), and a
+separate go-ahead for production, since everything so far is on staging only.
+
+Database: separate migrations for FASTag and e-way bills, each with a rollback that is dry-run before the next starts.
+RLS tests prove that a customer sees crossings only for their own trips, that no provider reply or key reaches the
+portal, and that a repeated crossing is stored once.
+
+#### Phase 7 build status (23 December 2026)
+
+Part A is built on staging and not on production. No real provider is connected. FASTag tracking is off, and the KYC and
+e-way bill functions answer "not switched on" until `KYC_PROVIDER` and `EWAY_PROVIDER` are set (`mock` on staging only).
+
+What was built:
+
+- **FASTag tracking:** toll crossings on the console, the portal and the tracking link, each stored once. A location that
+  arrives late no longer moves a truck backwards.
+- **KYC checks:** timeouts, a second try for lookups, a daily limit, a clear "provider down" answer, and practice results
+  labelled as practice. Staff can no longer write a check result themselves.
+- **E-way bill:** create, change the truck and cancel from the console, with an expiry warning. Manual entry stays.
+  Sample bills are marked as not valid on the road.
+- **Tests:** browser tests for the portal on phone and desktop, and a `Database` workflow that builds a throwaway
+  database, runs every rules test and the six newest rollbacks.
+- **Security review:** see SECURITY.md. No access to another company's data was found. Rights on 15 internal functions
+  were tightened.
+- **Help:** a Help page in the portal, [video scripts](video-scripts.md) and a [launch checklist](launch-checklist.md).
+- The new browser tests found the booking page scrolling sideways on small phones. Fixed.
+
+Load test (staging, 1,000 truck owners, 1,000 shippers, 20,000 bookings, all rolled back; one request at a time, timed
+inside the database). The targets were not agreed with the client, and the volumes are our guess:
+
+| Screen                                  | Time                           |
+| --------------------------------------- | ------------------------------ |
+| Truck matching on the dispatch desk     | 0.4 s, was 1.8 s before a fix  |
+| Owner's Find loads, 500 open loads      | 0.4 s                          |
+| Dispatch queue, trip board, search      | under 0.1 s                    |
+| Customer's bookings and trip page       | under 0.1 s                    |
+| City list over the internet, 10 at once | middle 64 ms, slowest 5% 0.8 s |
+
+Checks: `trip_fastag`, `eway_bill`, `ops_directory`, `portal_trip` and `ops_dispatch` rules tests pass on staging. The
+dispatch and trip control tests expected messages to be queued; they are now held until a template is approved, so the
+tests accept both.
+
+Not proven yet:
+
+- The `Database` workflow has never run: it needs a push to GitHub. No Phase 7 rollback has been run anywhere.
+- `portal_booking`, `portal_payments`, `portal_owner` and the other console rules tests were not re-run after the last
+  Phase 7 migrations. The corrected line in `ops_trip_control` has not been run either.
+- Two owners accepting the same load at the same moment. The booking is locked and the second acceptance is refused when
+  they come one after the other, but a true race was not run.
+- Quotes and booking were not part of the load test.
+- A signed-in call to the live KYC and e-way bill functions, which needs the staging provider secrets.
+- Item 1, the Phase 6 rollback dry run: still waiting for the owner file test data to be removed.
+
+#### Part C1: pilot tools (23 December 2026)
+
+Part B and the pilot itself wait on the client, but the software the pilot needs does not. This part builds it.
+
+| Need                        | What was built                                                                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Only the pilot group joins  | A switch on the console's new Pilot page, off by default. When on, only invited numbers can register a company or trucks. People who already have access keep it.  |
+| Only the pilot lanes booked | Lanes listed on the same page, one way each. Other lanes give no price and cannot be booked online. With no lanes listed, every lane works.                        |
+| Users can say what is wrong | "Report a problem" on the portal's Help page, for signed-in customers and truck owners. It stores the page they came from and their browser. Ten a day per person. |
+| Daily bug review            | The Pilot page lists reports, critical first, with a count of open critical ones. Only a team lead can close or downgrade a critical one, and must say why.        |
+
+Only Super Admins and others with the right to edit settings can change the limits, always with a reason. Inviting a
+number sends no message. Team invitations and access given by staff work whether or not the number is on the list.
+
+Checks: the `pilot_tools` rules test passes on staging. The rollback has not been run; only its rewrite of the three
+changed functions was checked.
 
 ### After the web
 

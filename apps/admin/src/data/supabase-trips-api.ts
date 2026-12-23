@@ -273,6 +273,17 @@ function mapDetail(raw: DetailJson): TripDetail {
 }
 
 const TRIP_PAPERS_BUCKET = "trip-documents";
+
+/** The message an Edge Function answered with, which supabase-js hides in the error's response. */
+async function functionMessage(
+  result: { data: { error?: string } | null; error: unknown },
+  fallback: string,
+): Promise<string> {
+  if (result.data?.error) return result.data.error;
+  const context = (result.error as { context?: Response } | null)?.context;
+  const body = (await context?.json?.().catch(() => null)) as { error?: string } | null | undefined;
+  return body?.error ?? fallback;
+}
 const PAPER_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 /** Uploads a paper into <account>/<booking>/<folder>/ (the storage policy allows only that). */
@@ -550,6 +561,47 @@ export function createSupabaseTripsApi(supabase: OpsSupabase): TripsApi {
       );
     },
 
+    async ewayDraft(bookingId) {
+      const data = unwrapRequired(
+        await supabase.rpc("ops_eway_draft", { p_booking: bookingId }),
+      ) as unknown as {
+        sample: boolean;
+        can_create: boolean;
+        can_cancel: boolean;
+        can_change_vehicle: boolean;
+        last_error: string | null;
+        draft: Record<string, string | null>;
+      };
+      const d = data.draft;
+      return {
+        sample: data.sample,
+        canCreate: data.can_create,
+        canCancel: data.can_cancel,
+        canChangeVehicle: data.can_change_vehicle,
+        lastError: data.last_error,
+        draft: {
+          fromGstin: d.from_gstin ?? null,
+          goods: d.goods ?? null,
+          vehicleNumber: d.vehicle_number ?? null,
+          fromPlace: d.from_place ?? null,
+          toPlace: d.to_place ?? null,
+          fromPincode: d.from_pincode ?? null,
+          toPincode: d.to_pincode ?? null,
+        },
+      };
+    },
+
+    async requestEwayBill(bookingId, action, details) {
+      const result = await supabase.functions.invoke<{ error?: string }>("eway-bill", {
+        body: { booking_id: bookingId, action, details: details ?? {} },
+      });
+      if (result.error) {
+        throw toOpsError({
+          message: await functionMessage(result, "The e-way bill request failed."),
+        });
+      }
+    },
+
     async tripPaperUrl(bookingId, kind) {
       const body =
         kind === "lr_pdf"
@@ -560,12 +612,7 @@ export function createSupabaseTripsApi(supabase: OpsSupabase): TripsApi {
         { body },
       );
       if (result.error || !result.data?.url) {
-        let message = result.data?.error;
-        const context = (result.error as { context?: Response } | null)?.context;
-        if (!message && context) {
-          message = ((await context.json().catch(() => null)) as { error?: string } | null)?.error;
-        }
-        throw toOpsError({ message: message ?? "Could not open the file." });
+        throw toOpsError({ message: await functionMessage(result, "Could not open the file.") });
       }
       return result.data.url;
     },

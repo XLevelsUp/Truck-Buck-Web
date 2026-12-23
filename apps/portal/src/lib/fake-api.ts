@@ -88,6 +88,8 @@ export interface FakeState {
   /** Invitations waiting for the signed-in number. */
   invites: Invite[];
   openedInvoices: string[];
+  /** Problems reported about the portal itself. */
+  problems: { message: string; page: string | null }[];
   /** Set to make the next call to that method fail with this error. */
   failNext: Partial<Record<keyof PortalApi, PortalError>>;
   /** Truck owner: profile, fleet, load board, trips and payments. */
@@ -118,6 +120,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
     team: { members: [], invites: [], max_members: 20 },
     invites: [],
     openedInvoices: [],
+    problems: [],
     failNext: {},
     ownerWorld: emptyOwnerState(),
     ...initial,
@@ -279,7 +282,13 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       trip: null,
       lr: null,
       pod: null,
-      eway_bill: { number: null, valid_until: null, has_file: false, can_edit: true },
+      eway_bill: {
+        number: null,
+        valid_until: null,
+        has_file: false,
+        sample: false,
+        can_edit: true,
+      },
       cancel: {
         allowed: free,
         charge_paise: free ? 0 : null,
@@ -527,6 +536,14 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         expires_at: new Date(Date.now() + 7 * 86_400_000).toISOString(),
       };
     },
+    async reportProblem(message, page) {
+      await tick();
+      guard("reportProblem");
+      if (message.trim().length < 5) {
+        throw new PortalError("Tell us what went wrong in a few words", "message_required");
+      }
+      state.problems.push({ message: message.trim(), page });
+    },
     async openHelp(ref, topic, message) {
       await tick();
       guard("openHelp");
@@ -571,6 +588,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         number: digits,
         valid_until: validUntil || null,
         has_file: trip.eway_bill.has_file || Boolean(file),
+        sample: false,
         can_edit: true,
       };
       return structuredClone(trip);
@@ -877,6 +895,10 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
       delayed: false,
       vehicle_number: "TN 38 AB 1234",
       driver: "Murugan",
+      crossings: [
+        { plaza: "Sample toll plaza 2", at: new Date(Date.now() - 10 * 60_000).toISOString() },
+        { plaza: "Sample toll plaza 1", at: new Date(Date.now() - 130 * 60_000).toISOString() },
+      ],
       halting: { minutes: 0, days: 0, charge_paise: 0, sample: true },
     };
     trip.cancel = {

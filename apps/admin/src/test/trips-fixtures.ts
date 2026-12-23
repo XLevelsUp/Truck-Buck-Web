@@ -134,6 +134,7 @@ export function createFakeTripsApi() {
       },
     } as Record<string, TripPapers>,
     uploads: [] as { bookingId: string; folder: string; name: string }[],
+    ewayRequests: [] as { bookingId: string; action: string; details: Record<string, string> }[],
     paperOpens: [] as { bookingId: string; kind: TripPaperKind }[],
     claims: [] as { bookingId: string; claim: boolean }[],
     canApprove: true,
@@ -444,6 +445,38 @@ export function createFakeTripsApi() {
         number: digits,
         validUntil: validUntil ?? null,
         hasFile: papers.ewayBill.hasFile || Boolean(file),
+        at: new Date().toISOString(),
+      };
+      return Promise.resolve();
+    },
+    ewayDraft: (bookingId) => {
+      const number = state.papers[bookingId]?.ewayBill.number ?? null;
+      const sample = Boolean(number?.startsWith("9999"));
+      return Promise.resolve({
+        sample,
+        canCreate: !number,
+        canCancel: sample,
+        canChangeVehicle: false,
+        lastError: null,
+        draft: {
+          fromGstin: "27AAPFU0939F1ZV",
+          goods: "Cotton bales",
+          vehicleNumber: "TN38AB1234",
+          fromPlace: "Coimbatore",
+          toPlace: "Salem",
+          fromPincode: "641001",
+          toPincode: null,
+        },
+      });
+    },
+    requestEwayBill: (bookingId, action, details) => {
+      state.ewayRequests.push({ bookingId, action, details: details ?? {} });
+      const papers = state.papers[bookingId];
+      if (!papers) return Promise.reject(new Error("Booking not found"));
+      papers.ewayBill = {
+        number: action === "cancel" ? null : "999900000001",
+        validUntil: action === "cancel" ? null : "2099-01-01",
+        hasFile: false,
         at: new Date().toISOString(),
       };
       return Promise.resolve();

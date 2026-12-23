@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
@@ -23,6 +23,7 @@ export function Layout() {
   const api = usePortalApi();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const session = useQuery({ queryKey: queryKeys.session, queryFn: () => api.isSignedIn() });
   const me = useQuery({
     queryKey: queryKeys.me,
@@ -103,6 +104,11 @@ export function Layout() {
       <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted-foreground">
         {me.data?.company ? <p>Booking for {me.data.company.name}</p> : null}
         {me.data?.owner ? <p>Signed in for {me.data.owner.name}</p> : null}
+        <p>
+          <Link className="text-link underline" to="/help" state={{ from: pathname }}>
+            {ready || owner ? "Help, or report a problem" : "Step-by-step help"}
+          </Link>
+        </p>
         {env.VITE_SUPPORT_PHONE ? (
           <p>
             Need help? Call{" "}

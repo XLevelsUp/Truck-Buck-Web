@@ -7,6 +7,7 @@ import type { DirectoryApi } from "./directory-api";
 import type { DispatchApi } from "./dispatch-api";
 import type { FinanceApi } from "./finance-api";
 import type { FoundationApi } from "./foundation-api";
+import type { PilotApi } from "./pilot-api";
 import type { TicketsApi } from "./tickets-api";
 import type { TripsApi } from "./trips-api";
 
@@ -16,6 +17,7 @@ export type * from "./desk-api";
 export type * from "./directory-api";
 export type * from "./finance-api";
 export type * from "./foundation-api";
+export type * from "./pilot-api";
 export type * from "./tickets-api";
 export type * from "./trips-api";
 
@@ -163,7 +165,8 @@ export interface ConsoleApi
     CommsApi,
     CallsApi,
     FinanceApi,
-    TicketsApi {
+    TicketsApi,
+    PilotApi {
   listLeads: (params: LeadListParams) => Promise<{ rows: LeadRow[]; total: number }>;
   getLead: (accountId: string, id: string) => Promise<LeadDetail | null>;
   leadStatusCounts: (accountId: string) => Promise<Record<LeadStatus, number>>;

@@ -202,10 +202,10 @@ export function BookPage() {
       <PageTitle title={again ? "Book this trip again" : "Book a truck"}>
         Tell us the trip. Your agent calls within 30 minutes to confirm it.
       </PageTitle>
-      <form onSubmit={submit} noValidate className="grid gap-6">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-6">
         <Card padding="lg">
           <h2 className="text-lg font-bold">Trip</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Pickup city" error={errors.from}>
               {(control) => (
                 <select
@@ -269,7 +269,7 @@ export function BookPage() {
 
         <Card padding="lg">
           <h2 className="text-lg font-bold">Pickup</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Date" error={errors.pickup_date}>
               {(control) => (
                 <Input
@@ -339,7 +339,7 @@ export function BookPage() {
 
         <Card padding="lg">
           <h2 className="text-lg font-bold">Drop</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Drop address" error={errors.drop_address} className="md:col-span-2">
               {(control) => (
                 <textarea
@@ -375,7 +375,7 @@ export function BookPage() {
 
         <Card padding="lg">
           <h2 className="text-lg font-bold">Goods and payment</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field
               label="What are you sending?"
               hint="For example: cotton bales, steel pipes"
