@@ -6128,6 +6128,15 @@ export type Database = {
     }
     Functions: {
       ops_accept_counter: { Args: { p_offer: string }; Returns: undefined }
+      ops_add_pilot_number: {
+        Args: {
+          p_account: string
+          p_name: string
+          p_phone: string
+          p_side: string
+        }
+        Returns: Json
+      }
       ops_agent_phones: {
         Args: { p_account: string }
         Returns: {
@@ -6186,6 +6195,10 @@ export type Database = {
         }[]
       }
       ops_bank_credits: { Args: { p_account: string }; Returns: Json }
+      ops_begin_eway: {
+        Args: { p?: Json; p_action: string; p_booking: string }
+        Returns: Json
+      }
       ops_booking_money: { Args: { p_booking: string }; Returns: Json }
       ops_booking_offers: {
         Args: { p_booking: string }
@@ -6428,6 +6441,7 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: number
       }
+      ops_eway_draft: { Args: { p_booking: string }; Returns: Json }
       ops_finance_overview: { Args: { p_account: string }; Returns: Json }
       ops_finance_rules: { Args: { p_account: string }; Returns: Json }
       ops_find_duplicates: {
@@ -6659,6 +6673,7 @@ export type Database = {
         Args: { p_account: string; p_scope?: string }
         Returns: Json
       }
+      ops_pilot: { Args: { p_account: string }; Returns: Json }
       ops_pod_file_access: {
         Args: { p_file: string }
         Returns: {
@@ -6786,6 +6801,10 @@ export type Database = {
       }
       ops_record_session: { Args: { p_event: string }; Returns: undefined }
       ops_refunds: { Args: { p_account: string }; Returns: Json }
+      ops_remove_pilot_number: {
+        Args: { p_id: string; p_reason: string }
+        Returns: Json
+      }
       ops_reopen_month: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
@@ -6903,6 +6922,15 @@ export type Database = {
           p_urgent: boolean
         }
         Returns: undefined
+      }
+      ops_save_pilot: {
+        Args: {
+          p_account: string
+          p_enabled: boolean
+          p_lanes: Json
+          p_reason: string
+        }
+        Returns: Json
       }
       ops_save_quote_as: {
         Args: { p_quote: Json; p_user: string }
@@ -7133,6 +7161,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      ops_update_problem_report: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_severity: string
+          p_status: string
+        }
+        Returns: Json
+      }
       ops_update_ticket: {
         Args: { p: Json; p_id: string; p_reason?: string }
         Returns: undefined
@@ -7249,6 +7286,14 @@ export type Database = {
           customer_e164: string
         }[]
       }
+      svc_claim_fastag: {
+        Args: { p_limit?: number }
+        Returns: {
+          since: string
+          trip_id: string
+          vehicle_number: string
+        }[]
+      }
       svc_claim_outbox: {
         Args: { p_id?: string; p_limit?: number }
         Returns: {
@@ -7268,6 +7313,16 @@ export type Database = {
         }[]
       }
       svc_cron_secret_ok: { Args: { p_secret: string }; Returns: boolean }
+      svc_finish_eway: {
+        Args: {
+          p_error?: string
+          p_id: string
+          p_number?: string
+          p_provider: string
+          p_valid_until?: string
+        }
+        Returns: boolean
+      }
       svc_ingest_whatsapp: {
         Args: {
           p_at?: string
@@ -7280,6 +7335,25 @@ export type Database = {
           p_text?: string
         }
         Returns: Json
+      }
+      svc_kyc_slot: { Args: { p_account: string }; Returns: boolean }
+      svc_record_crossings: {
+        Args: { p_crossings: Json; p_trip: string }
+        Returns: number
+      }
+      svc_record_kyc_check: {
+        Args: {
+          p_account: string
+          p_actor: string
+          p_kind: string
+          p_provider: string
+          p_provider_ref?: string
+          p_status: string
+          p_subject_id: string
+          p_subject_type: string
+          p_summary: Json
+        }
+        Returns: string
       }
       svc_record_send_result: {
         Args: {

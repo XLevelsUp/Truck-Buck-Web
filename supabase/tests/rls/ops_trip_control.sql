@@ -180,7 +180,7 @@ begin
     from public.trips where id = v_trip), 'milestone, source and location on the trip';
   assert exists (select 1 from public.trip_events where trip_id = v_trip and kind = 'status' and state = 'reached_pickup'),
     'status event';
-  assert exists (select 1 from public.interactions where booking_id = v_b1 and delivery_status = 'queued'
+  assert exists (select 1 from public.interactions where booking_id = v_b1 and delivery_status in ('queued', 'held')
     and disposition = 'template:trip_reached_pickup:ta'), 'shipper told in their language (queued)';
 
   -- Four hours at pickup: one hour of detention.

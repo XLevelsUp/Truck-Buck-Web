@@ -1,7 +1,9 @@
 // KYC adapter: GSTIN, PAN, vehicle RC, driving licence and bank account checks.
 //
-// Providers sit behind one interface. KYC_PROVIDER=mock (the default) returns
-// deterministic results so the desk can be built and tested; a real provider
+// Providers sit behind one interface, picked by KYC_PROVIDER. There is no
+// default: without it no check runs, so a missing setting can never pass someone
+// on made-up results. "mock" returns deterministic results for staging, which
+// the console labels as practice results; a real provider
 // (Setu, DigiLocker, Vahan via an aggregator, a penny-drop API) is added as
 // another implementation and selected with the env var. See
 // docs/ops-console/manual-inputs-and-follow-ups.md.
@@ -11,9 +13,14 @@
 //     transporters.edit) and reads the subject under RLS.
 //   * Only the bank account number is read with the service-role key, after
 //     the caller has been shown to see that bank row.
-//   * The result is written with the caller's token (ops_record_kyc_check), so
-//     the audit log names who ran the check. Raw provider responses are not
-//     stored, only a short summary.
+//   * The result is written by the service role (svc_record_kyc_check) in the
+//     caller's name, so staff cannot write a result themselves and the audit
+//     log still names who ran the check. Raw provider responses are not stored
+//     or logged, only a short summary.
+//   * Each account has a daily limit (setting `kyc_limits`), as real checks
+//     cost money.
+//   * If the provider is down nothing is recorded: the record is neither passed
+//     nor failed, and the papers are reviewed by hand.
 //
 // POST { account_id, kind, subject_type, subject_id } with Authorization: Bearer <user JWT>.
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -92,6 +99,30 @@ const mockProvider: KycProvider = {
 };
 
 const PROVIDERS: Record<string, KycProvider> = { mock: mockProvider };
+const TIMEOUT_MS = 15_000;
+
+/**
+ * Runs a provider call with a time limit. Lookups are tried twice; a bank check
+ * is not, because each try sends money.
+ */
+async function ask(call: () => Promise<KycResult>, tries: number): Promise<KycResult | null> {
+  for (let i = 0; i < tries; i++) {
+    let timer: number | undefined;
+    try {
+      return await Promise.race([
+        call(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("timeout")), TIMEOUT_MS);
+        }),
+      ]);
+    } catch (e) {
+      console.error(`kyc-check: try ${i + 1} failed: ${e instanceof Error ? e.name : "error"}`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -148,9 +179,10 @@ Deno.serve(async (req) => {
     return json({ error: "account_id, kind, subject_type and subject_id are required" }, 400);
   }
 
-  const providerName = Deno.env.get("KYC_PROVIDER") ?? "mock";
-  const provider = PROVIDERS[providerName];
-  if (!provider) return json({ error: `KYC provider ${providerName} is not configured` }, 501);
+  const provider = PROVIDERS[Deno.env.get("KYC_PROVIDER") ?? ""];
+  if (!provider) {
+    return json({ error: "KYC checks are not switched on. Review the papers by hand" }, 501);
+  }
 
   const url = Deno.env.get("SUPABASE_URL")!;
   const asCaller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -167,27 +199,31 @@ Deno.serve(async (req) => {
     return json({ error: "You cannot run KYC checks" }, 403);
   }
 
-  let result: KycResult;
+  const { data: user } = await asCaller.auth.getUser(authorization.slice(7));
+  if (!user.user) return json({ error: "Sign in first" }, 401);
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+
+  let call: () => Promise<KycResult>;
   if (kind === "gstin" || kind === "pan") {
     const row = await one(asCaller, `${subject_type}s`, "name, gstin, pan", subject_id);
     const value = row?.[kind];
     if (!row || !value) return json({ error: `No ${kind.toUpperCase()} on this record` }, 422);
-    result =
-      kind === "gstin" ? await provider.gstin(value) : await provider.pan(value, row.name ?? "");
+    call = () => (kind === "gstin" ? provider.gstin(value) : provider.pan(value, row.name ?? ""));
   } else if (kind === "vehicle_rc") {
     const row = await one(asCaller, "trucks", "vehicle_number", subject_id);
-    if (!row?.vehicle_number) return json({ error: "Truck not found" }, 404);
-    result = await provider.vehicleRc(row.vehicle_number);
+    const vehicle = row?.vehicle_number;
+    if (!vehicle) return json({ error: "Truck not found" }, 404);
+    call = () => provider.vehicleRc(vehicle);
   } else if (kind === "driving_licence") {
     const row = await one(asCaller, "drivers", "licence_number", subject_id);
-    if (!row?.licence_number) return json({ error: "No licence number on this driver" }, 422);
-    result = await provider.drivingLicence(row.licence_number);
+    const licence = row?.licence_number;
+    if (!licence) return json({ error: "No licence number on this driver" }, 422);
+    call = () => provider.drivingLicence(licence);
   } else {
     const visible = await one(asCaller, "transporter_bank_accounts", "id", subject_id);
     if (!visible) return json({ error: "Bank details not found" }, 404);
-    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-      auth: { persistSession: false },
-    });
     const bank = await one(
       admin,
       "transporter_bank_accounts",
@@ -195,14 +231,34 @@ Deno.serve(async (req) => {
       subject_id,
     );
     if (!bank?.account_number || !bank.ifsc) return json({ error: "Bank details not found" }, 404);
-    result = await provider.bankAccount({
+    const input = {
       accountNumber: bank.account_number,
       ifsc: bank.ifsc,
       holderName: bank.holder_name ?? "",
-    });
+    };
+    call = () => provider.bankAccount(input);
   }
 
-  const { data: checkId, error } = await asCaller.rpc("ops_record_kyc_check", {
+  const { data: slot, error: slotError } = await admin.rpc("svc_kyc_slot", {
+    p_account: account_id,
+  });
+  if (slotError) return json({ error: "The check could not start. Try again" }, 500);
+  if (slot !== true) {
+    return json({ error: "Today's limit of KYC checks is used up. Try again tomorrow" }, 429);
+  }
+  const result = await ask(call, kind === "bank_account" ? 1 : 2);
+  if (!result) {
+    return json(
+      {
+        error:
+          "The KYC provider is not answering. Nothing was recorded. Try later or review the papers by hand",
+      },
+      503,
+    );
+  }
+
+  const { data: checkId, error } = await admin.rpc("svc_record_kyc_check", {
+    p_actor: user.user.id,
     p_account: account_id,
     p_kind: kind,
     p_subject_type: subject_type,

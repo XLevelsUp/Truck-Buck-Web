@@ -180,7 +180,7 @@ begin
   assert (select status from public.bookings where id = v_b1) = 'offered', 'booking offered';
   assert (select first_offered_at from public.bookings where id = v_b1) is not null, 'first offer time';
   assert (select count(*) from public.interactions where booking_id = v_b1
-    and disposition like 'template:load_offer:%' and delivery_status = 'queued') = 2, 'WhatsApp offers queued';
+    and disposition like 'template:load_offer:%' and delivery_status in ('queued', 'held')) = 2, 'WhatsApp offers queued or held';
 
   -- Declines need a reason.
   perform pg_temp.dsp_as('1');

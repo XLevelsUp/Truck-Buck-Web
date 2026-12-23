@@ -203,7 +203,7 @@ begin
   perform public.ops_review_document(v_doc2, 'reupload_requested', 'Photo is blurred');
   execute 'reset role';
   assert exists (select 1 from public.interactions where party_id = '0000003e-0000-4000-a000-000000000001'
-                 and channel = 'whatsapp' and delivery_status = 'queued'
+                 and channel = 'whatsapp' and delivery_status in ('queued', 'held') -- held until the template is approved
                  and disposition = 'template:document_reupload:ta'), 'WhatsApp re-upload request queued in Tamil';
 end $$;
 
@@ -336,9 +336,17 @@ begin
   perform pg_temp.dir_as('3');
   v_req2 := public.ops_request_bank_change('0000003e-0000-4000-a000-000000000001', 'Dir Roadlines', '999999990000',
     'HDFC0000001', 'HDFC', 'Owner changed bank');
-  perform public.ops_record_kyc_check('0000003a-0000-4000-a000-000000000001', 'bank_account', 'bank_account', v_req2,
-    'mock', 'failed', '{"message": "Account does not exist"}'::jsonb);
+  -- Phase 7: staff cannot write a check result themselves; only the Edge Function can.
+  begin
+    perform public.ops_record_kyc_check('0000003a-0000-4000-a000-000000000001', 'bank_account', 'bank_account', v_req2,
+      'mock', 'verified', '{}'::jsonb);
+    raise exception using errcode = 'TB001', message = 'staff wrote their own KYC result';
+  exception when insufficient_privilege then null;
+  end;
   execute 'reset role';
+  perform public.svc_record_kyc_check((current_setting('request.jwt.claims')::jsonb ->> 'sub')::uuid,
+    '0000003a-0000-4000-a000-000000000001', 'bank_account', 'bank_account', v_req2,
+    'mock', 'failed', '{"message": "Account does not exist"}'::jsonb);
   perform pg_temp.dir_as('5');
   begin
     perform public.ops_decide_bank_change(v_req2, true, 'Approving anyway');
@@ -386,5 +394,20 @@ begin
   end;
   execute 'reset role';
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- 8. Daily limit of KYC checks (phase 7).
+-- ---------------------------------------------------------------------------
+do $$ begin
+  update public.settings set value = '{"daily": 1}'
+  where client_account_id = '0000003a-0000-4000-a000-000000000001' and key = 'kyc_limits';
+  if not found then
+    insert into public.settings (client_account_id, key, value)
+    values ('0000003a-0000-4000-a000-000000000001', 'kyc_limits', '{"daily": 1}');
+  end if;
+  assert public.svc_kyc_slot('0000003a-0000-4000-a000-000000000001'), 'first check allowed';
+  assert not public.svc_kyc_slot('0000003a-0000-4000-a000-000000000001'), 'second refused at the daily limit';
+end $$;
+select 'all directory tests passed' as result;
 
 rollback;
