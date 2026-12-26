@@ -5,6 +5,10 @@
 
 begin;
 
+-- The expiry engine counts days in India, so current_date below must be the
+-- date there too. In UTC the two differ from midnight to 5:30 am IST.
+set local time zone 'Asia/Kolkata';
+
 insert into public.client_accounts (id, slug, name, is_sandbox) values
   ('0000003a-0000-4000-a000-000000000001', 'dir-a', 'Directory A', true);
 
