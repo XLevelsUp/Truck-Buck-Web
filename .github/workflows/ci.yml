@@ -53,13 +53,19 @@ jobs:
 
       # PRs: only workspaces changed vs the base branch (and their dependents).
       # main: everything — remote cache makes unchanged tasks instant.
+      # The build runs last, on its own: it rewrites .next/types, which the
+      # website's lint and typecheck read.
       - name: Turbo (affected)
         if: github.event_name == 'pull_request'
-        run: pnpm turbo run lint lint:deps lint:colors typecheck test build --affected
+        run: |
+          pnpm turbo run lint lint:deps lint:colors typecheck test --affected
+          pnpm turbo run build --affected
 
       - name: Turbo (all)
         if: github.event_name != 'pull_request'
-        run: pnpm turbo run lint lint:deps lint:colors typecheck test build
+        run: |
+          pnpm turbo run lint lint:deps lint:colors typecheck test
+          pnpm turbo run build
 
       - name: Format check
         run: pnpm format:check

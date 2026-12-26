@@ -41,8 +41,14 @@
         "CRON_SECRET"
       ]
     },
+    // Typed lint rules need the route types that typecheck generates
+    // (next typegen), so lint runs after it.
+    "lint": {
+      "dependsOn": ["transit", "typecheck"]
+    },
     "typecheck": {
-      "env": ["NEXT_PUBLIC_*"]
+      "env": ["NEXT_PUBLIC_*"],
+      "outputs": [".next/types/**", "next-env.d.ts"]
     },
     "dev": {
       "passThroughEnv": [
