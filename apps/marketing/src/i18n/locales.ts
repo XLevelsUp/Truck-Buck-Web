@@ -26,7 +26,7 @@ export const ogLocale: Record<Locale, string> = { en: "en_IN", hi: "hi_IN", ta: 
 export const localeNames: Record<Locale, string> = { en: "English", hi: "हिन्दी", ta: "தமிழ்" };
 
 /** Pages that exist in every locale (path without prefix). */
-export const localizedPaths = ["/", "/drivers", "/transporters"] as const;
+export const localizedPaths = ["/", "/drivers", "/find-load"] as const;
 export type LocalizedPath = (typeof localizedPaths)[number];
 
 export function isLocalizedPath(path: string): path is LocalizedPath {

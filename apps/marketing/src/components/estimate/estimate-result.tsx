@@ -150,6 +150,11 @@ export function EstimateResult({ estimate, labels, embedKey, headingRef }: Estim
               max: formatINR(quote.fare.maxPaise, { wholeRupees: true }),
             })}
           </p>
+          {quote.typicalPaise !== null ? (
+            <p className="font-semibold" data-testid="typical-rate">
+              {fill(r.typical, { rate: formatINR(quote.typicalPaise, { wholeRupees: true }) })}
+            </p>
+          ) : null}
           <p className="text-sm text-muted-foreground">{fill(r.gstNote, { gst: quote.gstPct })}</p>
         </div>
       );

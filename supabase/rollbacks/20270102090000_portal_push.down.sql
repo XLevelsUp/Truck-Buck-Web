@@ -1,0 +1,22 @@
+-- Undoes 20270102090000_portal_push. People have to turn alerts on again afterwards.
+select cron.unschedule('portal-push-send');
+drop trigger payouts_zz_push on public.payouts;
+drop trigger booking_offers_zz_push on public.booking_offers;
+drop trigger bookings_zz_push on public.bookings;
+drop function app.kick_push_send();
+drop function public.svc_finish_push(uuid[], text[]);
+drop function public.svc_claim_push(integer);
+drop function app.push_payout();
+drop function app.push_offer();
+drop function app.push_booking_change();
+drop function app.push_owner(uuid, uuid, text, text, text);
+drop function app.push_shipper(uuid, uuid, text[], text, text, text);
+drop function app.push_enabled(uuid);
+drop function public.portal_has_device(text);
+drop function public.portal_remove_device(text);
+drop function public.portal_save_device(text, text, text);
+drop function app.push_endpoint_ok(text);
+drop table public.push_messages;
+drop table public.portal_devices;
+select set_config('app.reason', 'Portal alerts removed', false);
+delete from public.settings where key = 'push';

@@ -54,7 +54,7 @@ function bands(card: RateCard, km: number) {
 }
 
 async function workedExample(trucks: TruckType[]) {
-  const truck = trucks.find((t) => t.slug === "lcv-14ft") ?? trucks[0];
+  const truck = trucks.find((t) => t.slug === "mcv-20ft") ?? trucks[0];
   if (!truck) return null;
   const rate = await getRateCard(truck.slug);
   if (!rate) return null;

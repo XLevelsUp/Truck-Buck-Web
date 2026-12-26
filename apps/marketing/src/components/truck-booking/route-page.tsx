@@ -1,38 +1,100 @@
 import Link from "next/link";
 
 import { Badge } from "@truckbuck/ui/badge";
-import { formatINR } from "@truckbuck/utils";
+import { formatDateIST, formatINR } from "@truckbuck/utils";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { EstimateWidget } from "@/components/estimate/estimate-widget";
 import { widgetProps } from "@/components/estimate/widget-props";
-import { JsonLd } from "@/components/page/page-blocks";
+import { JsonLd, PageFaq } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
+import type { City } from "@/components/rates/city-picker";
+import { LaneRates } from "@/components/rates/lane-rates";
+import { LaneSearch } from "@/components/rates/lane-search";
+import { TruckMedia } from "@/components/trucks/truck-media";
 import { getContent } from "@/content";
 import { fill, trimNumber } from "@/lib/format";
 import { graph, service } from "@/lib/jsonld";
 import { routes } from "@/lib/routes";
-import { AREA_PREFIX, haversineKm } from "@/server/geo";
+import { haversineKm } from "@/server/geo";
 import type { RouteFacts } from "@/server/lane-facts";
+import { WINDOW_DAYS } from "@/server/lane-rates";
 
 const rupees = (paise: number) => formatINR(paise, { wholeRupees: true });
 
-/** Fares and transit sorted from the smallest truck to the largest. */
-function byPayload(facts: RouteFacts) {
-  return [...facts.fares].sort((a, b) => a.truck.payloadTonnes - b.truck.payloadTonnes);
-}
-
 /** Lead sentence and meta description share these numbers. */
 export function routeSummary(facts: RouteFacts) {
-  const fares = byPayload(facts);
-  const cheapest = [...facts.fares].sort((a, b) => a.minPaise - b.minPaise)[0] ?? null;
+  const { fares } = facts;
+  const cheapest = [...fares].sort((a, b) => a.rate.ratePaise - b.rate.ratePaise)[0] ?? null;
   return {
     km: Math.round(facts.route.distanceKm),
     cheapest,
     fares,
-    lowPaise: cheapest?.minPaise ?? null,
-    highPaise: fares.length ? Math.max(...fares.map((f) => f.maxPaise)) : null,
+    lowPaise: cheapest?.rate.ratePaise ?? null,
+    highPaise: fares.length ? Math.max(...fares.map((f) => f.rate.ratePaise)) : null,
   };
+}
+
+/**
+ * Rate questions answered from this lane's own figures, so each lane page's
+ * FAQ differs. Questions without data (no priced truck, no trips) are left out.
+ */
+export function routeFaqs(facts: RouteFacts) {
+  const q = getContent().truckBooking.route.rateFaqs;
+  const names = { from: facts.from.name, to: facts.to.name };
+  const { fares } = facts;
+  if (fares.length === 0) return [];
+  const byRate = [...fares].sort((a, b) => a.rate.ratePaise - b.rate.ratePaise);
+  const cheapest = byRate[0]!;
+  const dearest = byRate.at(-1)!;
+  const km = Math.round(facts.route.distanceKm);
+  const market = fares.filter((f) => f.rate.basis === "market");
+  const lastTrip = market
+    .map((f) => f.rate.lastTripDate)
+    .filter((d): d is string => d !== null)
+    .sort()
+    .at(-1);
+  const faqs = [
+    {
+      question: fill(q.rateQ, names),
+      answer:
+        fares.length > 1
+          ? fill(q.rateA, {
+              low: rupees(cheapest.rate.ratePaise),
+              small: cheapest.truck.name,
+              high: rupees(dearest.rate.ratePaise),
+              large: dearest.truck.name,
+            })
+          : fill(q.rateOneA, { low: rupees(cheapest.rate.ratePaise), small: cheapest.truck.name }),
+    },
+    {
+      question: fill(q.cheapestQ, names),
+      answer: fill(q.cheapestA, {
+        truck: cheapest.truck.name,
+        rate: rupees(cheapest.rate.ratePaise),
+        tonnes: trimNumber(cheapest.truck.payloadTonnes),
+      }),
+    },
+    {
+      question: fill(q.basisQ, names),
+      answer:
+        market.length > 0
+          ? fill(q.basisMarketA, { days: WINDOW_DAYS, km })
+          : fill(q.basisEstimateA, { km }),
+    },
+  ];
+  if (facts.gstPct !== null) {
+    faqs.push({
+      question: fill(q.gstQ, names),
+      answer: fill(q.gstA, { gst: trimNumber(facts.gstPct) }),
+    });
+  }
+  if (lastTrip) {
+    faqs.push({
+      question: q.updatedQ,
+      answer: fill(q.updatedA, { date: formatDateIST(lastTrip) }),
+    });
+  }
+  return faqs;
 }
 
 /**
@@ -40,7 +102,7 @@ export function routeSummary(facts: RouteFacts) {
  * data (distance, fares per truck, transit, states, lane facts), so no two
  * pages read the same. Sections without data are left out.
  */
-export function RoutePage({ facts }: { facts: RouteFacts }) {
+export function RoutePage({ facts, cities }: { facts: RouteFacts; cities: City[] }) {
   const content = getContent();
   const t = content.truckBooking;
   const r = t.route;
@@ -51,7 +113,7 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
   const straightKm = Math.round(haversineKm(from, to));
   const small = fares[0];
   const large = fares.at(-1);
-  const { labels, config } = widgetProps(facts.fares.map((f) => f.truck));
+  const { labels, config } = widgetProps(facts.rates.map((r) => r.truck));
   const path = `/truck-booking/${facts.slug}`;
   const gst = facts.gstPct === null ? "" : trimNumber(facts.gstPct);
 
@@ -89,7 +151,11 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
             </h1>
             <p className="max-w-prose text-lg text-muted-foreground">
               {cheapest
-                ? fill(r.lead, { km, fare: rupees(cheapest.minPaise), truck: cheapest.truck.name })
+                ? fill(r.lead, {
+                    km,
+                    fare: rupees(cheapest.rate.ratePaise),
+                    truck: cheapest.truck.name,
+                  })
                 : fill(r.leadNoFare, { km })}
             </p>
             {!facts.indexable ? (
@@ -100,23 +166,92 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
           </div>
           <div
             id="get-price"
-            className="scroll-mt-20 rounded-2xl border bg-surface p-4 shadow-lg md:p-6"
+            className="scroll-mt-20 self-start rounded-2xl border bg-surface p-4 shadow-lg md:p-6"
           >
             <h2 className="mb-4 text-xl font-bold">{r.widgetTitle}</h2>
-            <EstimateWidget
-              labels={labels}
-              config={config}
-              prefill={{
-                from: {
-                  placeId: `${AREA_PREFIX}${from.slug}`,
-                  label: `${from.name}, ${from.state}`,
-                },
-                to: { placeId: `${AREA_PREFIX}${to.slug}`, label: `${to.name}, ${to.state}` },
-              }}
+            <LaneSearch
+              key={facts.slug}
+              cities={cities}
+              labels={content.home.search}
+              closeLabel={content.common.close}
+              from={from.slug}
+              to={to.slug}
             />
           </div>
         </div>
       </section>
+
+      <Section labelledBy="fares-title" tone="muted">
+        <SectionHeading id="fares-title" title={fill(r.fareTitle, names)} />
+        <LaneRates
+          key={facts.slug}
+          lane={{
+            from: { slug: from.slug, name: from.name },
+            to: { slug: to.slug, name: to.name },
+            km,
+          }}
+          items={facts.rates.map(({ truck, rate, sample }) => ({
+            slug: truck.slug,
+            name: truck.name,
+            body:
+              content.trucks.bodyTypes[truck.bodyType as keyof typeof content.trucks.bodyTypes] ??
+              truck.bodyType,
+            payloadTonnes: truck.payloadTonnes,
+            sample,
+            // Only what the card shows: the before-GST figure and versions stay on the server.
+            rate: rate
+              ? {
+                  basis: rate.basis,
+                  ratePaise: rate.ratePaise,
+                  lowPaise: rate.lowPaise,
+                  highPaise: rate.highPaise,
+                  trend: rate.trend,
+                  tripCount: rate.tripCount,
+                  transitHours: rate.transitHours,
+                }
+              : null,
+            media: (
+              <TruckMedia
+                iconKey={truck.iconKey}
+                imageUrl={truck.imageUrl}
+                imageAlt={truck.imageAlt}
+                sizes="9rem"
+              />
+            ),
+          }))}
+          labels={t.rates}
+          widget={labels}
+          config={config}
+          sampleLabel={content.common.sample}
+          closeLabel={content.common.close}
+        />
+        {fares.length > 0 ? (
+          <div className="grid max-w-prose gap-2 text-sm text-muted-foreground">
+            <p>{fill(r.fareNote, { gst })}</p>
+            <p>{r.marketNote}</p>
+          </div>
+        ) : null}
+        {facts.includes.length || facts.excludes.length ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="font-bold">{r.includedTitle}</h3>
+              <ul className="mt-2 list-disc pl-5">
+                {facts.includes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold">{r.excludedTitle}</h3>
+              <ul className="mt-2 list-disc pl-5">
+                {facts.excludes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : null}
+      </Section>
 
       <Section labelledBy="facts-title">
         <SectionHeading id="facts-title" title={fill(r.factsTitle, names)} />
@@ -129,14 +264,14 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
                   [
                     r.facts.transit,
                     fill(r.facts.transitValue, {
-                      min: small.transitHours.min,
-                      max: small.transitHours.max,
+                      min: small.rate.transitHours.min,
+                      max: small.rate.transitHours.max,
                       truck: small.truck.name,
                     }),
                   ],
                 ]
               : []),
-            ...(cheapest ? [[r.facts.fareFrom, rupees(cheapest.minPaise)]] : []),
+            ...(cheapest ? [[r.facts.fareFrom, rupees(cheapest.rate.ratePaise)]] : []),
             ...(facts.lane.factsReviewed && facts.lane.highways.length
               ? [[r.facts.highways, facts.lane.highways.join(", ")]]
               : []),
@@ -166,11 +301,11 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
             <p>
               {fill(r.about.transit, {
                 small: small.truck.name,
-                smallMin: small.transitHours.min,
-                smallMax: small.transitHours.max,
+                smallMin: small.rate.transitHours.min,
+                smallMax: small.rate.transitHours.max,
                 large: large.truck.name,
-                largeMin: large.transitHours.min,
-                largeMax: large.transitHours.max,
+                largeMin: large.rate.transitHours.min,
+                largeMax: large.rate.transitHours.max,
               })}{" "}
               {lowPaise !== null && highPaise !== null
                 ? fill(r.about.fares, {
@@ -184,82 +319,6 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
           ) : null}
         </div>
       </Section>
-
-      {fares.length > 0 ? (
-        <Section labelledBy="fares-title" tone="muted">
-          <SectionHeading id="fares-title" title={fill(r.fareTitle, names)} />
-          <div className="overflow-x-auto rounded-xl border bg-surface">
-            <table className="w-full min-w-[32rem] text-left">
-              <caption className="sr-only">{fill(r.fareCaption, names)}</caption>
-              <thead className="bg-surface-muted text-sm">
-                <tr>
-                  <th scope="col" className="p-3">
-                    {r.fareColumns.truck}
-                  </th>
-                  <th scope="col" className="p-3">
-                    {r.fareColumns.payload}
-                  </th>
-                  <th scope="col" className="p-3">
-                    {r.fareColumns.fare}
-                  </th>
-                  <th scope="col" className="p-3">
-                    {r.fareColumns.transit}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {fares.map((fare) => (
-                  <tr key={fare.truck.slug}>
-                    <th scope="row" className="p-3 font-semibold">
-                      <Link
-                        href={`/trucks/${fare.truck.slug}`}
-                        className="rounded-sm text-link underline underline-offset-2 focus-ring"
-                      >
-                        {fare.truck.name}
-                      </Link>
-                    </th>
-                    <td className="p-3">
-                      {fill(content.home.trucks.tonnes, {
-                        value: trimNumber(fare.truck.payloadTonnes),
-                      })}
-                    </td>
-                    <td className="p-3 font-semibold tabular-nums">
-                      {rupees(fare.minPaise)} – {rupees(fare.maxPaise)}
-                    </td>
-                    <td className="p-3">
-                      {fill(content.home.result.hours, {
-                        min: fare.transitHours.min,
-                        max: fare.transitHours.max,
-                      })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="max-w-prose text-sm text-muted-foreground">{fill(r.fareNote, { gst })}</p>
-          {facts.includes.length || facts.excludes.length ? (
-            <div className="grid gap-6 md:grid-cols-2">
-              <div>
-                <h3 className="font-bold">{r.includedTitle}</h3>
-                <ul className="mt-2 list-disc pl-5">
-                  {facts.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold">{r.excludedTitle}</h3>
-                <ul className="mt-2 list-disc pl-5">
-                  {facts.excludes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ) : null}
-        </Section>
-      ) : null}
 
       {facts.suggestions.length > 0 || (facts.lane.factsReviewed && facts.lane.highways.length) ? (
         <Section labelledBy="lane-title">
@@ -307,15 +366,15 @@ export function RoutePage({ facts }: { facts: RouteFacts }) {
         </Section>
       ) : null}
 
+      <PageFaq faqs={routeFaqs(facts)} title={fill(r.rateFaqTitle, names)} id="rate-faq" />
+
       <Section labelledBy="links-title" tone="muted">
         <h2 id="links-title" className="text-2xl font-bold">
           {r.relatedTitle}
         </h2>
         <ul className="flex flex-wrap gap-2">
           {[
-            ...(facts.reverse
-              ? [{ href: `/truck-booking/${facts.reverse}`, label: fill(r.reverseLink, names) }]
-              : []),
+            { href: `/truck-booking/${facts.reverse}`, label: fill(r.reverseLink, names) },
             { href: `/truck-booking/${from.slug}`, label: fill(r.cityLink, { city: from.name }) },
             { href: `/truck-booking/${to.slug}`, label: fill(r.cityLink, { city: to.name }) },
             ...facts.related.map((link) => ({

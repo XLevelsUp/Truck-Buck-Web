@@ -7,7 +7,7 @@ import { TruckCard } from "@truckbuck/ui/truck-card";
 
 import { FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
-import { TruckAdvisor } from "@/components/trucks/truck-advisor";
+import { TruckAdvisor } from "@/components/trucks/truck-advisor-lazy";
 import { TruckCardMedia } from "@/components/trucks/truck-media";
 import { advisorTrucks, truckSpecs } from "@/components/trucks/truck-specs";
 import { getContent } from "@/content";

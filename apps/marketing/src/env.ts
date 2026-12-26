@@ -34,6 +34,10 @@ const schema = z.object({
     .optional(),
   /** Cloudflare Turnstile site key. Dev falls back to Cloudflare's always-pass test key. */
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  /** Customer portal sign-in page (FR8 parity phase 3). Unset hides the header's Log in link. */
+  NEXT_PUBLIC_PORTAL_URL: z
+    .url({ protocol: /^https$/, error: message("Must be an https URL") })
+    .optional(),
   /** Referrer-restricted Maps Embed API key for the tap-to-open interactive map. Unset = link out to Google Maps. */
   NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY: z.string().min(1).optional(),
   /** Google Search Console "HTML tag" token (the content value only). Unset = no tag. */
@@ -77,6 +81,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || vercelSiteUrl(),
   NEXT_PUBLIC_PLAY_STORE_URL: process.env.NEXT_PUBLIC_PLAY_STORE_URL,
   NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || undefined,
+  NEXT_PUBLIC_PORTAL_URL: process.env.NEXT_PUBLIC_PORTAL_URL || undefined,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY:
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
     // Cloudflare's documented always-pass test key, outside production only.

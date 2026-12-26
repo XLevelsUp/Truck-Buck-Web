@@ -27,7 +27,7 @@ const QA_COOKIE = "tb_exp_qa";
  *    (cookie) and lands on an English page that has a translation is sent to
  *    their language. Crawlers and first-time visitors carry no cookie.
  * 2. A/B tests (src/lib/ab.ts): human visitors to "/", "/shippers" and
- *    "/transporters" get a sticky variant cookie and the matching prerendered
+ *    "/find-load" get a sticky variant cookie and the matching prerendered
  *    variant page (a rewrite — the URL doesn't change).
  */
 export function proxy(request: NextRequest) {
@@ -69,7 +69,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Shippers/transporters only vary the hero.
+  // Shippers/find-load only vary the hero.
   const full: Assignment = { ...CONTROL, ...assignment, ...qa };
   const effective = page === "home" ? full : { ...CONTROL, hero: full.hero };
   const url = request.nextUrl.clone();
@@ -98,5 +98,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Translated paths (src/i18n/locales.ts localizedPaths) + A/B test pages.
-  matcher: ["/", "/drivers", "/transporters", "/shippers"],
+  matcher: ["/", "/drivers", "/find-load", "/shippers"],
 };

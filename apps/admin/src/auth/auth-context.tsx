@@ -1,12 +1,10 @@
 import { createContext, type ReactNode, use, useMemo, useSyncExternalStore } from "react";
 
-import type { AuthProvider, Credentials, Session } from "./auth-provider";
+import type { AuthProvider, AuthState } from "./auth-provider";
 
 interface AuthContextValue {
   provider: AuthProvider;
-  session: Session | null;
-  signIn: (credentials: Credentials) => Promise<Session>;
-  signOut: () => Promise<void>;
+  state: AuthState;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -18,11 +16,8 @@ export function AuthContextProvider({
   provider: AuthProvider;
   children: ReactNode;
 }) {
-  const session = useSyncExternalStore(provider.subscribe, provider.getSession);
-  const value = useMemo(
-    () => ({ provider, session, signIn: provider.signIn, signOut: provider.signOut }),
-    [provider, session],
-  );
+  const state = useSyncExternalStore(provider.subscribe, provider.getState);
+  const value = useMemo(() => ({ provider, state }), [provider, state]);
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

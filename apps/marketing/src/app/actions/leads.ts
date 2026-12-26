@@ -55,7 +55,7 @@ async function saveAndNotify(row: LeadRow, ack: "ack" | "transporter" | null): P
   return { ok: true, reference, served: true };
 }
 
-/** /transporters — 2-step application. type = "transporter", status = "new". */
+/** /find-load — 2-step application. type = "transporter", status = "new". */
 export async function submitTransporterLead(input: unknown): Promise<LeadResult> {
   const content = getContent();
   const parsed = TransporterLeadInputSchema.safeParse(input);

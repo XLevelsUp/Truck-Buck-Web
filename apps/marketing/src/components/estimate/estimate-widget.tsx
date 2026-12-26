@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, MessageCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import type { EstimateRequest, EstimateResponse } from "@truckbuck/types";
 import { Button } from "@truckbuck/ui/button";
@@ -13,7 +13,6 @@ import { formatINR, toISTDateKey } from "@truckbuck/utils";
 
 import { currentPage, track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
-import { markLeadSent } from "@/lib/lead-sent";
 
 import { readUtm } from "../forms/attribution";
 import { Turnstile } from "../forms/turnstile";
@@ -67,10 +66,6 @@ interface EstimateWidgetProps {
   preselectedTruck?: string;
   /** Places filled in up front, e.g. on /truck-booking pages ("area:<slug>" ids). */
   prefill?: { from?: Place; to?: Place };
-  /** A/B (widget_order): truck type before the route fields. DOM order, so focus order follows. */
-  truckFirst?: boolean;
-  /** A/B (primary_action): after the fare, lead with WhatsApp instead of the callback form. */
-  whatsappFirst?: boolean;
 }
 
 // Result + lead step load only once someone asks for a price: they are not
@@ -109,14 +104,7 @@ const noopSubscribe = () => () => {};
  * and price themselves. Reading location after hydration (instead of
  * useSearchParams + Suspense) avoids rendering the widget twice on load.
  */
-export function EstimateWidget({
-  labels,
-  config,
-  preselectedTruck,
-  prefill,
-  truckFirst = false,
-  whatsappFirst = false,
-}: EstimateWidgetProps) {
+export function EstimateWidget({ labels, config, preselectedTruck, prefill }: EstimateWidgetProps) {
   const w = labels.widget;
   const today = useTodayIST();
   const search = useSyncExternalStore(
@@ -339,13 +327,7 @@ export function EstimateWidget({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !from || !to || !truck) {
       const first = event.currentTarget.querySelector<HTMLElement>(
-        truckFirst && nextErrors.truck
-          ? 'input[name="truck"]'
-          : nextErrors.from
-            ? "#estimate-from"
-            : nextErrors.to
-              ? "#estimate-to"
-              : 'input[name="truck"]',
+        nextErrors.from ? "#estimate-from" : nextErrors.to ? "#estimate-to" : 'input[name="truck"]',
       );
       first?.focus();
       return;
@@ -414,7 +396,6 @@ export function EstimateWidget({
         className="grid gap-4"
         aria-busy={status === "loading" || undefined}
       >
-        {truckFirst ? truckPicker : null}
         <Field id="estimate-from" label={w.pickup} error={errors.from ?? locateError ?? undefined}>
           {(control) => (
             <PlaceField
@@ -449,7 +430,7 @@ export function EstimateWidget({
           )}
         </Field>
 
-        {truckFirst ? null : truckPicker}
+        {truckPicker}
 
         <Field label={w.when}>
           {(control) => (
@@ -531,19 +512,6 @@ export function EstimateWidget({
               embedKey={config.mapsEmbedKey}
               headingRef={resultHeading}
             />
-            {whatsappFirst && whatsappHref ? (
-              <Button asChild variant="cta" size="lg" block>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener"
-                  data-track-placement="estimate_primary"
-                  onClick={markLeadSent}
-                >
-                  <MessageCircle aria-hidden="true" /> {labels.lead.whatsapp}
-                </a>
-              </Button>
-            ) : null}
             <LeadForm
               key={`${request.from}-${request.to}-${request.truck}-${request.date}`}
               request={request}
@@ -551,7 +519,7 @@ export function EstimateWidget({
               turnstileSiteKey={config.turnstileSiteKey}
               callbackMinutes={config.callbackMinutes}
               locale={config.locale}
-              whatsappHref={whatsappFirst ? null : whatsappHref}
+              whatsappHref={whatsappHref}
               onReset={reset}
             />
             <Button variant="link" onClick={reset} className="justify-self-start">

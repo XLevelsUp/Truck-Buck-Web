@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 
-import { isApiError } from "@truckbuck/api-client";
+import { toOpsError } from "@/lib/errors";
 
 const MAX_RETRIES = 2;
 
@@ -8,17 +8,15 @@ export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // Admin data changes, but not second-to-second: avoid refetch storms.
-        staleTime: 30_000,
+        // Ops data changes often but not second-to-second; realtime arrives in a later phase.
+        staleTime: 15_000,
         gcTime: 5 * 60_000,
-        // Retry only what can succeed on retry (network, 408, 429, 5xx) —
-        // never 4xx like 401/403/404/422.
-        retry: (failureCount, error) =>
-          failureCount < MAX_RETRIES && (!isApiError(error) || error.isRetryable),
+        // Retry only what can succeed on retry (network, 5xx) — never a refusal.
+        retry: (failureCount, error) => failureCount < MAX_RETRIES && toOpsError(error).isRetryable,
         retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10_000),
       },
       mutations: {
-        // Mutations are not idempotent by default; let the user retry.
+        // Writes are not idempotent: the agent retries deliberately.
         retry: false,
       },
     },

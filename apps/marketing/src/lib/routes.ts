@@ -23,11 +23,12 @@ export const routes = {
     priority: 0.9,
     lastModified: "2026-11-24",
   },
+  // Key kept from when this page was /transporters (moved in FR8 parity phase 2).
   transporters: {
-    path: "/transporters",
+    path: "/find-load",
     changeFrequency: "monthly",
     priority: 0.9,
-    lastModified: "2026-11-24",
+    lastModified: "2026-12-22",
   },
   drivers: {
     path: "/drivers",
@@ -81,6 +82,30 @@ export const routes = {
     lastModified: "2026-11-24",
   },
   help: { path: "/help", changeFrequency: "weekly", priority: 0.6, lastModified: "2026-11-24" },
+  freightCalculator: {
+    path: "/freight-calculator",
+    changeFrequency: "weekly",
+    priority: 0.8,
+    lastModified: "2026-12-22",
+  },
+  onlineBooking: {
+    path: "/online-truck-booking",
+    changeFrequency: "monthly",
+    priority: 0.7,
+    lastModified: "2026-12-22",
+  },
+  containerTrucks: {
+    path: "/container-trucks",
+    changeFrequency: "monthly",
+    priority: 0.6,
+    lastModified: "2026-12-22",
+  },
+  accountDeletion: {
+    path: "/account-deletion",
+    changeFrequency: "yearly",
+    priority: 0.2,
+    lastModified: "2026-12-22",
+  },
 } as const satisfies Record<string, RouteEntry>;
 
 export type RouteKey = keyof typeof routes;
@@ -88,10 +113,31 @@ export type RouteKey = keyof typeof routes;
 /** The fare widget's anchor on the home page. Becomes /book when the web app ships. */
 export const getPriceHref = "/#get-price";
 
-/** Header navigation. */
+/** The blog index. Not in `routes`: it is listed in the sitemap only once an article is published. */
+export const blogPath = "/blog";
+
+/** The header's audience tabs, as on FR8: businesses book trucks, truck owners find loads. */
+export const audienceTabs = [
+  { key: "bookTruck", href: routes.home.path },
+  { key: "findLoad", href: routes.transporters.path },
+] as const;
+
+/** Header links beside the tabs (xl and up). */
 export const primaryNav = [
+  { key: "freightCalculator", href: routes.freightCalculator.path },
+  { key: "trucks", href: routes.trucks.path },
+  { key: "help", href: routes.help.path },
+] as const;
+
+/** The menu drawer: every main page. */
+export const menuNav = [
+  { key: "bookTruck", href: routes.home.path },
+  { key: "findLoad", href: routes.transporters.path },
+  { key: "freightCalculator", href: routes.freightCalculator.path },
+  { key: "onlineBooking", href: routes.onlineBooking.path },
+  { key: "trucks", href: routes.trucks.path },
+  { key: "containerTrucks", href: routes.containerTrucks.path },
   { key: "shippers", href: routes.shippers.path },
-  { key: "transporters", href: routes.transporters.path },
   { key: "drivers", href: routes.drivers.path },
   { key: "pricing", href: routes.pricing.path },
   { key: "help", href: routes.help.path },

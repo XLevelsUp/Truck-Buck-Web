@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import type { NextConfig } from "next";
 
-import { legacyRedirects } from "./src/content/redirects.ts";
+import { legacyRedirects, movedPages } from "./src/content/redirects.ts";
 import { assertLaunchReady } from "./src/launch-check.ts";
 import { securityHeaders } from "./src/lib/security-headers.ts";
 
@@ -52,7 +52,9 @@ const nextConfig: NextConfig = {
   },
   // Old truckbuck.in URLs → new pages (NFC-20). Permanent, so rankings carry over.
   redirects() {
-    return Promise.resolve(legacyRedirects.map((redirect) => ({ ...redirect, permanent: true })));
+    return Promise.resolve(
+      [...movedPages, ...legacyRedirects].map((redirect) => ({ ...redirect, permanent: true })),
+    );
   },
   headers() {
     return Promise.resolve([
@@ -66,6 +68,16 @@ const nextConfig: NextConfig = {
           isDev: process.env.NODE_ENV === "development",
           gtm: Boolean(process.env.NEXT_PUBLIC_GTM_ID),
         }),
+      },
+      // Shipper tracking pages: private to the link holder (after the site-wide
+      // headers, so its Referrer-Policy wins).
+      {
+        source: "/track/:token",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
       },
     ]);
   },

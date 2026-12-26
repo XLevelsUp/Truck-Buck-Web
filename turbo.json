@@ -3,7 +3,7 @@
   "ui": "stream",
   "globalDependencies": [".nvmrc", "pnpm-workspace.yaml"],
   "globalEnv": ["NODE_ENV"],
-  "globalPassThroughEnv": ["CI", "GITHUB_*"],
+  "globalPassThroughEnv": ["CI", "GITHUB_*", "SUPABASE_DB_URL"],
   "remoteCache": {
     "signature": false
   },
@@ -33,7 +33,7 @@
       "dependsOn": ["build"],
       "inputs": ["$TURBO_DEFAULT$", "!coverage/**"],
       "outputs": ["playwright-report/**", "test-results/**"],
-      "passThroughEnv": ["PLAYWRIGHT_*"]
+      "passThroughEnv": ["PLAYWRIGHT_*", "E2E_*"]
     },
     "dev": {
       "cache": false,

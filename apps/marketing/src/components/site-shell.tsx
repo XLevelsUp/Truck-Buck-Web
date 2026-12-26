@@ -9,7 +9,7 @@ import { publishedLocales } from "@/i18n/publishing";
 import { brandTheme } from "@/lib/brand";
 import { heroCopy } from "@/lib/experiments";
 import { getPriceHrefFor, routes } from "@/lib/routes";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { whatsappChoice, whatsappUrl } from "@/lib/whatsapp";
 
 import { Analytics } from "./analytics";
 import { BottomBar } from "./bottom-bar";
@@ -121,8 +121,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
               targetId: "page-title",
             },
           }}
-          whatsappHref={whatsappUrl(content.whatsapp.general)}
-          whatsappLabel={content.cta.whatsapp}
+          whatsapp={whatsappChoice(content, content.cta.whatsapp)}
           label={content.nav.quickActions}
         />
         <OrganizationJsonLd />

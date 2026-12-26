@@ -1,0 +1,53 @@
+name: Database
+
+# Builds a throwaway Supabase database from the migrations, runs every rules
+# test in supabase/tests/rls, then runs the newest rollbacks. It never connects
+# to staging or production.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/database.yml"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    name: Migrations, rules and rollbacks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # The mobile project's table, which the portal needs, goes in first.
+      - name: Start the database with all migrations
+        run: |
+          cp supabase/tests/stubs/mobile_profiles.sql supabase/migrations/20200101000000_stub_mobile_profiles.sql
+          npx -y supabase@2 init --force
+          npx -y supabase@2 start -x studio,imgproxy,inbucket,mailpit,edge-runtime,logflare,vector,realtime,postgrest,kong,supavisor
+
+      - name: Rules tests
+        run: |
+          failed=0
+          for file in supabase/tests/rls/*.sql; do
+            if psql "$DB" -v ON_ERROR_STOP=1 -q -f "$file" > /tmp/out.txt 2>&1; then
+              echo "ok   $file"
+            else
+              failed=1
+              echo "::error file=$file::$(grep -m1 'ERROR' /tmp/out.txt)"
+            fi
+          done
+          exit $failed
+
+      - name: Newest rollbacks, newest first
+        run: |
+          for file in $(ls -r supabase/rollbacks/*.down.sql | head -10); do
+            echo "$file"
+            psql "$DB" -v ON_ERROR_STOP=1 -q -1 -f "$file" > /dev/null
+          done

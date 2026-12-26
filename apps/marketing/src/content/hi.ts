@@ -34,6 +34,16 @@ export const hi: Translation = {
     menuDescription: "पेज और हमसे संपर्क करने के तरीके",
     quickActions: "त्वरित विकल्प",
     breadcrumb: "ब्रेडक्रम्ब",
+    audience: "मुझे करना है",
+    bookTruck: "ट्रक बुक करें",
+    findLoad: "लोड खोजें",
+    freightCalculator: "भाड़ा कैलकुलेटर",
+    onlineBooking: "ऑनलाइन ट्रक बुकिंग",
+    trucks: "ट्रक",
+    containerTrucks: "कंटेनर ट्रक",
+    blog: "ब्लॉग",
+    accountDeletion: "अपना अकाउंट डिलीट करें",
+    login: "लॉग इन",
   },
   cta: {
     getPrice: "किराया जानें",
@@ -78,8 +88,24 @@ export const hi: Translation = {
       missingTruck: "ट्रक का प्रकार चुनें।",
       samePlace: "पिकअप और ड्रॉप अलग-अलग जगह होने चाहिए।",
     },
+    search: {
+      title: "ट्रक के रेट देखें",
+      from: "कहाँ से",
+      to: "कहाँ तक",
+      choose: "शहर चुनें",
+      chooseFrom: "पिकअप कहाँ से है?",
+      chooseTo: "ड्रॉप कहाँ है?",
+      swap: "शहर आपस में बदलें",
+      searchCity: "शहर खोजें",
+      noMatches: "इस नाम का कोई शहर नहीं मिला।",
+      otherPlace: "शहर सूची में नहीं है? पता डालें",
+      allRegions: "सभी",
+      regionLabel: "क्षेत्र",
+      regions: { north: "उत्तर", east: "पूर्व", west: "पश्चिम", south: "दक्षिण" },
+    },
     result: {
       title: "आपका अनुमान",
+      typical: "इस रूट का सामान्य रेट: {rate}",
       gstNote: "{gst}% GST सहित",
       distance: "दूरी",
       distanceValue: "{km} किमी",
@@ -155,7 +181,7 @@ export const hi: Translation = {
     },
     trucks: {
       title: "हर लोड के लिए ट्रक",
-      lead: "मिनी ट्रक से बड़े कंटेनर तक। साइज़ और भार देखकर चुनें।",
+      lead: "19 फ़ीट के खुले ट्रक से 40 फ़ीट के ट्रेलर तक। साइज़ और भार देखकर चुनें।",
       payload: "भार क्षमता",
       length: "लंबाई",
       tonnes: "{value} टन",
@@ -214,6 +240,22 @@ export const hi: Translation = {
     },
     social: { testimonialsTitle: "शिपर्स क्या कहते हैं", logosTitle: "इन्हें हम पर भरोसा है" },
     faq: { title: "शिपर्स के सवाल" },
+    laneRates: {
+      title: "लोकप्रिय रूट पर ट्रक का किराया",
+      lead: "हर ट्रक का आम किराया, GST सहित। पिछले किराए और बुकिंग के लिए रूट खोलें।",
+      route: "{from} से {to}",
+      caption: "{from} से {to} तक ट्रक का किराया",
+      truck: "ट्रक",
+      rate: "आम किराया",
+      market: "बाज़ार दर",
+      estimate: "अनुमान",
+      sample: "नमूना किराया",
+      more: "सभी ट्रक और पिछले किराए",
+    },
+    faqGroups: {
+      common: "आम सवाल",
+      more: "{category} में और जवाब",
+    },
     final: {
       title: "अपना माल भेजने के लिए तैयार हैं?",
       body: "एक मिनट से कम में किराया जानें। साइन-अप की ज़रूरत नहीं।",
@@ -243,8 +285,7 @@ export const hi: Translation = {
   transporters: {
     meta: {
       title: "ट्रांसपोर्टर के रूप में जुड़ें",
-      description:
-        "1–10 ट्रक हैं? TruckBuck के जाँचे-परखे नेटवर्क में तय किराए पर लोड पाएँ। 2 मिनट में आवेदन करें।",
+      description: "1–10 ट्रक हैं? TruckBuck के जाँचे-परखे नेटवर्क में तय किराए पर लोड पाएँ। 2 मिनट में आवेदन करें।",
     },
     hero: {
       eyebrow: "अभी ट्रांसपोर्टर जोड़ रहे हैं",
@@ -315,8 +356,17 @@ export const hi: Translation = {
       successBody: "रेफ़रेंस {reference}। जाँच शुरू करने के लिए हम {phone} पर कॉल करेंगे।",
       whatsappNext: "आगे: अपने दस्तावेज़ तैयार रखें। हम उन्हें WhatsApp पर माँगेंगे।",
       whatsappAck: "WhatsApp पर मैसेज करें",
-      whatsappAckText:
-        "नमस्ते TruckBuck, मैंने अभी ट्रांसपोर्टर के रूप में आवेदन किया है। रेफ़रेंस {reference}।",
+      whatsappAckText: "नमस्ते TruckBuck, मैंने अभी ट्रांसपोर्टर के रूप में आवेदन किया है। रेफ़रेंस {reference}।",
+    },
+    lanes: {
+      title: "लोकप्रिय रूट पर भाड़ा",
+      lead: "इन रूट पर पूरे ट्रक के लिए शिपर आम तौर पर कितना देते हैं, GST से पहले।",
+      feeNote: "TruckBuck की {percent}% फ़ीस इसी भाड़े में से कटती है।",
+      route: "{from} से {to}",
+      truck: "ट्रक",
+      freight: "आम भाड़ा",
+      caption: "{from} से {to} तक भाड़ा, GST से पहले",
+      sample: "नमूना किराया",
     },
     final: {
       title: "जुड़ने के लिए तैयार हैं?",
@@ -333,6 +383,11 @@ export const hi: Translation = {
     estimate: "अनुमान",
     distance: "दूरी",
     link: "लिंक",
+    chooserTitle: "आपको क्या चाहिए?",
+    chooserBook: "ट्रक बुक करें",
+    chooserBookHint: "मुझे माल भेजना है",
+    chooserLoad: "लोड खोजें",
+    chooserLoadHint: "मेरे पास ट्रक हैं",
   },
   common: {
     sample: "नमूना",
@@ -348,6 +403,7 @@ export const hi: Translation = {
     faqTitle: "अक्सर पूछे जाने वाले सवाल",
     languageLabel: "भाषा",
     languageLabelFooter: "अपनी भाषा चुनें",
+    close: "बंद करें",
     pauseAnimation: "एनिमेशन रोकें",
     playAnimation: "एनिमेशन चलाएँ",
   },
@@ -462,15 +518,13 @@ export const hi: Translation = {
       },
       {
         question: "आप किन शहरों में सेवा देते हैं?",
-        answer:
-          "इस पेज पर कवरेज मैप देखें। आपका रूट नहीं दिखा तो अपना नंबर छोड़ें; हो सका तो हम कॉल करेंगे।",
+        answer: "इस पेज पर कवरेज मैप देखें। आपका रूट नहीं दिखा तो अपना नंबर छोड़ें; हो सका तो हम कॉल करेंगे।",
       },
     ],
     transporters: [
       {
         question: "आवेदन में कितना समय लगता है?",
-        answer:
-          "फ़ोन पर लगभग 2 मिनट: आपके और आपके ट्रकों के बारे में कुछ सवाल। फिर हम जाँच के लिए कॉल करते हैं।",
+        answer: "फ़ोन पर लगभग 2 मिनट: आपके और आपके ट्रकों के बारे में कुछ सवाल। फिर हम जाँच के लिए कॉल करते हैं।",
       },
       {
         question: "क्या मुझे वेबसाइट पर दस्तावेज़ अपलोड करने होंगे?",
@@ -492,12 +546,10 @@ export const hi: Translation = {
       },
       {
         question: "क्या यह मेरे फ़ोन पर चलेगा?",
-        answer:
-          "यह Android फ़ोन के लिए बना है, सस्ते फ़ोन के लिए भी, और हाईवे पर कमज़ोर नेटवर्क के लिए भी।",
+        answer: "यह Android फ़ोन के लिए बना है, सस्ते फ़ोन के लिए भी, और हाईवे पर कमज़ोर नेटवर्क के लिए भी।",
       },
       {
-        question:
-          "मेरा ट्रांसपोर्टर TruckBuck पर नहीं है। क्या मैं फिर भी इसे इस्तेमाल कर सकता हूँ?",
+        question: "मेरा ट्रांसपोर्टर TruckBuck पर नहीं है। क्या मैं फिर भी इसे इस्तेमाल कर सकता हूँ?",
         answer:
           "आपका ट्रांसपोर्टर TruckBuck नेटवर्क में होना चाहिए। अपने मालिक से आवेदन करने को कहें, या उन्हें हमारा ट्रांसपोर्टर पेज भेजें।",
       },
@@ -544,5 +596,39 @@ export const hi: Translation = {
   },
   experiments: {
     ctaBook: "ट्रक बुक करें",
+  },
+  tracking: {
+    metaTitle: "अपना ट्रक ट्रैक करें",
+    title: "आपका ट्रक",
+    booking: "बुकिंग",
+    route: "रास्ता",
+    vehicle: "ट्रक",
+    driver: "ड्राइवर",
+    lastSeen: "आख़िरी जगह",
+    lastUpdate: "आख़िरी अपडेट",
+    eta: "पहुँचने का अनुमानित समय",
+    pickup: "पिकअप",
+    notYet: "अभी नहीं",
+    delayed: "देरी हो रही है। हमारी टीम इस पर काम कर रही है और आपको बताएगी।",
+    linkExpires: "यह लिंक इस समय तक चलेगा:",
+    steps: {
+      assigned: "ट्रक पिकअप के लिए रास्ते में",
+      reached_pickup: "पिकअप पर पहुँचा",
+      loaded: "माल लोड हुआ",
+      in_transit: "रास्ते में",
+      reached_drop: "डिलीवरी की जगह पर",
+      unloaded: "माल उतारा गया",
+      delivered: "डिलीवर हुआ",
+    },
+    expiredTitle: "यह ट्रैकिंग लिंक बंद हो गया है",
+    expiredBody: "ट्रैकिंग लिंक कुछ दिन चलते हैं और ट्रिप पूरी होने पर बंद हो जाते हैं। नया लिंक हमसे माँगें।",
+    notFoundTitle: "यह ट्रिप नहीं मिली",
+    notFoundBody: "देखें कि लिंक पूरा है, या हमसे दोबारा भेजने को कहें।",
+    busyTitle: "बहुत ज़्यादा अनुरोध",
+    busyBody: "एक मिनट रुककर पेज रीफ़्रेश करें।",
+    unavailableTitle: "अभी ट्रैकिंग उपलब्ध नहीं है",
+    unavailableBody: "कुछ मिनट बाद फिर कोशिश करें।",
+    contact: "मदद चाहिए? हमें WhatsApp पर लिखें",
+    loading: "आपकी ट्रिप लोड हो रही है…",
   },
 };

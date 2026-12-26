@@ -89,7 +89,7 @@ test("rejecting analytics loads nothing and sends no events", async ({ page, con
   await setConsent(context, null);
   await page.goto("/");
   await page.getByTestId("consent-banner").getByRole("button", { name: "No thanks" }).click();
-  await page.getByRole("combobox", { name: "Pickup" }).focus();
+  await page.getByRole("button", { name: /^From/ }).click();
   await page.reload();
   expect(hits).toEqual([]);
   expect(await dataLayer(page)).toEqual([]);
@@ -99,7 +99,8 @@ test("events wait for the choice: queued before Accept, sent after", async ({ pa
   await blockGtm(context);
   await setConsent(context, null);
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Pickup" }).focus();
+  await page.getByRole("button", { name: /^From/ }).click();
+  await page.keyboard.press("Escape");
   expect((await dataLayer(page)).map((e) => e.event)).not.toContain("estimate_started");
   await page
     .getByTestId("consent-banner")
@@ -132,10 +133,10 @@ test.describe(() => {
       }
     });
 
-    await page.goto("/?utm_source=e2e&utm_medium=qa&utm_campaign=phase9");
+    await page.goto("/pricing?utm_source=e2e&utm_medium=qa&utm_campaign=phase9");
     await pickPlace(page, "Pickup", "chen", "Chennai");
     await pickPlace(page, "Drop", "beng", "Bengaluru");
-    await page.getByText("LCV 14 ft", { exact: true }).first().click();
+    await page.getByText("Truck 22 ft", { exact: true }).first().click();
     await page.getByRole("button", { name: "Get price" }).click();
     await expect(page.getByTestId("fare-range")).toBeVisible({ timeout: 20_000 });
 
@@ -159,7 +160,7 @@ test.describe(() => {
       expect(names, step).toContain(step);
     }
     const shown = events.find((e) => e.event === "estimate_shown")!;
-    expect(shown).toMatchObject({ truck: "lcv-14ft", served: true });
+    expect(shown).toMatchObject({ truck: "truck-22ft", served: true });
     expect(typeof shown.distance_km).toBe("number");
 
     // No name, phone or place names reach analytics.
@@ -174,7 +175,7 @@ test.describe(() => {
     // First-touch attribution travels with the lead (not with analytics).
     const lead = actionBodies.find((body) => body.includes("Priya Raman")) ?? "";
     expect(lead).toContain('"utm_source":"e2e"');
-    expect(lead).toContain('"landing_path":"/"');
+    expect(lead).toContain('"landing_path":"/pricing"');
   });
 });
 
@@ -186,9 +187,9 @@ test("analytics guard drops unknown params and anything that looks like a phone 
     name: "Priya",
   });
   expect(cleaned).toEqual({});
-  expect(sanitize("estimate_failed", { reason: "no_route", truck: "lcv-14ft" })).toEqual({
+  expect(sanitize("estimate_failed", { reason: "no_route", truck: "truck-22ft" })).toEqual({
     reason: "no_route",
-    truck: "lcv-14ft",
+    truck: "truck-22ft",
   });
 });
 
@@ -209,24 +210,16 @@ test("A/B: forced variants render statically, stick via cookie, keep the canonic
   page,
   context,
 }) => {
-  await page.goto("/?exp=hero:b,cta:book_truck,widget_order:truck_first");
+  await page.goto("/?exp=hero:b,cta:book_truck");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "See the truck fare before you book.",
   );
   await expect(page.getByRole("button", { name: "Book a truck" })).toBeVisible();
-  // Truck-first: the truck group comes before Pickup in the DOM (and focus order).
-  const order = await page.evaluate(() => {
-    const form = document.querySelector("#get-price form")!;
-    const truck = form.querySelector('input[name="truck"]')!;
-    const pickup = form.querySelector("#estimate-from")!;
-    return truck.compareDocumentPosition(pickup) & Node.DOCUMENT_POSITION_FOLLOWING;
-  });
-  expect(order).toBeTruthy();
   // Canonical is the real page, never the internal /x/ variant route.
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
   expect(new URL(canonical!).pathname).toBe("/");
   expect((await context.cookies()).find((c) => c.name === "tb_exp_qa")?.value).toBe(
-    "hero.b~cta.book_truck~widget_order.truck_first",
+    "hero.b~cta.book_truck",
   );
 
   // QA forcing sticks for the session, on the other test pages too.

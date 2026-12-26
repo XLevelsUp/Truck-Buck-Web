@@ -8,6 +8,7 @@ import { RoutePage, routeSummary } from "@/components/truck-booking/route-page";
 import { getContent } from "@/content";
 import { fill } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
+import { getCatalog } from "@/server/catalog";
 import {
   getCityFacts,
   getCitySlugs,
@@ -15,12 +16,14 @@ import {
   getRouteFacts,
   parseLaneSlug,
 } from "@/server/lane-facts";
+import { getLaneRates } from "@/server/lane-rates";
 
 /**
  * One segment serves both page types: /truck-booking/<city> and
  * /truck-booking/<from>-to-<to> (city slugs can never contain "-to-").
- * Only cities in `service_areas` and lanes in `lanes` exist; every page is
- * prerendered and refreshed hourly with the catalogue (ISR via cacheLife).
+ * Cities in `service_areas` and lanes in `lanes` are prerendered and refreshed
+ * hourly with the catalogue (ISR via cacheLife). Other pairs of served cities
+ * are built on first visit for the rate search, and never indexed.
  */
 export async function generateStaticParams() {
   const slugs = [...(await getCitySlugs()), ...(await getLaneSlugs())];
@@ -86,9 +89,20 @@ export default async function TruckBookingPage({ params }: PageProps<"/truck-boo
   if (parseLaneSlug(slug)) {
     const facts = await getRouteFacts(slug);
     if (!facts) notFound();
-    return <RoutePage facts={facts} />;
+    const { areas } = await getCatalog();
+    const cities = areas.map(({ slug, name, state }) => ({ slug, name, state }));
+    return <RoutePage facts={facts} cities={cities} />;
   }
   const facts = await getCityFacts(slug);
   if (!facts) notFound();
-  return <CityPage facts={facts} />;
+  // Each route's lowest rate, from the same function as its lane page.
+  const lows = await Promise.all(
+    facts.lanes.map(async (lane) => {
+      const priced = (await getLaneRates(lane.from.slug, lane.to.slug)).flatMap((r) =>
+        r.rate ? [r.rate.ratePaise] : [],
+      );
+      return [lane.slug, priced.length ? Math.min(...priced) : null] as const;
+    }),
+  );
+  return <CityPage facts={facts} lowestRates={Object.fromEntries(lows)} />;
 }

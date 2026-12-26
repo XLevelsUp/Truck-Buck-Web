@@ -48,7 +48,7 @@ export function SegmentedControl({
           value={option.value}
           disabled={option.disabled}
           className={cn(
-            "flex-1 cursor-pointer rounded-md px-4 font-semibold whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-fast hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-surface data-[state=checked]:text-foreground data-[state=checked]:shadow-sm md:flex-none",
+            "min-w-0 flex-1 cursor-pointer rounded-md px-2 font-semibold text-muted-foreground focus-ring transition-colors duration-fast hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-surface data-[state=checked]:text-foreground data-[state=checked]:shadow-sm md:flex-none md:px-4 md:whitespace-nowrap",
             size === "sm" ? "min-h-9 text-sm" : "min-h-10 text-base",
           )}
         >

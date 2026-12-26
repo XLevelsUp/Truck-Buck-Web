@@ -1,5 +1,5 @@
-import { EstimateWidget } from "@/components/estimate/estimate-widget";
-import type { WidgetConfig, WidgetLabels } from "@/components/estimate/labels";
+import type { City } from "@/components/rates/city-picker";
+import { LaneSearch } from "@/components/rates/lane-search";
 import { LoopFrame } from "@/components/visuals/loop-frame";
 import { PhoneMockup } from "@/components/visuals/phone-mockup";
 import { getContent } from "@/content";
@@ -8,17 +8,14 @@ import { type Assignment, CONTROL, heroCopy } from "@/lib/experiments";
 
 /**
  * Above the fold at 360×740: H1 (the LCP element — text, no image), one-line
- * sub, then the fare widget (prerendered empty; reads shared-link params
- * after hydration).
+ * sub, then the rate search: From and To, which opens the lane's rates.
  */
 export function Hero({
-  labels,
-  config,
+  cities,
   locale = "en",
   assignment = CONTROL,
 }: {
-  labels: WidgetLabels;
-  config: WidgetConfig;
+  cities: City[];
   locale?: Locale;
   /** A/B assignment (English only; see src/lib/experiments.ts). */
   assignment?: Assignment | undefined;
@@ -48,14 +45,14 @@ export function Hero({
         </div>
         <div
           id="get-price"
-          className="scroll-mt-20 rounded-2xl border bg-surface p-4 shadow-lg md:p-6"
+          className="scroll-mt-20 self-start rounded-2xl border bg-surface p-4 shadow-lg md:p-6"
         >
-          <h2 className="mb-4 text-xl font-bold">{home.widget.title}</h2>
-          <EstimateWidget
-            labels={{ ...labels, widget: { ...labels.widget, submit } }}
-            config={config}
-            truckFirst={assignment.widget_order === "truck_first"}
-            whatsappFirst={assignment.primary_action === "whatsapp"}
+          <h2 className="mb-4 text-xl font-bold">{home.search.title}</h2>
+          <LaneSearch
+            cities={cities}
+            labels={home.search}
+            closeLabel={common.close}
+            submitLabel={submit}
           />
         </div>
       </div>

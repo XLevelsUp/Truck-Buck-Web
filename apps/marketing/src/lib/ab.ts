@@ -5,7 +5,7 @@
  *   1. src/proxy.ts gives each human visitor a sticky assignment cookie
  *      (`tb_exp`, 90 days) for the experiments switched on in
  *      NEXT_PUBLIC_EXPERIMENTS (comma-separated keys below).
- *   2. It rewrites "/", "/shippers" and "/transporters" to the prerendered
+ *   2. It rewrites "/", "/shippers" and "/find-load" to the prerendered
  *      variant page /x/<page>/<code> — the URL in the address bar doesn't change.
  *   3. The page reports `experiment_viewed {experiment, variant}` (after
  *      analytics consent); GA4 compares conversions per variant.
@@ -18,12 +18,8 @@
 export const experiments = {
   /** Hero headline + sub + CTA copy (home, shippers, transporters). */
   hero: ["a", "b", "c"],
-  /** Fare widget button: "Get price" vs "Book a truck". */
+  /** Rate search button: "Get price" vs "Book a truck". */
   cta: ["get_price", "book_truck"],
-  /** Fare widget order: route fields first vs truck type first. */
-  widget_order: ["route_first", "truck_first"],
-  /** After the fare: callback form first vs WhatsApp first. */
-  primary_action: ["callback", "whatsapp"],
 } as const;
 
 export type ExperimentKey = keyof typeof experiments;
@@ -32,8 +28,6 @@ export type Assignment = { [K in ExperimentKey]: (typeof experiments)[K][number]
 export const CONTROL: Assignment = {
   hero: "a",
   cta: "get_price",
-  widget_order: "route_first",
-  primary_action: "callback",
 };
 
 export const EXPERIMENT_COOKIE = "tb_exp";
@@ -42,7 +36,7 @@ export type ExperimentPage = (typeof experimentPages)[number];
 export const experimentPaths: Record<string, ExperimentPage> = {
   "/": "home",
   "/shippers": "shippers",
-  "/transporters": "transporters",
+  "/find-load": "transporters",
 };
 
 const keys = Object.keys(experiments) as ExperimentKey[];
@@ -74,7 +68,7 @@ export const serializeAssignment = (assignment: Partial<Assignment>) =>
     .map(([key, variant]) => `${key}.${variant}`)
     .join("~");
 
-/** Path-safe code for a full assignment: hero-cta-order-primary indexes, e.g. "1-0-1-0". */
+/** Path-safe code for a full assignment: hero-cta indexes, e.g. "1-0". */
 export function encodeAssignment(assignment: Assignment): string {
   return keys
     .map((key) => (experiments[key] as readonly string[]).indexOf(assignment[key]))

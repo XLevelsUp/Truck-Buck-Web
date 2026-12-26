@@ -1,15 +1,16 @@
 import type { MetadataRoute } from "next";
 
+import { publishedPosts } from "@/content/blog";
 import { helpFaqs } from "@/content/help";
 import { env } from "@/env";
 import { htmlLang, localizedHref, localizedPaths, prefixedLocales } from "@/i18n/locales";
 import { indexableLocales, isLocaleIndexable } from "@/i18n/publishing";
-import { routes } from "@/lib/routes";
+import { blogPath, routes } from "@/lib/routes";
 import { getCatalog } from "@/server/catalog";
 import { getCityFacts, getLaneSlugs, getRouteFacts } from "@/server/lane-facts";
 
 /** One sitemap per page type: /sitemaps/sitemap/<id>.xml, listed by /sitemap.xml and robots.txt. */
-export const sitemapIds = ["core", "trucks", "cities", "routes", "help"] as const;
+export const sitemapIds = ["core", "trucks", "cities", "routes", "help", "blog"] as const;
 export type SitemapId = (typeof sitemapIds)[number];
 
 export function generateSitemaps() {
@@ -70,6 +71,20 @@ export default async function sitemap(props: {
         changeFrequency: "monthly" as const,
         priority: 0.4,
       }));
+    case "blog": {
+      // Empty until the first approved article is published.
+      const posts = publishedPosts();
+      if (posts.length === 0) return [];
+      return [
+        { url: absolute(blogPath), changeFrequency: "weekly" as const, priority: 0.5 },
+        ...posts.map((post) => ({
+          url: absolute(`${blogPath}/${post.slug}`),
+          lastModified: post.updatedOn,
+          changeFrequency: "monthly" as const,
+          priority: 0.5,
+        })),
+      ];
+    }
     default:
       return [];
   }

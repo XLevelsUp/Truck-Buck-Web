@@ -24,7 +24,7 @@ test("English pages never download the Hindi or Tamil fonts", async ({ page }) =
   page.on("request", (r) => {
     if (r.url().endsWith(".woff2")) requested.push(new URL(r.url()).pathname);
   });
-  for (const path of ["/", "/pricing", "/transporters", "/trucks/lcv-14ft"]) {
+  for (const path of ["/", "/pricing", "/find-load", "/trucks/truck-22ft"]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
   // Font files declared for the Noto families (Geist's own subsets, incl. ₹, are fine).

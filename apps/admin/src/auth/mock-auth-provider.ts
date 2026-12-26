@@ -1,76 +1,45 @@
-import type { ClientId } from "@truckbuck/types";
-
-import type { AuthProvider, Credentials, Session } from "./auth-provider";
-
-const STORAGE_KEY = "tb.admin.session";
-
-// Fixture ids are trusted literals; casting avoids pulling zod into the entry chunk.
-const DEMO_TENANT = "tenant_demo" as ClientId;
-const ACME_TENANT = "tenant_acme" as ClientId;
+import type { AuthProvider, AuthState, Membership } from "./auth-provider";
 
 /**
- * Development-only auth: accepts any well-formed credentials and keeps the
- * session in sessionStorage. Makes no network calls.
+ * In-memory auth for unit tests. Accepts any password; the memberships are
+ * whatever the test passes in. Makes no network calls.
  */
 export class MockAuthProvider implements AuthProvider {
-  private session: Session | null;
+  private state: AuthState = { status: "signed_out" };
   private readonly listeners = new Set<() => void>();
-  private readonly storage: Storage | undefined;
 
-  constructor(storage: Storage | undefined = globalThis.sessionStorage) {
-    this.storage = storage;
-    this.session = this.restore();
-  }
+  constructor(private readonly memberships: readonly Membership[]) {}
 
-  getSession = (): Session | null => this.session;
-
-  getAccessToken = (): Promise<string | null> => Promise.resolve(this.session?.accessToken ?? null);
+  getState = (): AuthState => this.state;
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
 
-  signIn = async (credentials: Credentials): Promise<Session> => {
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    const session: Session = {
-      user: {
-        id: "usr_mock_admin",
-        name: credentials.email.split("@")[0] ?? "Admin",
-        email: credentials.email,
-        role: "platform_admin",
-      },
-      accessToken: `mock.${crypto.randomUUID()}`,
-      expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-      tenants: [
-        { clientId: DEMO_TENANT, name: "Demo Logistics" },
-        { clientId: ACME_TENANT, name: "Acme Freight" },
-      ],
-    };
-    this.update(session);
-    return session;
-  };
+  signInWithGoogle = (): Promise<void> => this.signInAs("google.user@truckbuck.test");
+  sendEmailCode = (): Promise<void> => Promise.resolve();
+  verifyEmailCode = (email: string): Promise<void> => this.signInAs(email);
+  signInWithPassword = (email: string): Promise<void> => this.signInAs(email);
 
   signOut = (): Promise<void> => {
-    this.update(null);
+    this.set({ status: "signed_out" });
     return Promise.resolve();
   };
 
-  private update(session: Session | null): void {
-    this.session = session;
-    if (session) this.storage?.setItem(STORAGE_KEY, JSON.stringify(session));
-    else this.storage?.removeItem(STORAGE_KEY);
-    for (const listener of this.listeners) listener();
+  refresh = (): Promise<void> => Promise.resolve();
+
+  private signInAs(email: string): Promise<void> {
+    this.set({
+      status: "signed_in",
+      user: { id: "user-mock", email },
+      memberships: this.memberships,
+    });
+    return Promise.resolve();
   }
 
-  private restore(): Session | null {
-    const raw = this.storage?.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    try {
-      const session = JSON.parse(raw) as Session;
-      return Date.parse(session.expiresAt) > Date.now() ? session : null;
-    } catch {
-      return null;
-    }
+  private set(next: AuthState): void {
+    this.state = next;
+    for (const listener of this.listeners) listener();
   }
 }

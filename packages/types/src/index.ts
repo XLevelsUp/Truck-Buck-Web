@@ -37,6 +37,7 @@ export {
   LeadLocaleSchema,
   type LeadResult,
   MonthlyTripsSchema,
+  type PastTripsResponse,
   PlaceIdSchema,
   type QuoteLeadInput,
   QuoteLeadInputSchema,

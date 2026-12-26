@@ -7,23 +7,21 @@ import { themes } from "@truckbuck/ui/tokens";
  */
 export const brandColors = {
   onLight: {
+    accent: themes.light["logo-accent"],
+    ink: themes.light["logo-ink"],
     tile: themes.light["logo-tile"],
-    monogram: themes.light["logo-monogram"],
-    lane: themes.light["logo-lane"],
-    wordmark: themes.light["logo-wordmark"],
   },
   /** Reversed lockup for dark or photographic backgrounds. */
   onDark: {
+    accent: themes.dark["logo-accent"],
+    ink: themes.dark["logo-ink"],
     tile: themes.dark["logo-tile"],
-    monogram: themes.dark["logo-monogram"],
-    lane: themes.dark["logo-lane"],
-    wordmark: themes.dark["logo-wordmark"],
   },
 } satisfies Record<string, LogoColors>;
 
 export const brandTheme = {
   /** Browser UI tint (address bar on Android). */
-  themeColor: themes.light["logo-tile"],
+  themeColor: themes.light["surface-brand"],
   background: themes.light.background,
   surfaceBrand: themes.light["surface-brand"],
   onBrand: themes.light["surface-brand-foreground"],
