@@ -1,10 +1,15 @@
-import { Geist, Noto_Sans_Devanagari, Noto_Sans_Tamil } from "next/font/google";
+import {
+  Geist,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Kannada,
+  Noto_Sans_Tamil,
+  Noto_Sans_Telugu,
+} from "next/font/google";
 
 /*
  * Fonts shared by both root layouts ((en) and [locale]). Geist is preloaded
  * on every page. The Noto faces are not preloaded: each @font-face carries a
- * unicode-range, so a browser only downloads them on pages that use Hindi
- * or Tamil script (the /hi and /ta pages).
+ * unicode-range, so a browser only downloads the one its page's language uses.
  */
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,4 +31,20 @@ const notoTamil = Noto_Sans_Tamil({
   preload: false,
 });
 
-export const fontVariables = `${geistSans.variable} ${notoDevanagari.variable} ${notoTamil.variable}`;
+const notoKannada = Noto_Sans_Kannada({
+  variable: "--font-noto-kannada",
+  subsets: ["kannada"],
+  display: "swap",
+  preload: false,
+});
+
+const notoTelugu = Noto_Sans_Telugu({
+  variable: "--font-noto-telugu",
+  subsets: ["telugu"],
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [geistSans, notoDevanagari, notoTamil, notoKannada, notoTelugu]
+  .map((font) => font.variable)
+  .join(" ");

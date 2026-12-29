@@ -561,7 +561,7 @@ Recommended default first; later phases proceed with it unless changed.
 
 **Language**
 
-- [ ] **NFC-22 — Native-speaker review:** a fluent Hindi reader and a fluent Tamil reader (ideally someone who talks to drivers and transporters daily) to review the draft translations of `/`, `/drivers` and `/transporters`, and sign off by name. Until each language is signed off, its pages stay hidden in production (`noindex`, not in the language switcher or sitemap).
+- [ ] **NFC-22 — Native-speaker review:** a fluent reader each of Hindi, Tamil, Kannada and Telugu (ideally someone who talks to drivers and transporters daily) to review the draft translations of `/`, `/shippers`, `/find-load`, `/drivers` and `/contact`, and sign off by name. Until each language is signed off, its pages stay hidden in production (`noindex`, not in the language switcher or sitemap).
 
 **Access**
 

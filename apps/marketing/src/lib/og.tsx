@@ -37,8 +37,8 @@ export interface OgImageOptions {
  * stay consistent: brand-blue field, reversed logo, white headline, amber lane dashes, and
  * optionally the page's truck illustration on a light panel.
  *
- * Latin text only: the bundled OG font has no Devanagari or Tamil glyphs, so
- * /hi and /ta pages use the English card until those fonts are added.
+ * Latin text only: the bundled OG font has no Indian-script glyphs, so
+ * translated pages use the English card until those fonts are added.
  */
 export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): ImageResponse {
   const logo = `data:image/svg+xml;utf8,${encodeURIComponent(logoSvg("stacked", brandColors.onDark))}`;

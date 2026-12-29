@@ -8,7 +8,7 @@ import { serverEnv } from "@/env.server";
 import { type ConversionContext, type ConversionEvent, sendConversion } from "@/server/ga4";
 import { annotateLead } from "@/server/leads";
 import { log } from "@/server/log";
-import { sendTemplate, type WhatsappLocale } from "@/server/whatsapp-cloud";
+import { sendTemplate, whatsappLocale } from "@/server/whatsapp-cloud";
 
 import { escapeHtml, sendEmail } from "./email";
 
@@ -219,9 +219,7 @@ async function sheetRow(row: LeadRow, reference: string) {
 }
 
 async function customerAck(row: LeadRow, reference: string, kind: "ack" | "transporter") {
-  const locale = (
-    ["en", "hi", "ta"].includes(str(row.locale)) ? row.locale : "en"
-  ) as WhatsappLocale;
+  const locale = whatsappLocale(row.locale);
   if (kind === "transporter")
     return sendTemplate("transporter", row.phone_e164, [reference], locale);
   if (company.callbackMinutes === null) return "skipped" as const;

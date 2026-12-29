@@ -2,7 +2,7 @@
 @import "@truckbuck/ui/styles.css";
 
 /* Wire next/font faces into the design-system font stack (see tokens.ts).
-   The Noto faces join the stack only inside Hindi or Tamil content. Their
+   The Noto faces join the stack only inside content in their own language. Their
    unicode-ranges include ₹ (U+20B9), which Geist's Latin subset lacks, so
    listing them globally made every English page with a price download a
    ~120 KB Devanagari font for one glyph. Elsewhere ₹ uses the system font. */
@@ -21,6 +21,16 @@
   :where(html[lang|="ta"]) body,
   :where(body [lang|="ta"]) {
     font-family: var(--font-geist-sans), var(--font-noto-tamil), system-ui, sans-serif;
+  }
+
+  :where(html[lang|="kn"]) body,
+  :where(body [lang|="kn"]) {
+    font-family: var(--font-geist-sans), var(--font-noto-kannada), system-ui, sans-serif;
+  }
+
+  :where(html[lang|="te"]) body,
+  :where(body [lang|="te"]) {
+    font-family: var(--font-geist-sans), var(--font-noto-telugu), system-ui, sans-serif;
   }
 }
 
@@ -72,16 +82,24 @@
   animation-play-state: paused !important;
 }
 
-/* Tamil and Hindi words can be much longer than English ones at display
+/* Words in Indian languages can be much longer than English ones at display
    sizes. Allow a break inside a word only when nothing else fits, so a long
    word never pushes the page sideways on a 360px phone. */
-:where(:lang(ta), :lang(hi)) :where(h1, h2, h3, h4, p, li, a, button, label, legend, dt, dd) {
+:where(:lang(ta), :lang(hi), :lang(kn), :lang(te))
+  :where(h1, h2, h3, h4, p, li, a, button, label, legend, dt, dd) {
   overflow-wrap: anywhere;
 }
 
-/* Tamil and Devanagari glyphs have tall ascenders and deep descenders (vowel
-   signs above and below the line). Latin-tuned leading clips them in large
-   headings and crowds body text, so both scripts get more room. */
+/* Indian scripts have tall ascenders and deep descenders (vowel signs and
+   joined letters above and below the line). Latin-tuned leading clips them in
+   large headings and crowds body text, so they get more room; Kannada and
+   Telugu stack the deepest. */
+:is(:lang(kn), :lang(te)) :is(h1, h2, h3, h4) {
+  line-height: 1.45;
+}
+:is(:lang(kn), :lang(te)) :is(p, li, dd, dt, label, legend, summary) {
+  line-height: 1.75;
+}
 :lang(ta) :is(h1, h2, h3, h4) {
   line-height: 1.35;
 }

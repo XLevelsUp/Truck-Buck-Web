@@ -105,6 +105,10 @@ export const UtmSchema = z
   .partial();
 export type Utm = z.infer<typeof UtmSchema>;
 
+/** Languages the public site is written in (mirrors src/i18n/locales.ts in apps/marketing). */
+export const LeadLocaleSchema = z.enum(["en", "hi", "ta", "kn", "te"]);
+export type LeadLocale = z.infer<typeof LeadLocaleSchema>;
+
 /**
  * The quote lead form. `phone` is raw user input; servers normalise it with
  * `normalizeIndianMobile` (@truckbuck/utils). `website` is a honeypot.
@@ -118,7 +122,7 @@ export const QuoteLeadInputSchema = z.object({
   referrer: z.string().max(500).optional(),
   turnstileToken: z.string().max(2048).optional(),
   website: z.string().max(0).optional(),
-  locale: z.enum(["en", "hi", "ta"]).default("en"),
+  locale: LeadLocaleSchema.default("en"),
 });
 export type QuoteLeadInput = z.infer<typeof QuoteLeadInputSchema>;
 
@@ -134,8 +138,6 @@ export type LeadResult =
 /* -------------------------------------------------------------------------- */
 /* Audience lead forms (Phase 4). Shared fields + one schema per form.        */
 /* -------------------------------------------------------------------------- */
-
-export const LeadLocaleSchema = z.enum(["en", "hi", "ta"]);
 
 const leadBase = {
   name: z.string().trim().min(2).max(120),

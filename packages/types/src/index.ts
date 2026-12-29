@@ -34,6 +34,7 @@ export {
   type GrievanceLeadInput,
   GrievanceLeadInputSchema,
   IsoDateSchema,
+  type LeadLocale,
   LeadLocaleSchema,
   type LeadResult,
   MonthlyTripsSchema,

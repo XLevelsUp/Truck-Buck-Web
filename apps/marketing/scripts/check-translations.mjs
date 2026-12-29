@@ -1,14 +1,16 @@
 /**
- * Checks that the Hindi and Tamil dictionaries cover every copy key the
- * localized pages (/, /drivers, /find-load) and the shared shell render,
- * so no English string leaks onto a /hi or /ta page.
+ * Checks that every translated dictionary covers every copy key the
+ * localized pages and the shared shell render,
+ * so no English string leaks onto a translated page.
  *
  * Node strips the TypeScript types when it imports the content files.
  * Run: node scripts/check-translations.mjs
  */
 import { en } from "../src/content/en.ts";
 import { hi } from "../src/content/hi.ts";
+import { kn } from "../src/content/kn.ts";
 import { ta } from "../src/content/ta.ts";
+import { te } from "../src/content/te.ts";
 
 /** Key paths rendered on localized pages. Arrays are compared by length. */
 const SCOPES = [
@@ -19,17 +21,19 @@ const SCOPES = [
   "home",
   "common",
   "forms",
+  "shippers",
   "transporters",
   "drivers",
+  "support",
+  "contact",
+  "consent",
+  "exitPrompt",
   "notFound",
   "footer",
   "company",
-  "features.steadyLoads",
-  "features.noBidding",
-  "features.transparentFee",
-  "features.onTimePayment",
-  "features.driverAssignment",
+  "features",
   "pageFaqs.home",
+  "pageFaqs.shippers",
   "pageFaqs.transporters",
   "pageFaqs.drivers",
   "tracking",
@@ -46,6 +50,7 @@ const LANGUAGE_NEUTRAL = new Set([
   "cta.appStoreSoon",
   "home.result.range",
   "transporters.form.fleetSizeOptions",
+  "shippers.form.monthlyTripsOptions",
 ]);
 
 const get = (obj, path) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -68,7 +73,7 @@ function diff(source, target, path, out) {
 }
 
 let failed = false;
-for (const [name, dict] of Object.entries({ hi, ta })) {
+for (const [name, dict] of Object.entries({ hi, ta, kn, te })) {
   const missing = [];
   for (const scope of SCOPES) diff(get(en, scope), get(dict, scope), scope, missing);
   if (missing.length > 0) {
@@ -95,4 +100,4 @@ for (const [page, control] of Object.entries(controls)) {
 
 if (failed) process.exit(1);
 // eslint-disable-next-line no-console -- CLI result line.
-console.log(`hi and ta cover all ${SCOPES.length} localized scopes; hero controls match.`);
+console.log(`hi, ta, kn and te cover all ${SCOPES.length} localized scopes; hero controls match.`);

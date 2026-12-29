@@ -19,9 +19,16 @@ export type TemplateKind = "transporter" | "ack" | "ops";
 
 const GRAPH_VERSION = "v21.0";
 
-/** Template language codes Meta uses for our locales. */
+/** Languages our templates are approved in, as Meta's language codes. */
 const templateLanguage = { en: "en", hi: "hi", ta: "ta" } as const;
 export type WhatsappLocale = keyof typeof templateLanguage;
+
+/** The visitor's language if a template exists in it, otherwise English (Kannada, Telugu for now). */
+export function whatsappLocale(value: unknown): WhatsappLocale {
+  return typeof value === "string" && Object.hasOwn(templateLanguage, value)
+    ? (value as WhatsappLocale)
+    : "en";
+}
 
 /** Meta rejects template params with newlines, tabs or 4+ spaces; keep them short. */
 const param = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 300) || "-";

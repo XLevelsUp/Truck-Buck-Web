@@ -1,13 +1,13 @@
 /**
  * Site locales. English is the default and lives at unprefixed URLs
  * (/drivers). Translated pages live under a prefix (/hi/drivers,
- * /ta/drivers). Only pages listed in `localizedPaths` exist in hi/ta so far.
+ * /kn/drivers). Only pages listed in `localizedPaths` are translated so far.
  */
-export const locales = ["en", "hi", "ta"] as const;
+export const locales = ["en", "hi", "ta", "kn", "te"] as const;
 export type Locale = (typeof locales)[number];
 
 /** Locales served under /[locale]/… (everything except the default). */
-export const prefixedLocales = ["hi", "ta"] as const;
+export const prefixedLocales = ["hi", "ta", "kn", "te"] as const;
 export type PrefixedLocale = (typeof prefixedLocales)[number];
 
 export const defaultLocale: Locale = "en";
@@ -17,16 +17,34 @@ export function isPrefixedLocale(value: string): value is PrefixedLocale {
 }
 
 /** BCP 47 tags for <html lang> and hreflang. */
-export const htmlLang: Record<Locale, string> = { en: "en-IN", hi: "hi-IN", ta: "ta-IN" };
+export const htmlLang: Record<Locale, string> = {
+  en: "en-IN",
+  hi: "hi-IN",
+  ta: "ta-IN",
+  kn: "kn-IN",
+  te: "te-IN",
+};
 
 /** Open Graph locale codes. */
-export const ogLocale: Record<Locale, string> = { en: "en_IN", hi: "hi_IN", ta: "ta_IN" };
+export const ogLocale: Record<Locale, string> = {
+  en: "en_IN",
+  hi: "hi_IN",
+  ta: "ta_IN",
+  kn: "kn_IN",
+  te: "te_IN",
+};
 
 /** Each language's own name, for the language switcher. */
-export const localeNames: Record<Locale, string> = { en: "English", hi: "हिन्दी", ta: "தமிழ்" };
+export const localeNames: Record<Locale, string> = {
+  en: "English",
+  hi: "हिन्दी",
+  ta: "தமிழ்",
+  kn: "ಕನ್ನಡ",
+  te: "తెలుగు",
+};
 
 /** Pages that exist in every locale (path without prefix). */
-export const localizedPaths = ["/", "/drivers", "/find-load"] as const;
+export const localizedPaths = ["/", "/shippers", "/find-load", "/drivers", "/contact"] as const;
 export type LocalizedPath = (typeof localizedPaths)[number];
 
 export function isLocalizedPath(path: string): path is LocalizedPath {
@@ -36,6 +54,18 @@ export function isLocalizedPath(path: string): path is LocalizedPath {
 export function localizedHref(locale: Locale, path: `/${string}`): `/${string}` {
   if (locale === defaultLocale) return path;
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+const LOCALE_PREFIX = new RegExp(`^/(${prefixedLocales.join("|")})(?=/|$)`);
+
+/** Path without its language prefix: "/kn/drivers" → "/drivers", "/kn" → "/". */
+export function stripLocale(path: string): `/${string}` {
+  return (path.replace(LOCALE_PREFIX, "") || "/") as `/${string}`;
+}
+
+/** The page in the visitor's language when it is translated, otherwise in English. */
+export function localizedOrEnglish(locale: Locale, path: `/${string}`): `/${string}` {
+  return isLocalizedPath(path) ? localizedHref(locale, path) : path;
 }
 
 /**
@@ -50,6 +80,8 @@ export const translationReview: Record<
 > = {
   hi: { reviewed: false, reviewer: null }, // TODO(NFC-22): native Hindi review
   ta: { reviewed: false, reviewer: null }, // TODO(NFC-22): native Tamil review
+  kn: { reviewed: false, reviewer: null }, // TODO(NFC-22): native Kannada review
+  te: { reviewed: false, reviewer: null }, // TODO(NFC-22): native Telugu review
 };
 
 /** Cookie remembering the visitor's language choice (set by the switcher). */

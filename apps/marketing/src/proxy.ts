@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { env } from "@/env";
-import { isPrefixedLocale, LOCALE_COOKIE, localizedHref } from "@/i18n/locales";
+import { isLocalizedPath, isPrefixedLocale, LOCALE_COOKIE, localizedHref } from "@/i18n/locales";
 import { isLocalePublished } from "@/i18n/publishing";
 import {
   type Assignment,
@@ -23,7 +23,7 @@ const NINETY_DAYS = 60 * 60 * 24 * 90;
 const QA_COOKIE = "tb_exp_qa";
 
 /**
- * 1. Language memory: someone who picked Hindi or Tamil in the switcher
+ * 1. Language memory: someone who picked another language in the switcher
  *    (cookie) and lands on an English page that has a translation is sent to
  *    their language. Crawlers and first-time visitors carry no cookie.
  * 2. A/B tests (src/lib/ab.ts): human visitors to "/", "/shippers" and
@@ -33,7 +33,7 @@ const QA_COOKIE = "tb_exp_qa";
 export function proxy(request: NextRequest) {
   const choice = request.cookies.get(LOCALE_COOKIE)?.value;
   const path = request.nextUrl.pathname as `/${string}`;
-  if (choice && isPrefixedLocale(choice) && isLocalePublished(choice)) {
+  if (choice && isPrefixedLocale(choice) && isLocalePublished(choice) && isLocalizedPath(path)) {
     const url = request.nextUrl.clone();
     url.pathname = localizedHref(choice, path);
     return NextResponse.redirect(url, 307);
@@ -98,5 +98,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Translated paths (src/i18n/locales.ts localizedPaths) + A/B test pages.
-  matcher: ["/", "/drivers", "/find-load", "/shippers"],
+  matcher: ["/", "/shippers", "/find-load", "/drivers", "/contact"],
 };

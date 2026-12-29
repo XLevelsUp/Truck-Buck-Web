@@ -16,7 +16,7 @@ Every factual statement the marketing site makes, where it appears and what back
 **Where to change things**
 
 - Claims are switched in `apps/marketing/src/content/features.ts` (`featureStatus`) and `apps/marketing/src/content/company.ts` (`company.claims` and company facts).
-- Hindi and Tamil say the same things as English. Any change here must be made in all three.
+- Hindi, Tamil, Kannada and Telugu say the same things as English. Any change here must be made in all five.
 
 Last reviewed: 2026-11-24.
 
@@ -109,6 +109,6 @@ These were taken out of the copy in all three languages. They come back only wit
 
 ## Translations
 
-- The Hindi and Tamil copy is a draft and has not been reviewed by a native speaker (NFC-22).
+- The Hindi, Tamil, Kannada and Telugu copy is a draft and has not been reviewed by a native speaker (NFC-22).
 - Until each language is signed off, its pages are hidden in production. They are `noindex`, left out of the switcher, the sitemap and hreflang, and show a "draft translation" note in previews.
 - Sign-off means setting `translationReview[locale].reviewed = true`, with the reviewer's name, in `apps/marketing/src/i18n/locales.ts`.
