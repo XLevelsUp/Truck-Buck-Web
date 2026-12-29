@@ -1,4 +1,5 @@
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 
 /** The slice of copy the widget needs, passed from the server as props (keeps en.ts out of the client bundle). */
 export interface WidgetLabels {
@@ -27,5 +28,5 @@ export interface WidgetConfig {
   /** The customer booking portal (book.truckbuck.in). Null: leave a number instead. */
   portalUrl?: string | null;
   /** Language the lead came from. */
-  locale: "en" | "hi" | "ta";
+  locale: Locale;
 }

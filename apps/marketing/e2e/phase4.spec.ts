@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { htmlLang, prefixedLocales } from "../src/i18n/locales";
 import { isLocaleIndexable } from "../src/i18n/publishing";
 import { allSitemapXml } from "./sitemaps";
 
@@ -113,6 +114,8 @@ for (const [path, lang] of [
   ["/drivers", "en-IN"],
   ["/hi/drivers", "hi-IN"],
   ["/ta/drivers", "ta-IN"],
+  ["/kn/drivers", "kn-IN"],
+  ["/te/drivers", "te-IN"],
 ] as const) {
   test(`${path} is served in ${lang} with hreflang for reviewed languages and no cash/lottery language`, async ({
     page,
@@ -121,12 +124,10 @@ for (const [path, lang] of [
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     // Drafts (NFC-22) are reachable in preview builds but never offered as alternates.
-    const reviewed = (["hi", "ta"] as const).filter(isLocaleIndexable);
-    for (const hreflang of ["hi-IN", "ta-IN"]) {
-      const expected = reviewed.some((locale) => `${locale}-IN` === hreflang) ? 1 : 0;
-      await expect(page.locator(`link[rel="alternate"][hreflang="${hreflang}"]`)).toHaveCount(
-        expected,
-      );
+    for (const locale of prefixedLocales) {
+      await expect(
+        page.locator(`link[rel="alternate"][hreflang="${htmlLang[locale]}"]`),
+      ).toHaveCount(isLocaleIndexable(locale) ? 1 : 0);
     }
     const text = await page.locator("main").innerText();
     expect(text).not.toMatch(/cash|lottery|jackpot|लॉटरी|नकद|லாட்டரி|ரொக்க/i);

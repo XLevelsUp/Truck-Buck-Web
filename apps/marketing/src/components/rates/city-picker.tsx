@@ -15,6 +15,9 @@ export interface City {
   slug: string;
   name: string;
   state: string;
+  /** City and state in the page's language; `name` and `state` stay English for search and regions. */
+  label?: string;
+  stateLabel?: string;
 }
 
 const chip =
@@ -42,7 +45,9 @@ export function CityPicker({
   const matches = cities.filter(
     (city) =>
       (region === null || regionOf(city.state) === region) &&
-      (city.name.toLowerCase().includes(needle) || city.state.toLowerCase().includes(needle)),
+      [city.name, city.state, city.label, city.stateLabel].some((text) =>
+        text?.toLowerCase().includes(needle),
+      ),
   );
   const groups = [
     ...present.map((r) => ({
@@ -114,8 +119,8 @@ export function CityPicker({
                   >
                     <MapPin aria-hidden="true" className="size-5 shrink-0" />
                     <span className="grid">
-                      <span className="font-semibold">{city.name}</span>{" "}
-                      <span className="text-sm">{city.state}</span>
+                      <span className="font-semibold">{city.label ?? city.name}</span>{" "}
+                      <span className="text-sm">{city.stateLabel ?? city.state}</span>
                     </span>
                   </button>
                 </li>

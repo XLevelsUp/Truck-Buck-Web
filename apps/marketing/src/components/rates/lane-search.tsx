@@ -46,7 +46,7 @@ export function LaneSearch({
   const [picking, setPicking] = useState<End | null>(null);
   const city = (slug: string | null) => cities.find((c) => c.slug === slug) ?? null;
 
-  // Links shared before the rate search: /?from=&to=&truck=&date= (also /hi and /ta).
+  // Links shared before the rate search: /?from=&to=&truck=&date= (also on translated home pages).
   const isHome = submitLabel !== undefined;
   useEffect(() => {
     if (!isHome) return;
@@ -103,7 +103,9 @@ export function LaneSearch({
         <MapPin aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <span className="grid min-w-0">
           <span className="text-sm text-muted-foreground">{labels[end]}</span>{" "}
-          <span className="truncate text-lg font-bold">{value ? value.name : labels.choose}</span>
+          <span className="truncate text-lg font-bold">
+            {value ? (value.label ?? value.name) : labels.choose}
+          </span>
         </span>
       </button>
     );

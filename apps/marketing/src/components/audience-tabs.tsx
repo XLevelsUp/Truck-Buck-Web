@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@truckbuck/ui/lib/utils";
 
+import { stripLocale } from "@/i18n/locales";
+
 export interface AudienceTab {
   key: "bookTruck" | "findLoad";
   href: string;
@@ -13,7 +15,6 @@ export interface AudienceTab {
 
 /** Pages for truck owners and drivers: everything else is the business side. */
 const OWNER_PATHS = /^\/(find-load|drivers)(\/|$)/;
-const stripLocale = (path: string) => path.replace(/^\/(hi|ta)(?=\/|$)/, "") || "/";
 
 /**
  * FR8's header switch: Book Truck (businesses) or Find Load (truck owners).

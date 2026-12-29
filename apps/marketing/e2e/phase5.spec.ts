@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { LOCALE_COOKIE, prefixedLocales, translationReview } from "../src/i18n/locales";
+import { htmlLang, LOCALE_COOKIE, prefixedLocales, translationReview } from "../src/i18n/locales";
 import { isLocaleIndexable, isLocalePublished } from "../src/i18n/publishing";
 import { allSitemapXml } from "./sitemaps";
 
@@ -33,6 +33,16 @@ const localized = [
   ["/ta/find-load", "ta-IN"],
   ["/hi/drivers", "hi-IN"],
   ["/ta/drivers", "ta-IN"],
+  ["/kn", "kn-IN"],
+  ["/te", "te-IN"],
+  ["/kn/find-load", "kn-IN"],
+  ["/te/find-load", "te-IN"],
+  ["/kn/drivers", "kn-IN"],
+  ["/te/drivers", "te-IN"],
+  ...prefixedLocales.flatMap((locale) => [
+    [`/${locale}/shippers`, htmlLang[locale]] as const,
+    [`/${locale}/contact`, htmlLang[locale]] as const,
+  ]),
 ] as const;
 
 for (const [path, lang] of localized) {
@@ -288,7 +298,7 @@ test("hero copy comes from the A/B variant keys (control live)", async ({ page }
 test("dark theme: translated pages pass axe", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const path of ["/hi", "/ta/find-load"]) {
+  for (const path of ["/hi", "/ta/find-load", "/kn/shippers", "/te/contact"]) {
     await page.goto(path);
     await settled(page);
     const results = await new AxeBuilder({ page }).analyze();

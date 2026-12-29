@@ -12,6 +12,7 @@ import { formatIndianMobile, normalizeIndianMobile } from "@truckbuck/utils";
 
 import { submitTransporterLead } from "@/app/actions/leads";
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 import { track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
 
@@ -114,7 +115,7 @@ export interface TransporterApplicationProps {
   privacyHref: string;
   turnstileSiteKey: string | null;
   whatsappNumber: string | null;
-  locale: "en" | "hi" | "ta";
+  locale: Locale;
 }
 
 /**

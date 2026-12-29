@@ -11,6 +11,7 @@ import { formatIndianMobile, isValidGstin, normalizeIndianMobile } from "@truckb
 
 import { submitBusinessLead } from "@/app/actions/leads";
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 import { track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
 
@@ -31,6 +32,7 @@ export interface BusinessAccountFormProps {
   labels: { form: Content["shippers"]["form"]; forms: Content["forms"]; common: Content["common"] };
   privacyHref: string;
   turnstileSiteKey: string | null;
+  locale: Locale;
 }
 
 /** /shippers — "Business account" request. Saved as a lead with type = "business". */
@@ -38,6 +40,7 @@ export function BusinessAccountForm({
   labels,
   privacyHref,
   turnstileSiteKey,
+  locale,
 }: BusinessAccountFormProps) {
   const { form: f, forms, common } = labels;
   const [submittedPhone, setSubmittedPhone] = useState("");
@@ -89,7 +92,7 @@ export function BusinessAccountForm({
         utm: readUtm(),
         sourcePath: window.location.pathname,
         referrer: document.referrer || undefined,
-        locale: "en",
+        locale,
       }).catch((): LeadResult => ({ ok: false, reason: "unavailable" }));
       if (outcome.ok) {
         setSubmittedPhone(formatIndianMobile(phone) ?? phone);

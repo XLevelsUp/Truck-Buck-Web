@@ -12,6 +12,7 @@ import { Button } from "@truckbuck/ui/button";
 import { formatINR } from "@truckbuck/utils";
 
 import { AppBadges } from "@/components/app-badges";
+import { ContactActions } from "@/components/contact-actions";
 import { TransporterApplication } from "@/components/forms/transporter-application";
 import { MissingFact, type NfcRef } from "@/components/missing-fact";
 import { FeatureGrid, FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
@@ -19,6 +20,7 @@ import { Section, SectionHeading } from "@/components/page/section";
 import { languageAlternates } from "@/components/pages/home-page";
 import { LaneRateCards } from "@/components/rates/lane-rate-cards";
 import { type Content, getContent } from "@/content";
+import { truckName } from "@/content/catalog-names";
 import { vettingTimeline } from "@/content/features";
 import { env } from "@/env";
 import { type Locale, localizedHref } from "@/i18n/locales";
@@ -42,7 +44,7 @@ export function transportersMetadata(locale: Locale): Metadata {
   };
 }
 
-/** /find-load (was /transporters), /hi/find-load, /ta/find-load. */
+/** /find-load (was /transporters), in every language. */
 export async function TransportersPage({
   locale,
   heroVariant,
@@ -67,7 +69,10 @@ export async function TransportersPage({
       <p className="mt-1 mb-5 text-muted-foreground">{t.form.lead}</p>
       <TransporterApplication
         labels={{ form: t.form, forms: content.forms, common: content.common }}
-        trucks={catalog.trucks.map(({ slug, name }) => ({ slug, name }))}
+        trucks={catalog.trucks.map(({ slug, name }) => ({
+          slug,
+          name: truckName(name, locale),
+        }))}
         privacyHref={routes.privacy.path}
         turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
         whatsappNumber={env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? null}
@@ -84,9 +89,12 @@ export async function TransportersPage({
         lead={hero.lead}
         variant={hero.variant}
         actions={
-          <Button asChild variant="cta" size="lg" className="lg:hidden">
-            <a href="#apply">{hero.cta}</a>
-          </Button>
+          <>
+            <Button asChild variant="cta" size="lg" className="lg:hidden">
+              <a href="#apply">{hero.cta}</a>
+            </Button>
+            <ContactActions locale={locale} message="transporter" />
+          </>
         }
         aside={application}
       />
@@ -152,6 +160,7 @@ export async function TransportersPage({
         lanes={lanes}
         labels={t.lanes}
         id="owner-lanes-title"
+        locale={locale}
         audience="owner"
         note={fee.percent === null ? null : fill(t.lanes.feeNote, { percent: fee.percent })}
       />
@@ -162,9 +171,12 @@ export async function TransportersPage({
         title={t.final.title}
         body={t.final.body}
         actions={
-          <Button asChild variant="cta" size="lg">
-            <a href="#apply">{hero.cta}</a>
-          </Button>
+          <>
+            <Button asChild variant="cta" size="lg">
+              <a href="#apply">{hero.cta}</a>
+            </Button>
+            <ContactActions locale={locale} message="transporter" tone="brand" />
+          </>
         }
         aside={<AppBadges tone="brand" locale={locale} />}
       />

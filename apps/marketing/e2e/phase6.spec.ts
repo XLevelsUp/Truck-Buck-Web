@@ -80,7 +80,7 @@ test("footer links every company and legal page, on every page", async ({ page }
       "/about",
       "/safety",
       "/help",
-      "/contact",
+      path === "/ta/drivers" ? "/ta/contact" : "/contact",
       "/privacy",
       "/terms",
       "/refund-policy",

@@ -50,7 +50,7 @@ export async function generateMetadata({
   const { page, variant } = await params;
   const { page: p } = resolve(page, variant);
   if (p === "home") return homeMetadata("en");
-  if (p === "shippers") return shippersMetadata();
+  if (p === "shippers") return shippersMetadata("en");
   return transportersMetadata("en");
 }
 
@@ -62,7 +62,7 @@ export default async function VariantPage({ params }: PageProps<"/x/[page]/[vari
       {p === "home" ? (
         <HomePage locale="en" assignment={a} />
       ) : p === "shippers" ? (
-        <ShippersPage heroVariant={a.hero} />
+        <ShippersPage locale="en" heroVariant={a.hero} />
       ) : (
         <TransportersPage locale="en" heroVariant={a.hero} />
       )}

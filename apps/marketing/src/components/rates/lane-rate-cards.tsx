@@ -4,6 +4,8 @@ import { Badge } from "@truckbuck/ui/badge";
 import { formatINR } from "@truckbuck/utils";
 
 import { Section, SectionHeading } from "@/components/page/section";
+import { cityName, truckName } from "@/content/catalog-names";
+import type { Locale } from "@/i18n/locales";
 import { fill } from "@/lib/format";
 import type { PopularLane } from "@/server/lane-rates";
 
@@ -36,6 +38,7 @@ export function LaneRateCards({
   audience = "shipper",
   tone,
   note,
+  locale = "en",
 }: {
   lanes: PopularLane[];
   labels: LaneRateCardLabels;
@@ -45,6 +48,7 @@ export function LaneRateCards({
   tone?: "muted";
   /** Line under the heading, e.g. the owner fee. */
   note?: string | null;
+  locale?: Locale;
 }) {
   if (lanes.length === 0) return null;
   const anySample = lanes.some((lane) => lane.sample);
@@ -57,7 +61,7 @@ export function LaneRateCards({
       {note ? <p className="text-muted-foreground">{note}</p> : null}
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {lanes.map((lane) => {
-          const names = { from: lane.from.name, to: lane.to.name };
+          const names = { from: cityName(lane.from, locale), to: cityName(lane.to, locale) };
           const href = `/truck-booking/${lane.slug}`;
           return (
             <li
@@ -85,7 +89,7 @@ export function LaneRateCards({
                   {lane.rates.map(({ truck, rate }) => (
                     <tr key={truck.slug}>
                       <th scope="row" className="py-2 pr-2 font-medium">
-                        {truck.name}
+                        {truckName(truck.name, locale)}
                         {audience === "shipper" && labels.market && labels.estimate ? (
                           <span className="block text-xs font-normal text-muted-foreground">
                             {rate.basis === "market" ? labels.market : labels.estimate}

@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@truckbuck/ui/badge";
 
 import { AppBadges } from "@/components/app-badges";
+import { ContactActions } from "@/components/contact-actions";
 import { DriverWaitlistForm } from "@/components/forms/driver-waitlist-form";
 import { MissingFact } from "@/components/missing-fact";
 import { FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
@@ -60,7 +61,7 @@ const screenFeatures: Record<string, FeatureKey> = {
   whatsapp: "driverWhatsappUpdates",
 };
 
-/** /drivers, /hi/drivers, /ta/drivers. */
+/** /drivers, in every language. */
 export async function DriversPage({ locale }: { locale: Locale }) {
   const content = getContent(locale);
   const d = content.drivers;
@@ -161,6 +162,11 @@ export async function DriversPage({ locale }: { locale: Locale }) {
         title={d.final.title}
         body={d.final.body}
         actions={<AppBadges tone="brand" locale={locale} />}
+        aside={
+          <div className="flex flex-wrap gap-3">
+            <ContactActions locale={locale} tone="brand" />
+          </div>
+        }
       />
     </>
   );

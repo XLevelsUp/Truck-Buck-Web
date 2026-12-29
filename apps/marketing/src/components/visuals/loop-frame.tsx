@@ -30,7 +30,7 @@ export function LoopFrame({
         type="button"
         onClick={() => setPaused((value) => !value)}
         className={cn(
-          "inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-surface px-3 text-sm font-semibold focus-ring hover:bg-surface-muted motion-reduce:hidden",
+          "inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-surface px-3 text-sm font-semibold focus-ring hover:bg-surface-muted motion-reduce:hidden",
           buttonClassName,
         )}
       >

@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 import { Spinner } from "./spinner";
 
 export const buttonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg text-center leading-tight font-semibold text-balance focus-ring transition-colors duration-fast ease-standard select-none disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg text-center leading-tight font-semibold text-balance focus-ring transition-colors duration-fast ease-standard select-none disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

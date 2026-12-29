@@ -10,6 +10,7 @@ import { TruckCarousel } from "@/components/home/truck-carousel";
 import { LiveCountersSection } from "@/components/live-counters";
 import { LaneRateCards } from "@/components/rates/lane-rate-cards";
 import { getContent } from "@/content";
+import { cityName, stateName } from "@/content/catalog-names";
 import { htmlLang, type Locale, localizedHref } from "@/i18n/locales";
 import { indexableLocales } from "@/i18n/publishing";
 import type { Assignment } from "@/lib/experiments";
@@ -51,7 +52,7 @@ export function homeMetadata(locale: Locale): Metadata {
 }
 
 /**
- * / , /hi and /ta, in FR8's order: search, stats, rates on popular routes,
+ * The home page in every language, in FR8's order: search, stats, rates on popular routes,
  * app, truck sizes, benefits, trip papers, testimonials, FAQs by topic,
  * cities and routes.
  */
@@ -70,7 +71,13 @@ export async function HomePage({
     getSocialProof(),
     getPopularLanes(HOME_LANES),
   ]);
-  const cities = catalog.areas.map(({ slug, name, state }) => ({ slug, name, state }));
+  const cities = catalog.areas.map(({ slug, name, state }) => ({
+    slug,
+    name,
+    state,
+    label: cityName({ slug, name }, locale),
+    stateLabel: stateName(state, locale),
+  }));
 
   return (
     <>
@@ -81,6 +88,7 @@ export async function HomePage({
         lanes={lanes}
         labels={content.home.laneRates}
         id="lane-rates-title"
+        locale={locale}
         tone="muted"
       />
       <AppDownload locale={locale} />

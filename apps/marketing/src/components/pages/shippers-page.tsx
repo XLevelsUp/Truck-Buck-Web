@@ -15,24 +15,32 @@ import {
 } from "lucide-react";
 
 import { Button } from "@truckbuck/ui/button";
+import { TruckIllustration } from "@truckbuck/ui/truck-illustration";
 
+import { ContactActions, onBrandButton } from "@/components/contact-actions";
 import { BusinessAccountForm } from "@/components/forms/business-account-form";
 import { FeatureGrid, FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
+import { languageAlternates } from "@/components/pages/home-page";
 import { getContent } from "@/content";
 import { env } from "@/env";
+import { type Locale, localizedHref } from "@/i18n/locales";
 import { heroCopy, type HeroVariant } from "@/lib/experiments";
-import { getPriceHref, routes } from "@/lib/routes";
+import { getPriceHrefFor, routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
 
-const content = getContent();
-
-export const shippersMetadata = (): Metadata =>
-  pageMetadata({
-    title: content.shippers.meta.title,
-    description: content.shippers.meta.description,
-    path: routes.shippers.path,
+export function shippersMetadata(locale: Locale): Metadata {
+  const { meta } = getContent(locale).shippers;
+  const base = pageMetadata({
+    title: meta.title,
+    description: meta.description,
+    path: localizedHref(locale, routes.shippers.path),
   });
+  return {
+    ...base,
+    alternates: { ...base.alternates, languages: languageAlternates(routes.shippers.path) },
+  };
+}
 
 const problemIcons = [
   <PhoneOff key="a" />,
@@ -41,11 +49,19 @@ const problemIcons = [
   <FileX2 key="d" />,
 ];
 
-/** /shippers (and its A/B hero variants). */
-export function ShippersPage({ heroVariant }: { heroVariant?: HeroVariant | undefined } = {}) {
+/** /shippers in every language (and its A/B hero variants, English only). */
+export function ShippersPage({
+  locale,
+  heroVariant,
+}: {
+  locale: Locale;
+  heroVariant?: HeroVariant | undefined;
+}) {
+  const content = getContent(locale);
+  const priceHref = getPriceHrefFor(locale);
   const s = content.shippers;
   const f = content.features;
-  const hero = heroCopy("shippers", "en", heroVariant);
+  const hero = heroCopy("shippers", locale, heroVariant);
   return (
     <>
       <PageHero
@@ -59,9 +75,17 @@ export function ShippersPage({ heroVariant }: { heroVariant?: HeroVariant | unde
               <a href="#business-account">{hero.cta}</a>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link href={getPriceHref}>{s.hero.secondary}</Link>
+              <Link href={priceHref}>{s.hero.secondary}</Link>
             </Button>
           </>
+        }
+        aside={
+          <div
+            aria-hidden="true"
+            className="hidden place-items-center rounded-2xl bg-surface-muted p-8 lg:grid"
+          >
+            <TruckIllustration kind="container" className="h-auto w-full" />
+          </div>
         }
       />
 
@@ -109,6 +133,7 @@ export function ShippersPage({ heroVariant }: { heroVariant?: HeroVariant | unde
             labels={{ form: s.form, forms: content.forms, common: content.common }}
             privacyHref={routes.privacy.path}
             turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+            locale={locale}
           />
         </div>
       </Section>
@@ -121,17 +146,17 @@ export function ShippersPage({ heroVariant }: { heroVariant?: HeroVariant | unde
         actions={
           <>
             <Button asChild variant="cta" size="lg">
-              <Link href={getPriceHref}>{content.cta.getPrice}</Link>
+              <Link href={priceHref}>{content.cta.getPrice}</Link>
             </Button>
-            <Button
-              asChild
-              variant="secondary"
-              size="lg"
-              className="border-surface-brand-foreground/40 bg-transparent text-surface-brand-foreground hover:bg-surface-brand-foreground/10"
-            >
+            <Button asChild variant="secondary" size="lg" className={onBrandButton}>
               <a href="#business-account">{hero.cta}</a>
             </Button>
           </>
+        }
+        aside={
+          <div className="flex flex-wrap gap-3">
+            <ContactActions locale={locale} tone="brand" />
+          </div>
         }
       />
     </>

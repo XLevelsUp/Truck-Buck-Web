@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "@truckbuck/ui/badge";
 
 import { getContent } from "@/content";
+import { cityName, stateName } from "@/content/catalog-names";
 import type { Locale } from "@/i18n/locales";
 import { getPriceHrefFor } from "@/lib/routes";
 import type { Lane, ServiceArea } from "@/server/catalog-types";
@@ -108,7 +109,7 @@ export function Coverage({
                   y={p.y + 5}
                   className="fill-foreground text-[15px] font-semibold"
                 >
-                  {area.name}
+                  {cityName(area, locale)}
                 </text>
               </g>
             );
@@ -119,8 +120,8 @@ export function Coverage({
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
             {areas.map((area) => (
               <li key={area.slug}>
-                <span className="font-semibold">{area.name}</span>
-                <span className="text-muted-foreground">, {area.state}</span>
+                <span className="font-semibold">{cityName(area, locale)}</span>
+                <span className="text-muted-foreground">, {stateName(area.state, locale)}</span>
               </li>
             ))}
           </ul>

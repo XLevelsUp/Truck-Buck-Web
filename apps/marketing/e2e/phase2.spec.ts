@@ -139,7 +139,7 @@ test("footer and menu link every new page", async ({ page }) => {
   await page.getByRole("button", { name: /menu/i }).click();
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByRole("link", { name: "Freight calculator" })).toBeVisible();
-  await expect(drawer.getByRole("link", { name: "Container trucks" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Contact" })).toBeVisible();
 });
 
 test("WhatsApp chooser: book or load, each with its own message", async ({ page }) => {
@@ -147,6 +147,9 @@ test("WhatsApp chooser: book or load, each with its own message", async ({ page 
   await page.goto("/");
   const toggle = page.locator("[aria-controls][aria-expanded]", { hasText: "WhatsApp" }).first();
   test.skip((await toggle.count()) === 0, "NEXT_PUBLIC_WHATSAPP_NUMBER not set in this build");
+  // The bar hides while the fare search is on screen: scroll past it first.
+  await page.mouse.wheel(0, 2500);
+  await expect(toggle).toBeInViewport();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const book = page.getByRole("link", { name: /Book a truck/ }).last();

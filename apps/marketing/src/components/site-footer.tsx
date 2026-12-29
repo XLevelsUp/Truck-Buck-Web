@@ -8,7 +8,7 @@ import { getContent } from "@/content";
 import { hasPublishedPosts } from "@/content/blog";
 import { company } from "@/content/company";
 import { env } from "@/env";
-import { type Locale, localizedHref } from "@/i18n/locales";
+import { type Locale, localizedOrEnglish } from "@/i18n/locales";
 import { blogPath, getPriceHrefFor, routes } from "@/lib/routes";
 import { whatsappUrl } from "@/lib/whatsapp";
 
@@ -29,7 +29,10 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 function FooterLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <li>
-      <Link href={href} className="rounded-sm focus-ring hover:text-foreground hover:underline">
+      <Link
+        href={href}
+        className="inline-flex min-h-8 items-center rounded-sm focus-ring hover:text-foreground hover:underline"
+      >
         {children}
       </Link>
     </li>
@@ -74,15 +77,17 @@ export function SiteFooter({
           <FooterLink href={routes.onlineBooking.path}>{content.nav.onlineBooking}</FooterLink>
           <FooterLink href={routes.trucks.path}>{content.nav.trucks}</FooterLink>
           <FooterLink href={routes.containerTrucks.path}>{content.nav.containerTrucks}</FooterLink>
-          <FooterLink href={routes.shippers.path}>{content.nav.shippers}</FooterLink>
+          <FooterLink href={localizedOrEnglish(locale, routes.shippers.path)}>
+            {content.nav.shippers}
+          </FooterLink>
           <FooterLink href={routes.pricing.path}>{content.nav.pricing}</FooterLink>
         </FooterColumn>
 
         <FooterColumn title={content.company.partnersTitle}>
-          <FooterLink href={localizedHref(locale, routes.transporters.path)}>
+          <FooterLink href={localizedOrEnglish(locale, routes.transporters.path)}>
             {content.nav.findLoad}
           </FooterLink>
-          <FooterLink href={localizedHref(locale, routes.drivers.path)}>
+          <FooterLink href={localizedOrEnglish(locale, routes.drivers.path)}>
             {content.nav.drivers}
           </FooterLink>
           <li className="pt-2">
@@ -94,7 +99,9 @@ export function SiteFooter({
           <FooterLink href={routes.about.path}>{content.nav.about}</FooterLink>
           <FooterLink href={routes.safety.path}>{content.nav.safety}</FooterLink>
           <FooterLink href={routes.help.path}>{content.nav.help}</FooterLink>
-          <FooterLink href={routes.contact.path}>{content.nav.contact}</FooterLink>
+          <FooterLink href={localizedOrEnglish(locale, routes.contact.path)}>
+            {content.nav.contact}
+          </FooterLink>
           {hasPublishedPosts() ? <FooterLink href={blogPath}>{content.nav.blog}</FooterLink> : null}
         </FooterColumn>
 

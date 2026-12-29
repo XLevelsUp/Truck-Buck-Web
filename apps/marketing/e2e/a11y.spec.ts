@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
 
+import { localizedHref, localizedPaths, prefixedLocales } from "../src/i18n/locales";
 import { allSitemapXml } from "./sitemaps";
 
 /*
  * Phase 8 accessibility gate (WCAG 2.2 AA):
  *   1. axe on EVERY route (all sitemaps + noindex city/lane pages + the
- *      hi/ta pages + a 404), at 360px and 1280px, including target size.
+ *      translated pages + a 404), at 360px and 1280px, including target size.
  *   2. Keyboard-only runs of the estimate widget and every form: no mouse,
  *      no clicks, Tab / arrows / Space / Enter only.
  *   3. Errors are announced through live regions; reduced motion stops
@@ -25,8 +26,8 @@ async function everyRoute(request: APIRequestContext): Promise<string[]> {
   const hub = await (await request.get("/truck-booking")).text();
   paths.add("/truck-booking");
   for (const m of hub.matchAll(/href="(\/truck-booking\/[a-z0-9-]+)"/g)) paths.add(m[1]!);
-  for (const locale of ["hi", "ta"]) {
-    for (const path of ["", "/drivers", "/find-load"]) paths.add(`/${locale}${path}`);
+  for (const locale of prefixedLocales) {
+    for (const path of localizedPaths) paths.add(localizedHref(locale, path));
   }
   paths.add("/no-such-page");
   return [...paths].sort();
