@@ -1,19 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { themes } from "@truckbuck/ui/tokens";
-
-/** Resolves a token hex to the browser's computed form, for comparison with getComputedStyle. */
-function computedColor(page: Page, hex: string) {
-  return page.evaluate((value) => {
-    const probe = document.createElement("div");
-    probe.style.backgroundColor = value;
-    document.body.append(probe);
-    const result = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return result;
-  }, hex);
-}
+import { expectDayMode } from "./day-mode";
 
 const viewports = [
   { name: "360px", width: 360, height: 780 },
@@ -24,18 +12,15 @@ const schemes = ["light", "dark"] as const;
 
 for (const viewport of viewports) {
   for (const colorScheme of schemes) {
-    test.describe(`/styleguide at ${viewport.name}, ${colorScheme}`, () => {
+    test.describe(`/styleguide at ${viewport.name}, device set to ${colorScheme}`, () => {
       test.use({ viewport, colorScheme });
 
       test("has zero axe violations", async ({ page }) => {
         await page.goto("/styleguide");
         await expect(page.getByRole("heading", { level: 1, name: "Styleguide" })).toBeVisible();
 
-        // The theme really switched (tokens come from prefers-color-scheme).
-        const background = await page.evaluate(() =>
-          getComputedStyle(document.body).getPropertyValue("background-color"),
-        );
-        expect(background).toBe(await computedColor(page, themes[colorScheme].background));
+        // Day mode only: a device set to dark still gets the light page.
+        await expectDayMode(page);
 
         const results = await new AxeBuilder({ page }).analyze();
         expect(
@@ -57,14 +42,6 @@ for (const viewport of viewports) {
     });
   }
 }
-
-test("forced dark theme via data-theme also passes axe", async ({ page }) => {
-  await page.goto("/styleguide");
-  await page.getByRole("radio", { name: "Dark" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations.map((v) => v.id)).toEqual([]);
-});
 
 test("open overlays pass axe and trap focus", async ({ page }) => {
   await page.goto("/styleguide");
@@ -91,7 +68,7 @@ test("brand assets are served with the right types", async ({ request }) => {
   const svg = await request.get("/brand/truckbuck-stacked.svg");
   expect(svg.status()).toBe(200);
   expect(svg.headers()["content-type"]).toContain("image/svg+xml");
-  expect(await svg.text()).toContain("<title>TruckBuck</title>");
+  expect(await svg.text()).toContain("<title>Truck Buck</title>");
 
   for (const png of ["icon-32.png", "apple-touch-icon.png", "icon-maskable-512.png"]) {
     const response = await request.get(`/brand/${png}`);

@@ -206,7 +206,7 @@ test.describe(() => {
     const form = page.locator("#apply");
     await typeInto(page, form.getByRole("textbox", { name: "Owner's name" }), "Keyboard Fleet");
     await typeInto(page, form.getByRole("textbox", { name: "Mobile number" }), "9876543210");
-    await typeInto(page, form.getByRole("textbox", { name: "City" }), "Chennai");
+    await typeInto(page, form.getByRole("combobox", { name: "City" }), "Chennai");
     await pressButton(page, form.getByRole("button", { name: "Next" }));
 
     // Step change moves focus to the new step's heading.
@@ -218,7 +218,7 @@ test.describe(() => {
     await tabTo(page, truck);
     await page.keyboard.press("Space");
     await expect(truck).toBeChecked();
-    await typeInto(page, form.getByRole("textbox", { name: "Home base" }), "Chennai");
+    await typeInto(page, form.getByRole("combobox", { name: "Home base" }), "Chennai");
     await pressButton(page, form.getByRole("button", { name: "Send application" }));
     await expect(form.getByRole("status").filter({ hasText: "Application received" })).toBeVisible({
       timeout: 20_000,
@@ -235,7 +235,7 @@ test.describe(() => {
     const form = page.locator("#rewards");
     await typeInto(page, form.getByRole("textbox", { name: "Your name" }), "Keyboard Driver");
     await typeInto(page, form.getByRole("textbox", { name: "Mobile number" }), "9876543210");
-    await typeInto(page, form.getByRole("textbox", { name: "City" }), "Coimbatore");
+    await typeInto(page, form.getByRole("combobox", { name: "City" }), "Coimbatore");
     await pressButton(page, form.getByRole("button", { name: "Join the waitlist" }));
     await expect(form.getByRole("status")).toContainText("You're on the waitlist", {
       timeout: 20_000,

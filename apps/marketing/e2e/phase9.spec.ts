@@ -89,7 +89,7 @@ test("rejecting analytics loads nothing and sends no events", async ({ page, con
   await setConsent(context, null);
   await page.goto("/");
   await page.getByTestId("consent-banner").getByRole("button", { name: "No thanks" }).click();
-  await page.getByRole("button", { name: /^From/ }).click();
+  await page.getByRole("button", { name: /^From/ }).first().click();
   await page.reload();
   expect(hits).toEqual([]);
   expect(await dataLayer(page)).toEqual([]);
@@ -99,7 +99,7 @@ test("events wait for the choice: queued before Accept, sent after", async ({ pa
   await blockGtm(context);
   await setConsent(context, null);
   await page.goto("/");
-  await page.getByRole("button", { name: /^From/ }).click();
+  await page.getByRole("button", { name: /^From/ }).first().click();
   await page.keyboard.press("Escape");
   expect((await dataLayer(page)).map((e) => e.event)).not.toContain("estimate_started");
   await page

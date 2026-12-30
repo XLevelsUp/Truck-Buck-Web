@@ -31,7 +31,7 @@ test.describe("rate search at 360×740", () => {
 
   test("choosing two cities shows every truck's rate", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /^From/ }).tap();
+    await page.getByRole("button", { name: /^From/ }).first().tap();
     const from = page.getByRole("dialog", { name: "Where is the pickup?" });
     await from.getByRole("searchbox", { name: "Search city" }).fill("chen");
     await from.getByRole("button", { name: /Chennai/ }).tap();
@@ -147,7 +147,7 @@ test("the search works with the keyboard alone", async ({ page }) => {
   await page.goto("/");
   // Retried: a key pressed before the page has hydrated does nothing.
   await expect(async () => {
-    await page.getByRole("button", { name: /^From/ }).press("Enter", { timeout: 1000 });
+    await page.getByRole("button", { name: /^From/ }).first().press("Enter", { timeout: 1000 });
     await expect(page.getByRole("dialog", { name: "Where is the pickup?" })).toBeVisible({
       timeout: 1000,
     });
@@ -171,4 +171,16 @@ test("past trips API: validates input and never exposes customers", async ({ req
   const body = (await ok.json()) as { sample: boolean };
   expect(body.sample).toBe(true);
   expect(JSON.stringify(body)).not.toMatch(/shipper|customer|phone|company|booking/i);
+});
+
+test("the truck drives to the drop, and is back at the start when you return", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^From/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Coimbatore" }).click();
+  const drop = page.getByRole("dialog", { name: "Where is the drop?" });
+  await drop.getByRole("button", { name: "Chennai" }).click();
+  await expect(page.getByTestId("road-scene")).toContainText("Chennai");
+  await expect(page).toHaveURL(/\/truck-booking\/coimbatore-to-chennai$/);
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Get price" }).first()).toBeEnabled();
 });

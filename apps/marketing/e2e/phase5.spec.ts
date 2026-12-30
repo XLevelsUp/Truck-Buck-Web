@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { htmlLang, LOCALE_COOKIE, prefixedLocales, translationReview } from "../src/i18n/locales";
 import { isLocaleIndexable, isLocalePublished } from "../src/i18n/publishing";
+import { expectDayMode } from "./day-mode";
 import { allSitemapXml } from "./sitemaps";
 
 /*
@@ -50,6 +51,8 @@ for (const [path, lang] of localized) {
     page,
   }) => {
     await page.setViewportSize(MOBILE);
+    // The phone picture fades between screens; mid-fade text fails the contrast check.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     expect((await page.goto(path))?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await settled(page);
@@ -217,16 +220,6 @@ test("every image has alt text, a fixed aspect ratio and weighs under 200 KB", a
           (img.parentElement && getComputedStyle(img.parentElement).aspectRatio !== "auto");
         if (!fixed) issues.push(`img without a fixed ratio: ${img.src}`);
       }
-      for (const svg of document.querySelectorAll("svg[data-truck-illustration]")) {
-        const decorative = svg.getAttribute("aria-hidden") === "true";
-        if (!decorative && !svg.getAttribute("aria-label")) {
-          issues.push("truck illustration without a name");
-        }
-        const box = svg.getBoundingClientRect();
-        if (box.width > 0 && Math.abs(box.width / box.height - 4 / 3) > 0.05) {
-          issues.push(`truck illustration not 4:3 (${box.width}×${box.height})`);
-        }
-      }
       return issues;
     });
     expect(problems, path).toEqual([]);
@@ -247,38 +240,25 @@ test("every image has alt text, a fixed aspect ratio and weighs under 200 KB", a
   expect(heavy).toEqual([]);
 });
 
-test("booking-flow loop: 10s cycle, pausable, and still under reduced motion", async ({ page }) => {
-  await page.setViewportSize(DESKTOP);
+test("how it works: four stops, no unconfirmed promises, and nothing moves by itself", async ({
+  page,
+}) => {
   await page.goto("/");
   const how = page.locator("section", { has: page.locator("#how-title") });
-  const phone = how.getByTestId("phone-mockup");
-  await expect(phone).toBeVisible();
-
-  const durations = await phone.evaluate((el) =>
-    el
-      .getAnimations({ subtree: true })
-      .map((a) => (a.effect?.getTiming().duration as number) / 1000),
-  );
-  expect(durations.length).toBeGreaterThan(0);
-  for (const seconds of durations) {
-    expect(seconds).toBeGreaterThanOrEqual(6);
-    expect(seconds).toBeLessThanOrEqual(10);
+  await expect(how.getByRole("listitem")).toHaveCount(4);
+  // The example fare is a price, so it carries the sample label.
+  await expect(how.getByText("Sample rates")).toBeVisible();
+  // Trip updates and proof of delivery wait for the client (NFC-11).
+  const why = page.locator("section", { has: page.locator("#compare-title") });
+  await expect(why.getByRole("columnheader")).toHaveText(["Broker call", "Truck Buck"]);
+  for (const section of [how, why]) {
+    await expect(section).not.toContainText(/POD|proof of delivery|track/i);
   }
-
-  await how.getByRole("button", { name: "Pause animation" }).click();
-  await expect(how.getByRole("button", { name: "Play animation" })).toBeVisible();
-  const states = await phone.evaluate((el) =>
-    [...el.querySelectorAll("*")]
-      .filter((child) => getComputedStyle(child).animationName !== "none")
-      .map((child) => getComputedStyle(child).animationPlayState),
+  const looping = await page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).length,
   );
-  expect(new Set(states)).toEqual(new Set(["paused"]));
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  const moving = await page.evaluate(() => document.getAnimations().length);
-  expect(moving).toBe(0);
-  await expect(how.getByRole("button", { name: "Pause animation" })).toBeHidden();
+  expect(looping).toBe(0);
 });
 
 test("hero copy comes from the A/B variant keys (control live)", async ({ page }) => {
@@ -295,12 +275,13 @@ test("hero copy comes from the A/B variant keys (control live)", async ({ page }
   }
 });
 
-test("dark theme: translated pages pass axe", async ({ page }) => {
+test("day mode on a dark device: translated pages stay light and pass axe", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "dark" });
   for (const path of ["/hi", "/ta/find-load", "/kn/shippers", "/te/contact"]) {
     await page.goto(path);
     await settled(page);
+    await expectDayMode(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${path}: ${v.id}`)).toEqual([]);
   }

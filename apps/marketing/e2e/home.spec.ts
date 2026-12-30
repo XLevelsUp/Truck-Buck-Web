@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type CDPSession, expect, type Page, test } from "@playwright/test";
 
+import { expectDayMode } from "./day-mode";
+
 /*
  * Home page rate search + the address-level fare estimate (/pricing). Runs against a production build with sample
  * data and the offline geo provider (ALLOW_SAMPLE_DATA=true, no Google key),
@@ -36,7 +38,7 @@ test.describe("home at 360×740", () => {
     await page.goto("/");
     const h1 = page.getByRole("heading", { level: 1, name: "Book a truck like you book a cab." });
     await expect(h1).toBeInViewport();
-    await expect(page.getByRole("button", { name: /^From/ })).toBeInViewport();
+    await expect(page.getByRole("button", { name: /^From/ }).first()).toBeInViewport();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -61,9 +63,7 @@ test.describe("home at 360×740", () => {
     const fare = page.getByTestId("fare-range");
     await expect(fare).toHaveText(/^₹[\d,]+ – ₹[\d,]+$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Your estimate" })).toBeFocused();
-    expect(page.url()).toMatch(
-      /from=sample%3Achennai&to=sample%3Abengaluru&truck=truck-22ft&date=/,
-    );
+    expect(page.url()).toMatch(/from=area%3Achennai&to=area%3Abengaluru&truck=truck-22ft&date=/);
     await expect(
       page.locator("#get-price").getByText("Sample rates — for testing only"),
     ).toBeVisible();
@@ -123,12 +123,14 @@ test("a shared link restores the route and prices it", async ({ page }) => {
 
 for (const viewport of [MOBILE, { width: 1280, height: 900 }]) {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`home has zero axe violations at ${viewport.width}px, ${colorScheme}`, async ({
+    test(`home has zero axe violations at ${viewport.width}px, device set to ${colorScheme}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
+      // Day mode only: the page stays white whatever the device is set to.
+      await expectDayMode(page);
       const results = await new AxeBuilder({ page }).analyze();
       expect(
         results.violations.map((v) => ({

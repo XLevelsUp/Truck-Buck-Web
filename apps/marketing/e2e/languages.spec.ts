@@ -73,7 +73,7 @@ for (const locale of prefixedLocales) {
             // spam trap, which only bots see.
             .filter((node) => !node.closest("[hreflang], [aria-hidden=true]"))
             .map((node) => (node.textContent ?? "").trim())
-            .filter((text) => !["WhatsApp", "TruckBuck", "GSTIN"].includes(text))
+            .filter((text) => !["WhatsApp", "Truck Buck", "GSTIN"].includes(text))
             .filter((text) => /\p{L}{3,}/u.test(text)),
         );
       const english = [...new Set(texts.filter((text) => !SCRIPT[locale].test(text)))];

@@ -6,9 +6,9 @@ test("home page renders with SEO essentials and security headers", async ({ page
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(response?.headers()["x-frame-options"]).toBe("DENY");
 
-  await expect(page).toHaveTitle(/TruckBuck/);
+  await expect(page).toHaveTitle(/Truck Buck/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get the driver app" }).first()).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /Google Play/ }).first()).toHaveAttribute(
     "href",
     /^https:\/\/play\.google\.com\//,
   );
