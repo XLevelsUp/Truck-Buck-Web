@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 
+import type { CityOption } from "@truckbuck/ui/city-picker";
 import { Combobox, type ComboboxOption } from "@truckbuck/ui/combobox";
 import type { FieldControlProps } from "@truckbuck/ui/field";
+import { cityMatches } from "@truckbuck/utils";
 
 import { fill } from "@/lib/format";
 
@@ -26,6 +28,8 @@ interface PlaceFieldProps extends FieldControlProps {
   onChange: (place: Place | null) => void;
   placeholder: string;
   labels: WidgetLabels["widget"];
+  /** Served cities: listed before typing, and above the addresses found. */
+  cities: CityOption[];
   /** Shows "Use my location" under the field (pickup only). */
   locate?: boolean;
   onLocateError?: (message: string) => void;
@@ -43,6 +47,7 @@ export function PlaceField({
   onChange,
   placeholder,
   labels,
+  cities,
   locate = false,
   onLocateError,
   ...control
@@ -94,17 +99,33 @@ export function PlaceField({
   }
 
   const options = useMemo<ComboboxOption[]>(() => {
-    const list: ComboboxOption[] = suggestions.map((s) => ({
-      value: s.placeId,
-      label: s.primary,
-      description: s.secondary,
-      icon: <MapPin />,
-    }));
+    const query = text === value?.label ? "" : text.trim();
+    const served = cities.filter(
+      (city) => cityMatches(city, query) || city.label?.toLowerCase().includes(query.toLowerCase()),
+    );
+    const names = new Set(served.map((city) => city.name));
+    const list: ComboboxOption[] = [
+      ...served.map((city) => ({
+        value: `area:${city.slug}`,
+        label: city.label ?? city.name,
+        description: city.stateLabel ?? city.state,
+        icon: <MapPin />,
+      })),
+      // The address search also returns the cities themselves.
+      ...(query.length < 2 ? [] : suggestions)
+        .filter((s) => !names.has(s.primary))
+        .map((s) => ({
+          value: s.placeId,
+          label: s.primary,
+          description: s.secondary,
+          icon: <MapPin />,
+        })),
+    ];
     if (value && !list.some((o) => o.value === value.placeId)) {
       list.unshift({ value: value.placeId, label: value.label, icon: <MapPin /> });
     }
     return list;
-  }, [suggestions, value]);
+  }, [cities, suggestions, text, value]);
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
@@ -166,7 +187,7 @@ export function PlaceField({
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md text-sm font-semibold text-link focus-ring disabled:opacity-60"
+          className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md text-sm font-semibold text-link underline underline-offset-4 focus-ring disabled:opacity-60"
         >
           <LocateFixed aria-hidden="true" className="size-4" />
           {locating ? labels.locating : labels.useMyLocation}

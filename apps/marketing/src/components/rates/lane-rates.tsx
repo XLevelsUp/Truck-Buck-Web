@@ -153,7 +153,7 @@ export function LaneRates({
                         track("past_rates_opened", { truck: truck.slug });
                         show({ kind: "past", slug: truck.slug });
                       }}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md font-semibold text-link focus-ring"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md font-semibold text-link underline underline-offset-4 focus-ring"
                     >
                       {labels.pastRates}
                       <span className="sr-only">: {truck.name}</span>

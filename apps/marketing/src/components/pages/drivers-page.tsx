@@ -24,6 +24,7 @@ import { env } from "@/env";
 import { type Locale, localizedHref } from "@/i18n/locales";
 import { routes } from "@/lib/routes";
 import { pageMetadata } from "@/lib/seo";
+import { getCatalog } from "@/server/catalog";
 import { qrSvg } from "@/server/qr";
 
 import { languageAlternates } from "./home-page";
@@ -65,6 +66,7 @@ const screenFeatures: Record<string, FeatureKey> = {
 export async function DriversPage({ locale }: { locale: Locale }) {
   const content = getContent(locale);
   const d = content.drivers;
+  const { areas } = await getCatalog();
   const qr = await qrSvg(env.NEXT_PUBLIC_PLAY_STORE_URL);
   const screens = (Object.keys(d.screens) as (keyof typeof d.screens)[]).filter((key) =>
     isShown(screenFeatures[key] as FeatureKey),
@@ -148,6 +150,7 @@ export async function DriversPage({ locale }: { locale: Locale }) {
         <p className="max-w-prose text-lg">{d.rewards.body}</p>
         <div className="max-w-3xl rounded-2xl border bg-surface p-4 md:p-6">
           <DriverWaitlistForm
+            cities={areas.map((area) => area.name)}
             labels={{ form: d.rewards.form, forms: content.forms, common: content.common }}
             locale={locale}
             privacyHref={routes.privacy.path}

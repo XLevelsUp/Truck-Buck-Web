@@ -75,7 +75,7 @@ export function SiteHeader({
               <a href={env.NEXT_PUBLIC_PORTAL_URL}>{content.nav.login}</a>
             </Button>
           ) : null}
-          <Button asChild variant="cta" size="sm" className="hidden md:inline-flex">
+          <Button asChild variant="primary" size="sm" className="hidden md:inline-flex">
             <Link href={getPriceHrefFor(locale)}>{content.cta.getPrice}</Link>
           </Button>
           <MobileNav

@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
 
 import { readUtm } from "./attribution";
+import { CitySuggestions } from "./city-suggestions";
 import {
   Consent,
   FormError,
@@ -32,6 +33,7 @@ export interface DriverWaitlistFormProps {
     forms: Content["forms"];
     common: Content["common"];
   };
+  cities: string[];
   locale: Locale;
   privacyHref: string;
   turnstileSiteKey: string | null;
@@ -40,6 +42,7 @@ export interface DriverWaitlistFormProps {
 /** Rewards "coming soon" waitlist. Saved as a lead with type = "driver_waitlist". */
 export function DriverWaitlistForm({
   labels,
+  cities,
   locale,
   privacyHref,
   turnstileSiteKey,
@@ -135,6 +138,7 @@ export function DriverWaitlistForm({
             <Input
               {...control}
               name="city"
+              list="driver-cities"
               autoComplete="address-level2"
               onInput={() => clear("city")}
             />
@@ -144,6 +148,7 @@ export function DriverWaitlistForm({
           {(control) => <Input {...control} name="transporter" autoComplete="organization" />}
         </Field>
       </div>
+      <CitySuggestions id="driver-cities" cities={cities} />
       <Honeypot />
       {widget}
       <FormError>{formError}</FormError>

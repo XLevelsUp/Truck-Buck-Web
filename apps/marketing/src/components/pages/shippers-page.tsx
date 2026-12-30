@@ -15,14 +15,15 @@ import {
 } from "lucide-react";
 
 import { Button } from "@truckbuck/ui/button";
-import { TruckIllustration } from "@truckbuck/ui/truck-illustration";
 
 import { ContactActions, onBrandButton } from "@/components/contact-actions";
 import { BusinessAccountForm } from "@/components/forms/business-account-form";
 import { FeatureGrid, FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
 import { languageAlternates } from "@/components/pages/home-page";
+import { TruckPicture } from "@/components/trucks/truck-picture";
 import { getContent } from "@/content";
+import { company } from "@/content/company";
 import { env } from "@/env";
 import { type Locale, localizedHref } from "@/i18n/locales";
 import { heroCopy, type HeroVariant } from "@/lib/experiments";
@@ -41,6 +42,14 @@ export function shippersMetadata(locale: Locale): Metadata {
     alternates: { ...base.alternates, languages: languageAlternates(routes.shippers.path) },
   };
 }
+
+/** Same order as `problems.items`: a fix is promised only once the client confirms it. */
+const problemConfirmed = [
+  true,
+  true,
+  company.claims.tripStatusUpdates,
+  company.claims.podEveryTrip,
+];
 
 const problemIcons = [
   <PhoneOff key="a" />,
@@ -84,29 +93,31 @@ export function ShippersPage({
             aria-hidden="true"
             className="hidden place-items-center rounded-2xl bg-surface-muted p-8 lg:grid"
           >
-            <TruckIllustration kind="container" className="h-auto w-full" />
+            <TruckPicture kind="container-32ft" sizes="(min-width: 1024px) 32rem, 1px" />
           </div>
         }
       />
 
       <Section labelledBy="problems-title" tone="muted">
         <SectionHeading id="problems-title" title={s.problems.title} />
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {s.problems.items.map((problem, index) => (
-            <li
-              key={problem.title}
-              className="grid content-start gap-2 rounded-xl border bg-surface p-5"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-11 place-items-center rounded-lg bg-danger-soft text-danger-soft-foreground [&_svg]:size-5"
+        <ul className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
+          {s.problems.items.map((problem, index) =>
+            problemConfirmed[index] ? (
+              <li
+                key={problem.title}
+                className="grid content-start gap-2 rounded-xl border bg-surface p-5"
               >
-                {problemIcons[index]}
-              </span>
-              <h3 className="text-lg font-bold">{problem.title}</h3>
-              <p className="text-muted-foreground">{problem.body}</p>
-            </li>
-          ))}
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 place-items-center rounded-lg bg-danger-soft text-danger-soft-foreground [&_svg]:size-5"
+                >
+                  {problemIcons[index]}
+                </span>
+                <h3 className="text-lg font-bold">{problem.title}</h3>
+                <p className="text-muted-foreground">{problem.body}</p>
+              </li>
+            ) : null,
+          )}
         </ul>
       </Section>
 

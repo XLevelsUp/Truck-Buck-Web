@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Badge } from "@truckbuck/ui/badge";
 import { TruckCard } from "@truckbuck/ui/truck-card";
-import { formatINR } from "@truckbuck/utils";
+import { type City, formatINR } from "@truckbuck/utils";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EstimateWidget } from "@/components/estimate/estimate-widget";
@@ -58,9 +58,12 @@ export function cityFaqs(facts: CityFacts) {
  */
 export function CityPage({
   facts,
+  cities,
   lowestRates = {},
 }: {
   facts: CityFacts;
+  /** Every served city, for the pickup and drop fields. */
+  cities: City[];
   /** Lane slug → lowest usual rate in paise (GST included); null = no priced truck. */
   lowestRates?: Record<string, number | null>;
 }) {
@@ -69,7 +72,7 @@ export function CityPage({
   const c = t.city;
   const { area } = facts;
   const city = area.name;
-  const { labels, config } = widgetProps(facts.trucks);
+  const { labels, config } = widgetProps(facts.trucks, cities);
   const sorted = [...facts.trucks].sort((a, b) => a.payloadTonnes - b.payloadTonnes);
   const path = `/truck-booking/${area.slug}`;
   const industries = area.factsReviewed ? area.industries : [];
@@ -166,7 +169,7 @@ export function CityPage({
                   name={truck.name}
                   media={
                     <TruckCardMedia
-                      iconKey={truck.iconKey}
+                      truck={truck}
                       imageUrl={truck.imageUrl}
                       imageAlt={truck.imageAlt}
                     />

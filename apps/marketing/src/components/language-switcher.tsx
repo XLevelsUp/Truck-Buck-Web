@@ -82,7 +82,7 @@ export function LanguageSwitcher({
     return (
       <nav aria-label={label} className={cn("relative text-sm", className)}>
         <details ref={detailsRef} className="group">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border px-3 font-semibold whitespace-nowrap focus-ring hover:bg-surface-muted md:min-h-9 [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 font-semibold whitespace-nowrap focus-ring hover:bg-surface-muted md:min-h-9 [&::-webkit-details-marker]:hidden">
             <Languages aria-hidden="true" className="size-4 text-muted-foreground" />
             <span lang={htmlLang[current]}>{localeNames[current]}</span>
             <ChevronDown

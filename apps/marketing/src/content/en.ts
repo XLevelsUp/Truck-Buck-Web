@@ -7,7 +7,7 @@
  */
 export const en = {
   site: {
-    name: "TruckBuck",
+    name: "Truck Buck",
     tagline: "Book a truck like you book a cab",
     description:
       "Book a full truck like you book a cab. Enter your route, pick a truck and see the fare range up front. Only vetted transporters can take your load.",
@@ -57,9 +57,9 @@ export const en = {
     appStoreSoonSmall: "Coming soon to the",
   },
   whatsapp: {
-    general: "Hi TruckBuck, I need a truck.",
-    transporter: "Hi TruckBuck, I own trucks and want to join your network.",
-    quoteIntro: "Hi TruckBuck, I'd like to book a truck.",
+    general: "Hi Truck Buck, I need a truck.",
+    transporter: "Hi Truck Buck, I own trucks and want to join your network.",
+    quoteIntro: "Hi Truck Buck, I'd like to book a truck.",
     route: "Route",
     truck: "Truck",
     date: "Pickup date",
@@ -120,8 +120,6 @@ export const en = {
       searchCity: "Search city",
       noMatches: "No served city matches.",
       otherPlace: "City not listed? Enter the address instead",
-      allRegions: "All",
-      regionLabel: "Region",
       regions: { north: "North", east: "East", west: "West", south: "South" },
     },
     result: {
@@ -177,28 +175,27 @@ export const en = {
       network: "You seem to be offline. Check your connection and try again.",
     },
     trust: {
-      title: "Why shippers trust TruckBuck",
-      vetted: "Only vetted transporters",
       gst: "GST-registered company",
       kyc: "KYC-verified drivers",
-      pod: "Proof of delivery on every trip",
       support: "Support {hours}",
     },
     how: {
-      eyebrow: "How it works",
       title: "Book a truck like a cab",
-      lead: "Four steps from route to proof of delivery.",
+      lead: "Four steps from route to delivery.",
       steps: [
         { title: "Enter your route", body: "Pickup, drop and the truck you need." },
         { title: "See your fare", body: "A fare range up front. No calling around." },
         { title: "Truck assigned", body: "A vetted transporter accepts and sends a truck." },
-        { title: "Track and get POD", body: "Follow the trip and get proof of delivery." },
+        {
+          title: "Truck on the way",
+          body: "The truck carries only your goods, from pickup to drop.",
+        },
       ],
       screens: {
-        route: { title: "New booking", from: "Pickup city", to: "Drop city", truck: "Truck type" },
-        fare: { title: "Your fare", note: "Range shown before you book" },
-        assigned: { title: "Truck assigned", note: "Vetted transporter" },
-        track: { title: "Delivered", note: "Proof of delivery ready" },
+        from: "Pickup city",
+        to: "Drop city",
+        fare: "Your fare",
+        vetted: "Vetted transporter",
       },
     },
     trucks: {
@@ -213,29 +210,22 @@ export const en = {
       listLabel: "Truck types",
     },
     audiences: {
-      title: "Built for every side of the trip",
-      shippers: {
-        title: "Shippers",
-        body: "Manufacturers, distributors and traders. See the fare before you book and get a vetted transporter.",
-        cta: "Get a price",
-      },
+      title: "Own or drive a truck?",
       transporters: {
-        title: "Transporters",
+        title: "Truck owners",
         body: "Own 1–10 trucks? Get loads at a known fare, without bidding against an open market.",
-        cta: "Apply to join",
       },
       drivers: {
         title: "Drivers",
         body: "An app built for low-cost Android phones and weak signal, with updates on WhatsApp.",
-        cta: "Get the driver app",
       },
     },
     compare: {
-      title: "Calling a broker vs. TruckBuck",
-      caption: "How booking through TruckBuck compares with booking through a broker",
+      title: "Calling a broker vs. Truck Buck",
+      caption: "How booking through Truck Buck compares with booking through a broker",
       feature: "What you get",
       broker: "Broker call",
-      truckbuck: "TruckBuck",
+      truckbuck: "Truck Buck",
       rows: {
         price: {
           label: "Price",
@@ -258,11 +248,14 @@ export const en = {
     },
     coverage: {
       title: "Where we run",
-      lead: "Cities we pick up from and deliver to.",
-      mapLabel: "Map of TruckBuck service cities and corridors",
+      lead: "Choose a city to see its popular routes.",
+      mapLabel: "Map of Truck Buck service cities and corridors",
       listTitle: "Cities served",
       sample: "Sample coverage for testing — not our real network yet",
       cta: "Don't see your city? Get a price anyway and we'll call you.",
+      routesTitle: "Popular routes from and to {city}",
+      noRoutes: "We serve {city}. Choose your route in the search to see its rates.",
+      cityPage: "Truck booking in {city}",
     },
     social: {
       testimonialsTitle: "What shippers say",
@@ -277,6 +270,7 @@ export const en = {
       route: "{from} to {to}",
       caption: "Truck rates from {from} to {to}",
       truck: "Truck",
+      from: "from {rate}",
       rate: "Usual rate",
       market: "Market rate",
       estimate: "Estimate",
@@ -284,14 +278,11 @@ export const en = {
       more: "All trucks and past rates",
     },
     faqGroups: {
-      common: "Common questions",
       more: "More answers in {category}",
     },
     final: {
       title: "Ready to move your load?",
       body: "Get a fare in under a minute. No sign-up.",
-      appTitle: "Drive with TruckBuck?",
-      appBody: "Get the driver app on Android.",
     },
   },
   trucks: {
@@ -420,12 +411,12 @@ export const en = {
     meta: {
       title: "How we vet every transporter",
       description:
-        "What TruckBuck checks before a transporter can take your load, how cargo and drivers are kept safe, and what is still being built.",
+        "What Truck Buck checks before a transporter can take your load, how cargo and drivers are kept safe, and what is still being built.",
     },
     hero: {
       eyebrow: "Trust and safety",
       title: "How we vet every transporter",
-      lead: "Only vetted transporters can accept a load on TruckBuck. Here is what we check, step by step, and what we are still building.",
+      lead: "Only vetted transporters can accept a load on Truck Buck. Here is what we check, step by step, and what we are still building.",
     },
     pipeline: {
       title: "The vetting pipeline",
@@ -516,20 +507,20 @@ export const en = {
   },
   about: {
     meta: {
-      title: "About TruckBuck",
-      description: "Why TruckBuck exists, the company behind it and how to reach us.",
+      title: "About Truck Buck",
+      description: "Why Truck Buck exists, the company behind it and how to reach us.",
     },
     hero: {
       eyebrow: "About us",
       title: "Booking a truck should be as simple as booking a cab.",
-      lead: "TruckBuck connects businesses that move full truckloads with vetted transporters, at a fare they can see up front, and builds its app around the drivers who do the work.",
+      lead: "Truck Buck connects businesses that move full truckloads with vetted transporters, at a fare they can see up front, and builds its app around the drivers who do the work.",
     },
     missionTitle: "Our mission",
     mission: "Make full-truck booking simple and fair for shippers, transporters and drivers.",
     storyTitle: "Why we started",
     homeRegion: "Based in {region}.",
     teamTitle: "The team",
-    countersTitle: "TruckBuck so far",
+    countersTitle: "Truck Buck so far",
     counters: {
       trips_completed: "trips completed",
       transporters_onboarded: "transporters onboarded",
@@ -549,9 +540,9 @@ export const en = {
   },
   contact: {
     meta: {
-      title: "Contact TruckBuck",
+      title: "Contact Truck Buck",
       description:
-        "Call, WhatsApp or write to TruckBuck. Separate lines for shippers, transporters and press.",
+        "Call, WhatsApp or write to Truck Buck. Separate lines for shippers, transporters and press.",
     },
     hero: {
       eyebrow: "Contact",
@@ -570,7 +561,7 @@ export const en = {
     whatsappBody: "The quickest way to reach us.",
     hours: "Hours",
     officeTitle: "Registered office",
-    mapLabel: "Map showing TruckBuck's registered office",
+    mapLabel: "Map showing Truck Buck's registered office",
     showMap: "Show map",
     openInMaps: "Open in Google Maps",
     formTitle: "Send us a message",
@@ -653,7 +644,7 @@ export const en = {
     hub: {
       metaTitle: "Truck booking by city and route",
       metaDescription:
-        "Every city and lane TruckBuck serves, with road distance and fares per truck type. Book a full truck with vetted transporters.",
+        "Every city and lane Truck Buck serves, with road distance and fares per truck type. Book a full truck with vetted transporters.",
       eyebrow: "Where we operate",
       title: "Truck booking by city and route",
       lead: "Pick your city or lane to see distances, truck types and fares.",
@@ -816,6 +807,21 @@ export const en = {
     },
   },
   tripPapers: {
+    labels: {
+      from: "From",
+      to: "To",
+      goods: "Goods",
+      weight: "Weight",
+      freight: "Freight",
+      received: "Received on",
+      signature: "Signature",
+      stamp: "Receiver's stamp",
+      partA: "Part A",
+      invoice: "Invoice",
+      partB: "Part B",
+      truckNumber: "Truck number",
+      validUntil: "Valid until",
+    },
     title: "Trip papers, explained",
     lead: "Three documents travel with most full truck loads. Here is what each one is for.",
     open: "What is it?",
@@ -951,7 +957,7 @@ export const en = {
       },
       confirm: {
         title: "An agent confirms",
-        body: "A TruckBuck agent calls to confirm the load, addresses and fare, then assigns a transporter from our network.",
+        body: "A Truck Buck agent calls to confirm the load, addresses and fare, then assigns a transporter from our network.",
       },
       track: {
         title: "Follow the trip",
@@ -1052,10 +1058,10 @@ export const en = {
   accountDeletion: {
     title: "Delete your account",
     description:
-      "How to ask TruckBuck to delete your account and personal data, for the TruckBuck app and website, and what we keep and why.",
+      "How to ask Truck Buck to delete your account and personal data, for the Truck Buck app and website, and what we keep and why.",
     lastUpdated: "2026-12-22",
     intro:
-      "You can ask {legalName} to delete your TruckBuck account and the personal data linked to it. This covers the TruckBuck driver app and truckbuck.in.",
+      "You can ask {legalName} to delete your Truck Buck account and the personal data linked to it. This covers the Truck Buck driver app and truckbuck.in.",
     sections: [
       {
         heading: "How to ask",
@@ -1126,8 +1132,6 @@ export const en = {
     languageLabel: "Language",
     languageLabelFooter: "Choose your language",
     close: "Close",
-    pauseAnimation: "Pause animation",
-    playAnimation: "Play animation",
     reviewNotice: "",
   },
   features: {
@@ -1263,7 +1267,7 @@ export const en = {
     meta: {
       title: "Join as a transporter",
       description:
-        "Own 1–10 trucks? Get loads at a known fare in TruckBuck's closed, vetted network. Apply in 2 minutes.",
+        "Own 1–10 trucks? Get loads at a known fare in Truck Buck's closed, vetted network. Apply in 2 minutes.",
     },
     hero: {
       eyebrow: "Now onboarding transporters",
@@ -1338,14 +1342,15 @@ export const en = {
       successBody: "Reference {reference}. We'll call {phone} to start verification.",
       whatsappNext: "Next: keep your documents ready. We'll ask for them on WhatsApp.",
       whatsappAck: "Message us on WhatsApp",
-      whatsappAckText: "Hi TruckBuck, I just applied as a transporter. Reference {reference}.",
+      whatsappAckText: "Hi Truck Buck, I just applied as a transporter. Reference {reference}.",
     },
     lanes: {
       title: "Freight on popular routes",
       lead: "What shippers usually pay for a full truck on these routes, before GST.",
-      feeNote: "TruckBuck's fee of {percent}% comes out of this freight.",
+      feeNote: "Truck Buck's fee of {percent}% comes out of this freight.",
       route: "{from} to {to}",
       truck: "Truck",
+      from: "from {rate}",
       freight: "Usual freight",
       caption: "Freight from {from} to {to}, before GST",
       sample: "Sample rates",
@@ -1354,16 +1359,16 @@ export const en = {
   },
   drivers: {
     meta: {
-      title: "TruckBuck driver app",
+      title: "Truck Buck driver app",
       description:
-        "The TruckBuck driver app: trip details in a few taps, built for low-cost Android phones and weak signal.",
+        "The Truck Buck driver app: trip details in a few taps, built for low-cost Android phones and weak signal.",
     },
     hero: {
       eyebrow: "For drivers",
       title: "Your trips, in a few taps.",
-      lead: "The TruckBuck driver app is built for low-cost Android phones and weak signal, with updates on WhatsApp.",
+      lead: "The Truck Buck driver app is built for low-cost Android phones and weak signal, with updates on WhatsApp.",
       qrTitle: "Scan to get the app",
-      qrAlt: "QR code linking to the TruckBuck driver app on Google Play",
+      qrAlt: "QR code linking to the Truck Buck driver app on Google Play",
     },
     appTitle: "What the app does",
     screens: {
@@ -1452,7 +1457,7 @@ export const en = {
     meta: {
       title: "How our fares work",
       description:
-        "How a TruckBuck fare is built: base fare, distance, surcharges and GST — with a worked example and an estimator.",
+        "How a Truck Buck fare is built: base fare, distance, surcharges and GST — with a worked example and an estimator.",
     },
     hero: {
       eyebrow: "Pricing",
@@ -1505,9 +1510,9 @@ export const en = {
     estimatorTitle: "Try it for your route",
     compare: {
       title: "What's in the fare vs. a typical broker quote",
-      caption: "What TruckBuck's fare covers compared with a typical broker quote",
+      caption: "What Truck Buck's fare covers compared with a typical broker quote",
       item: "Item",
-      truckbuck: "TruckBuck fare",
+      truckbuck: "Truck Buck fare",
       broker: "Typical broker quote",
       rows: [
         {
@@ -1534,9 +1539,9 @@ export const en = {
   },
   howItWorks: {
     meta: {
-      title: "How TruckBuck works",
+      title: "How Truck Buck works",
       description:
-        "From request to proof of delivery: how a TruckBuck booking works for shippers, transporters and drivers.",
+        "From request to proof of delivery: how a Truck Buck booking works for shippers, transporters and drivers.",
     },
     hero: {
       eyebrow: "How it works",
@@ -1643,7 +1648,7 @@ export const en = {
       {
         question: "Who carries my goods?",
         answer:
-          "A transporter from TruckBuck's closed network. Every transporter is checked before they can accept a load. It is not an open load board.",
+          "A transporter from Truck Buck's closed network. Every transporter is checked before they can accept a load. It is not an open load board.",
       },
       {
         question: "What happens after I ask for a callback?",
@@ -1674,7 +1679,7 @@ export const en = {
       {
         question: "Who carries my goods?",
         answer:
-          "A transporter from TruckBuck's closed network. Every transporter is checked before they can accept a load.",
+          "A transporter from Truck Buck's closed network. Every transporter is checked before they can accept a load.",
       },
       {
         question: "Why do you ask for my GSTIN?",
@@ -1704,7 +1709,7 @@ export const en = {
     drivers: [
       {
         question: "Is the app free?",
-        answer: "Yes. The TruckBuck driver app is free on Google Play.",
+        answer: "Yes. The Truck Buck driver app is free on Google Play.",
       },
       {
         question: "Will it work on my phone?",
@@ -1712,9 +1717,9 @@ export const en = {
           "It's built for Android phones, including low-cost ones, and for weak signal on highways.",
       },
       {
-        question: "My transporter isn't on TruckBuck. Can I still use it?",
+        question: "My transporter isn't on Truck Buck. Can I still use it?",
         answer:
-          "You need a transporter in the TruckBuck network. Ask your owner to apply, or share our transporters page with them.",
+          "You need a transporter in the Truck Buck network. Ask your owner to apply, or share our transporters page with them.",
       },
       {
         question: "What will the rewards be?",
@@ -1764,7 +1769,7 @@ export const en = {
     contentsTitle: "On this page",
     /** Shown in production where a fact is still missing; development shows a marker instead. */
     fallbacks: {
-      legalName: "TruckBuck",
+      legalName: "Truck Buck",
       address: "its registered office",
       grievanceContact: "our Grievance Officer through the form on our grievance page",
       ackTimeline: "the time the law allows",
@@ -1789,10 +1794,10 @@ export const en = {
   privacy: {
     title: "Privacy Policy",
     description:
-      "What personal data TruckBuck collects, why, how long we keep it and your rights under the DPDP Act, 2023.",
+      "What personal data Truck Buck collects, why, how long we keep it and your rights under the DPDP Act, 2023.",
     lastUpdated: "2026-11-25",
     intro:
-      "This notice explains what personal data {legalName} (“TruckBuck”, “we”) collects through truckbuck.in and the TruckBuck driver app, why we collect it, how long we keep it, and the rights you have under the Digital Personal Data Protection Act, 2023 (the DPDP Act).",
+      "This notice explains what personal data {legalName} (“Truck Buck”, “we”) collects through truckbuck.in and the Truck Buck driver app, why we collect it, how long we keep it, and the rights you have under the Digital Personal Data Protection Act, 2023 (the DPDP Act).",
     sections: [
       {
         heading: "Who we are",
@@ -1900,15 +1905,15 @@ export const en = {
   terms: {
     title: "Terms of Service",
     description:
-      "The terms for using truckbuck.in and booking or carrying loads through TruckBuck.",
+      "The terms for using truckbuck.in and booking or carrying loads through Truck Buck.",
     lastUpdated: "2026-11-24",
     intro:
-      "These terms apply when you use truckbuck.in or TruckBuck's services. By using them, you agree to these terms. Some sections apply only to shippers and some only to transporters.",
+      "These terms apply when you use truckbuck.in or Truck Buck's services. By using them, you agree to these terms. Some sections apply only to shippers and some only to transporters.",
     sections: [
       {
         heading: "Who we are",
         paragraphs: [
-          "TruckBuck is operated by {legalName}, registered office {address}. TruckBuck runs a closed network that connects shippers who need full truckloads with transporters it has vetted.",
+          "Truck Buck is operated by {legalName}, registered office {address}. Truck Buck runs a closed network that connects shippers who need full truckloads with transporters it has vetted.",
         ],
         items: [],
       },
@@ -1941,7 +1946,7 @@ export const en = {
           "Pass our vetting before accepting loads, and keep every vehicle's RC, insurance and permit, and every driver's licence, valid.",
           "Assign only licensed drivers who are fit to drive, and never overload a vehicle beyond its permitted weight.",
           "Follow the Motor Vehicles Act and all other laws that apply to the trip.",
-          "TruckBuck charges {feePercent}. Payouts are made {payoutTimeline}.",
+          "Truck Buck charges {feePercent}. Payouts are made {payoutTimeline}.",
           "We may suspend a transporter whose ratings fall below our threshold, or who breaks these terms, while we review it.",
         ],
       },
@@ -1971,10 +1976,10 @@ export const en = {
   },
   refundPolicy: {
     title: "Refund and Cancellation Policy",
-    description: "How cancellations and refunds work for bookings made through TruckBuck.",
+    description: "How cancellations and refunds work for bookings made through Truck Buck.",
     lastUpdated: "2026-11-24",
     intro:
-      "This policy explains how cancellations and refunds work for loads booked through TruckBuck.",
+      "This policy explains how cancellations and refunds work for loads booked through Truck Buck.",
     sections: [
       {
         heading: "The website is free",
@@ -2007,7 +2012,7 @@ export const en = {
   grievance: {
     title: "Grievance Redressal",
     description:
-      "How to raise a complaint or a data request with TruckBuck's Grievance Officer, and how long we take to respond.",
+      "How to raise a complaint or a data request with Truck Buck's Grievance Officer, and how long we take to respond.",
     lastUpdated: "2026-11-24",
     intro:
       "Use this page to make a complaint about our service or a request about your personal data under the DPDP Act, 2023.",
@@ -2042,7 +2047,7 @@ export const en = {
     body: "Leaving already? Send us your route and truck on WhatsApp and we'll reply with a fare.",
     cta: "Get my quote on WhatsApp",
     close: "Not now",
-    message: "Hi TruckBuck, I'd like a truck quote.",
+    message: "Hi Truck Buck, I'd like a truck quote.",
   },
   experiments: {
     ctaBook: "Book a truck",

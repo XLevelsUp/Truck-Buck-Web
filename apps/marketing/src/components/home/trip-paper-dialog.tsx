@@ -31,7 +31,6 @@ export function TripPaperDialog({
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >

@@ -8,7 +8,7 @@ import { type Locale, localizedHref } from "@/i18n/locales";
 import { routes } from "@/lib/routes";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-/** Outline buttons on the brand-blue closing band. */
+/** Outline buttons on the Jet Black closing band. */
 export const onBrandButton =
   "border-surface-brand-foreground/40 bg-transparent text-surface-brand-foreground hover:bg-surface-brand-foreground/10";
 

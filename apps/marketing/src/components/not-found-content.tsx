@@ -14,8 +14,8 @@ import { getCatalog } from "@/server/catalog";
  */
 export async function NotFoundContent() {
   const { notFound } = getContent();
-  const { trucks } = await getCatalog();
-  const { labels, config } = widgetProps(trucks);
+  const { trucks, areas } = await getCatalog();
+  const { labels, config } = widgetProps(trucks, areas);
   return (
     <div className="mx-auto grid w-full max-w-(--container-content) gap-10 page-gutter py-16 md:py-24 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
       <div className="grid content-start justify-items-start gap-4">

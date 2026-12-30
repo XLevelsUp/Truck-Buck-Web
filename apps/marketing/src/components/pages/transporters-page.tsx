@@ -18,7 +18,7 @@ import { MissingFact, type NfcRef } from "@/components/missing-fact";
 import { FeatureGrid, FinalCta, PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
 import { languageAlternates } from "@/components/pages/home-page";
-import { LaneRateCards } from "@/components/rates/lane-rate-cards";
+import { RateBoard } from "@/components/rates/rate-board";
 import { type Content, getContent } from "@/content";
 import { truckName } from "@/content/catalog-names";
 import { vettingTimeline } from "@/content/features";
@@ -68,6 +68,7 @@ export async function TransportersPage({
       <h2 className="text-2xl font-bold">{t.form.title}</h2>
       <p className="mt-1 mb-5 text-muted-foreground">{t.form.lead}</p>
       <TransporterApplication
+        cities={catalog.areas.map((area) => area.name)}
         labels={{ form: t.form, forms: content.forms, common: content.common }}
         trucks={catalog.trucks.map(({ slug, name }) => ({
           slug,
@@ -156,7 +157,7 @@ export async function TransportersPage({
       <FeeSection fee={fee} t={t.fee} />
 
       {/* FR8's truck owner page shows lane prices: here, freight before GST. */}
-      <LaneRateCards
+      <RateBoard
         lanes={lanes}
         labels={t.lanes}
         id="owner-lanes-title"

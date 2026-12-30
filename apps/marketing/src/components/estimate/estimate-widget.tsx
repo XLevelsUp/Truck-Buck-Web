@@ -409,6 +409,7 @@ export function EstimateWidget({ labels, config, preselectedTruck, prefill }: Es
               }}
               placeholder={w.pickupPlaceholder}
               labels={w}
+              cities={config.cities}
               locate
               onLocateError={setLocateError}
             />
@@ -426,6 +427,7 @@ export function EstimateWidget({ labels, config, preselectedTruck, prefill }: Es
               }}
               placeholder={w.dropPlaceholder}
               labels={w}
+              cities={config.cities}
             />
           )}
         </Field>
@@ -447,7 +449,7 @@ export function EstimateWidget({ labels, config, preselectedTruck, prefill }: Es
         </Field>
 
         <details className="group rounded-lg">
-          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md font-semibold text-link focus-ring [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-md font-semibold text-link underline underline-offset-4 focus-ring [&::-webkit-details-marker]:hidden">
             {w.more} <span className="font-normal text-muted-foreground">({w.optional})</span>
             <ChevronDown
               aria-hidden="true"

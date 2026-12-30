@@ -1,22 +1,25 @@
 import Image from "next/image";
 
 import { cn } from "@truckbuck/ui/lib/utils";
-import { illustrationKindFor, TruckIllustration } from "@truckbuck/ui/truck-illustration";
+
+import { truckKindFor } from "@/lib/truck-kinds";
+
+import { TruckPicture } from "./truck-picture";
 
 /**
  * A truck's photo/render in a fixed 4:3 frame (space is reserved before the
  * image loads: no CLS), served as AVIF/WebP by next/image. Until real photos
- * arrive (NFC-8) the class illustration fills the frame.
+ * arrive (NFC-8) the 3D render of the truck fills the frame.
  */
 export function TruckMedia({
-  iconKey,
+  truck,
   imageUrl,
   imageAlt,
   sizes,
   priority = false,
   className,
 }: {
-  iconKey: string;
+  truck: { slug: string; iconKey: string };
   imageUrl: string | null;
   imageAlt: string | null;
   sizes: string;
@@ -40,37 +43,32 @@ export function TruckMedia({
           className="object-cover"
         />
       ) : (
-        <TruckIllustration kind={illustrationKindFor(iconKey)} className="size-full" />
+        <TruckPicture kind={truckKindFor(truck)} sizes={sizes} />
       )}
     </div>
   );
 }
 
+const CARD_SIZES = "(min-width: 1024px) 22rem, (min-width: 768px) 45vw, 90vw";
+
 /** Inner media for <TruckCard>, whose frame already reserves the 4:3 box. */
 export function TruckCardMedia({
-  iconKey,
+  truck,
   imageUrl,
   imageAlt,
 }: {
-  iconKey: string;
+  truck: { slug: string; iconKey: string };
   imageUrl: string | null;
   imageAlt: string | null;
 }) {
   if (imageUrl) {
     return (
-      <Image
-        src={imageUrl}
-        alt={imageAlt ?? ""}
-        fill
-        sizes="(min-width: 1024px) 22rem, (min-width: 768px) 45vw, 90vw"
-        className="object-cover"
-      />
+      <Image src={imageUrl} alt={imageAlt ?? ""} fill sizes={CARD_SIZES} className="object-cover" />
     );
   }
-  // Wrapped: the card sizes bare <svg> children as icons.
   return (
     <div className="absolute inset-0">
-      <TruckIllustration kind={illustrationKindFor(iconKey)} className="size-full" />
+      <TruckPicture kind={truckKindFor(truck)} sizes={CARD_SIZES} />
     </div>
   );
 }

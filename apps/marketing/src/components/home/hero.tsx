@@ -1,21 +1,39 @@
-import type { City } from "@/components/rates/city-picker";
+import Image from "next/image";
+
+import type { CityOption } from "@truckbuck/ui/city-picker";
+
+import roadTruck from "@/assets/trucks/road.webp";
 import { LaneSearch } from "@/components/rates/lane-search";
-import { LoopFrame } from "@/components/visuals/loop-frame";
-import { PhoneMockup } from "@/components/visuals/phone-mockup";
 import { getContent } from "@/content";
 import type { Locale } from "@/i18n/locales";
 import { type Assignment, CONTROL, heroCopy } from "@/lib/experiments";
 
+/** Two low ranges behind the road, like the Ghats seen from the highway. */
+function Hills() {
+  return (
+    <svg viewBox="0 0 1440 176" preserveAspectRatio="none" className="size-full" focusable="false">
+      <path
+        d="M0 176V104C90 60 170 40 270 72S420 128 520 92 690 20 800 58s150 74 250 44 170-66 250-44 100 36 140 28v90z"
+        className="fill-border opacity-35"
+      />
+      <path
+        d="M0 176v-28c120-26 220-34 340-10s200 20 330-6 240-30 360-2 230 24 410-12v58z"
+        className="fill-border opacity-70"
+      />
+    </svg>
+  );
+}
+
 /**
- * Above the fold at 360×740: H1 (the LCP element — text, no image), one-line
- * sub, then the rate search: From and To, which opens the lane's rates.
+ * Above the fold at 360×740: H1 (the LCP element, text only), one-line sub,
+ * then the rate search. The two cities chosen become the ends of the road.
  */
 export function Hero({
   cities,
   locale = "en",
   assignment = CONTROL,
 }: {
-  cities: City[];
+  cities: CityOption[];
   locale?: Locale;
   /** A/B assignment (English only; see src/lib/experiments.ts). */
   assignment?: Assignment | undefined;
@@ -27,34 +45,40 @@ export function Hero({
     <section
       aria-labelledby="hero-title"
       data-hero-variant={hero.variant}
-      className="border-b bg-background"
+      className="flex flex-col bg-background lg:min-h-[min(calc(100svh-4rem),56rem)]"
     >
-      <div className="mx-auto grid max-w-(--container-content) gap-6 page-gutter pt-6 pb-10 md:pt-10 lg:grid-cols-[1fr_minmax(0,32rem)] lg:gap-12 lg:py-16">
-        <div className="grid content-start gap-3 lg:pt-8">
-          <h1 id="hero-title" className="text-display font-extrabold text-balance">
-            {hero.title}
-          </h1>
-          <p className="max-w-prose text-lg text-muted-foreground">{hero.lead}</p>
-          {/* Large screens only: on phones the fare widget comes straight after the H1. */}
-          <LoopFrame
-            labels={{ pause: common.pauseAnimation, play: common.playAnimation }}
-            className="mt-6 hidden justify-items-start gap-3 lg:grid"
-          >
-            <PhoneMockup screens={home.how.screens} className="h-[24rem] w-52" />
-          </LoopFrame>
-        </div>
-        <div
-          id="get-price"
-          className="scroll-mt-20 self-start rounded-2xl border bg-surface p-4 shadow-lg md:p-6"
+      <div className="mx-auto grid w-full max-w-(--container-content) gap-3 page-gutter pt-6 md:gap-5 md:pt-12 lg:pt-14">
+        <h1
+          id="hero-title"
+          // Indian scripts run longer and taller, so they keep a smaller size.
+          className={`${locale === "en" ? "max-w-[18ch] text-display" : "max-w-[26ch] text-5xl"} font-extrabold text-balance`}
         >
-          <h2 className="mb-4 text-xl font-bold">{home.search.title}</h2>
-          <LaneSearch
-            cities={cities}
-            labels={home.search}
-            closeLabel={common.close}
-            submitLabel={submit}
-          />
-        </div>
+          {hero.title}
+        </h1>
+        <p className="max-w-prose text-lg text-muted-foreground md:text-xl">{hero.lead}</p>
+      </div>
+      <div id="get-price" className="flex grow scroll-mt-20 flex-col pt-5 md:pt-8">
+        <h2 className="sr-only">{home.search.title}</h2>
+        <LaneSearch
+          cities={cities}
+          labels={home.search}
+          closeLabel={common.close}
+          submitLabel={submit}
+          wide
+          className="mx-auto w-full max-w-(--container-content) page-gutter"
+          road={{
+            truck: (
+              <Image
+                src={roadTruck}
+                alt=""
+                loading="eager"
+                sizes="(min-width: 1024px) 31rem, (min-width: 768px) 24rem, 14rem"
+                className="h-auto w-full"
+              />
+            ),
+            backdrop: <Hills />,
+          }}
+        />
       </div>
     </section>
   );

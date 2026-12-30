@@ -2,11 +2,10 @@
 import { LogoCloud } from "@truckbuck/ui/logo-cloud";
 import { Testimonial } from "@truckbuck/ui/testimonial";
 
+import { Section, SectionHeading } from "@/components/page/section";
 import { getContent } from "@/content";
 import type { Locale } from "@/i18n/locales";
 import type { ClientLogoRecord, TestimonialRecord } from "@/server/catalog-types";
-
-import { Section, SectionHeading } from "./sections";
 
 /** 9. Only renders when approved, consented data exists. */
 export function SocialProof({

@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 
 import { Coverage } from "@/components/home/coverage";
 import { SocialProof } from "@/components/home/faq-and-proof";
-import { AppDownload, GroupedFaq, TripPapers } from "@/components/home/fr8-sections";
+import { FinalSearch } from "@/components/home/final-search";
 import { Hero } from "@/components/home/hero";
+import { HomeFaq } from "@/components/home/home-faq";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { Audiences, Comparison, FinalCta, TrustStrip } from "@/components/home/sections";
-import { TruckCarousel } from "@/components/home/truck-carousel";
+import { Partners } from "@/components/home/partners";
+import { TripPapers } from "@/components/home/trip-papers";
+import { TruckSizer } from "@/components/home/truck-sizer";
+import { WhyUs } from "@/components/home/why-us";
 import { LiveCountersSection } from "@/components/live-counters";
-import { LaneRateCards } from "@/components/rates/lane-rate-cards";
+import { RateBoard } from "@/components/rates/rate-board";
 import { getContent } from "@/content";
 import { cityName, stateName } from "@/content/catalog-names";
 import { htmlLang, type Locale, localizedHref } from "@/i18n/locales";
@@ -19,7 +22,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getCatalog, getFaqs, getSocialProof } from "@/server/catalog";
 import { getPopularLanes } from "@/server/lane-rates";
 
-/** Rate cards on the home page: FR8 shows eight popular lanes. */
+/** Routes on the home page's rate board. */
 const HOME_LANES = 6;
 
 /**
@@ -45,16 +48,16 @@ export function homeMetadata(locale: Locale): Metadata {
   });
   return {
     ...base,
-    // The layout's "%s | TruckBuck" template skips a page in its own segment, so set it here.
+    // The layout's "%s | Truck Buck" template skips a page in its own segment, so set it here.
     title: { absolute: `${content.site.name} — ${content.home.meta.title}` },
     alternates: { ...base.alternates, languages: languageAlternates(routes.home.path) },
   };
 }
 
 /**
- * The home page in every language, in FR8's order: search, stats, rates on popular routes,
- * app, truck sizes, benefits, trip papers, testimonials, FAQs by topic,
- * cities and routes.
+ * The home page in every language, as one road (docs/landing-page-plan.md):
+ * search, rates on popular routes, truck sizes, how it works, why us, truck owners
+ * and drivers, cities, trip papers, questions, and the search again.
  */
 export async function HomePage({
   locale,
@@ -71,10 +74,11 @@ export async function HomePage({
     getSocialProof(),
     getPopularLanes(HOME_LANES),
   ]);
-  const cities = catalog.areas.map(({ slug, name, state }) => ({
+  const cities = catalog.areas.map(({ slug, name, state, aliases }) => ({
     slug,
     name,
     state,
+    aliases,
     label: cityName({ slug, name }, locale),
     stateLabel: stateName(state, locale),
   }));
@@ -84,29 +88,27 @@ export async function HomePage({
       <Hero cities={cities} locale={locale} assignment={assignment} />
       {/* Counter labels are English-only, so the band shows on English pages only. */}
       {locale === "en" ? <LiveCountersSection /> : null}
-      <LaneRateCards
+      <RateBoard
         lanes={lanes}
         labels={content.home.laneRates}
         id="lane-rates-title"
         locale={locale}
         tone="muted"
       />
-      <AppDownload locale={locale} />
-      <TruckCarousel trucks={catalog.trucks} locale={locale} />
-      <TrustStrip locale={locale} />
-      <HowItWorks locale={locale} />
-      <Audiences locale={locale} />
-      <Comparison locale={locale} />
-      {locale === "en" ? <TripPapers /> : null}
-      <SocialProof testimonials={social.testimonials} logos={social.logos} locale={locale} />
-      <GroupedFaq faqs={content.pageFaqs.home} dbFaqs={dbFaqs} locale={locale} />
+      <TruckSizer trucks={catalog.trucks} locale={locale} />
+      <HowItWorks lane={lanes[0]} locale={locale} />
+      <WhyUs locale={locale} />
+      <Partners locale={locale} />
       <Coverage
         areas={catalog.areas}
         lanes={catalog.lanes}
         isSample={catalog.usesSampleData}
         locale={locale}
       />
-      <FinalCta locale={locale} />
+      <TripPapers locale={locale} />
+      <SocialProof testimonials={social.testimonials} logos={social.logos} locale={locale} />
+      <HomeFaq faqs={dbFaqs} locale={locale} />
+      <FinalSearch cities={cities} locale={locale} />
     </>
   );
 }
