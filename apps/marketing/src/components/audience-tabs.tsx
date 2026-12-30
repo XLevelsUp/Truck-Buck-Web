@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@truckbuck/ui/lib/utils";
 
+import { stripLocale } from "@/i18n/locales";
+
 export interface AudienceTab {
   key: "bookTruck" | "findLoad";
   href: string;
@@ -13,7 +15,6 @@ export interface AudienceTab {
 
 /** Pages for truck owners and drivers: everything else is the business side. */
 const OWNER_PATHS = /^\/(find-load|drivers)(\/|$)/;
-const stripLocale = (path: string) => path.replace(/^\/(hi|ta)(?=\/|$)/, "") || "/";
 
 /**
  * FR8's header switch: Book Truck (businesses) or Find Load (truck owners).
@@ -33,7 +34,7 @@ export function AudienceTabs({
   const active: AudienceTab["key"] = OWNER_PATHS.test(path) ? "findLoad" : "bookTruck";
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex items-center gap-1 rounded-full border bg-surface-muted p-1">
+      <ul className="flex items-center gap-1">
         {tabs.map((tab) => {
           const current = tab.key === active;
           return (
@@ -42,9 +43,9 @@ export function AudienceTabs({
                 href={tab.href}
                 aria-current={current ? "true" : undefined}
                 className={cn(
-                  "block rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap focus-ring",
+                  "relative block rounded-md px-3 py-2 font-semibold whitespace-nowrap focus-ring",
                   current
-                    ? "bg-surface text-foreground shadow-sm"
+                    ? "text-foreground after:absolute after:inset-x-3 after:-bottom-1 after:h-1 after:rounded-full after:bg-accent"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

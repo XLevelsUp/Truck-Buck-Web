@@ -1,12 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
 
+import { localizedHref, localizedPaths, prefixedLocales } from "../src/i18n/locales";
 import { allSitemapXml } from "./sitemaps";
 
 /*
  * Phase 8 accessibility gate (WCAG 2.2 AA):
  *   1. axe on EVERY route (all sitemaps + noindex city/lane pages + the
- *      hi/ta pages + a 404), at 360px and 1280px, including target size.
+ *      translated pages + a 404), at 360px and 1280px, including target size.
  *   2. Keyboard-only runs of the estimate widget and every form: no mouse,
  *      no clicks, Tab / arrows / Space / Enter only.
  *   3. Errors are announced through live regions; reduced motion stops
@@ -25,8 +26,8 @@ async function everyRoute(request: APIRequestContext): Promise<string[]> {
   const hub = await (await request.get("/truck-booking")).text();
   paths.add("/truck-booking");
   for (const m of hub.matchAll(/href="(\/truck-booking\/[a-z0-9-]+)"/g)) paths.add(m[1]!);
-  for (const locale of ["hi", "ta"]) {
-    for (const path of ["", "/drivers", "/find-load"]) paths.add(`/${locale}${path}`);
+  for (const locale of prefixedLocales) {
+    for (const path of localizedPaths) paths.add(localizedHref(locale, path));
   }
   paths.add("/no-such-page");
   return [...paths].sort();
@@ -205,7 +206,7 @@ test.describe(() => {
     const form = page.locator("#apply");
     await typeInto(page, form.getByRole("textbox", { name: "Owner's name" }), "Keyboard Fleet");
     await typeInto(page, form.getByRole("textbox", { name: "Mobile number" }), "9876543210");
-    await typeInto(page, form.getByRole("textbox", { name: "City" }), "Chennai");
+    await typeInto(page, form.getByRole("combobox", { name: "City" }), "Chennai");
     await pressButton(page, form.getByRole("button", { name: "Next" }));
 
     // Step change moves focus to the new step's heading.
@@ -217,7 +218,7 @@ test.describe(() => {
     await tabTo(page, truck);
     await page.keyboard.press("Space");
     await expect(truck).toBeChecked();
-    await typeInto(page, form.getByRole("textbox", { name: "Home base" }), "Chennai");
+    await typeInto(page, form.getByRole("combobox", { name: "Home base" }), "Chennai");
     await pressButton(page, form.getByRole("button", { name: "Send application" }));
     await expect(form.getByRole("status").filter({ hasText: "Application received" })).toBeVisible({
       timeout: 20_000,
@@ -234,7 +235,7 @@ test.describe(() => {
     const form = page.locator("#rewards");
     await typeInto(page, form.getByRole("textbox", { name: "Your name" }), "Keyboard Driver");
     await typeInto(page, form.getByRole("textbox", { name: "Mobile number" }), "9876543210");
-    await typeInto(page, form.getByRole("textbox", { name: "City" }), "Coimbatore");
+    await typeInto(page, form.getByRole("combobox", { name: "City" }), "Coimbatore");
     await pressButton(page, form.getByRole("button", { name: "Join the waitlist" }));
     await expect(form.getByRole("status")).toContainText("You're on the waitlist", {
       timeout: 20_000,

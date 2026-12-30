@@ -1,5 +1,5 @@
 import { type LogoColors } from "@truckbuck/ui/brand/logo-geometry";
-import { themes } from "@truckbuck/ui/tokens";
+import { colors } from "@truckbuck/ui/tokens";
 
 /**
  * Colours for brand assets rendered outside CSS (SVG files, PNG icons, OG
@@ -7,25 +7,25 @@ import { themes } from "@truckbuck/ui/tokens";
  */
 export const brandColors = {
   onLight: {
-    accent: themes.light["logo-accent"],
-    ink: themes.light["logo-ink"],
-    tile: themes.light["logo-tile"],
+    accent: colors["logo-accent"],
+    ink: colors["logo-ink"],
+    tile: colors["logo-tile"],
   },
   /** Reversed lockup for dark or photographic backgrounds. */
   onDark: {
-    accent: themes.dark["logo-accent"],
-    ink: themes.dark["logo-ink"],
-    tile: themes.dark["logo-tile"],
+    accent: colors["logo-accent"],
+    ink: colors["logo-ink-reversed"],
+    tile: colors["logo-tile"],
   },
 } satisfies Record<string, LogoColors>;
 
 export const brandTheme = {
   /** Browser UI tint (address bar on Android). */
-  themeColor: themes.light["surface-brand"],
-  background: themes.light.background,
-  surfaceBrand: themes.light["surface-brand"],
-  onBrand: themes.light["surface-brand-foreground"],
-  accent: themes.light.accent,
-  onAccent: themes.light["accent-foreground"],
-  muted: themes.light["primary-soft"],
+  themeColor: colors["surface-brand"],
+  background: colors.background,
+  surfaceBrand: colors["surface-brand"],
+  onBrand: colors["surface-brand-foreground"],
+  accent: colors.accent,
+  onAccent: colors["accent-foreground"],
+  muted: colors["primary-soft"],
 } as const;

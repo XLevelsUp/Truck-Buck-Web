@@ -1,4 +1,7 @@
+import type { City } from "@truckbuck/utils";
+
 import { getContent } from "@/content";
+import { cityName, stateName } from "@/content/catalog-names";
 import { company } from "@/content/company";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/locales";
@@ -10,6 +13,7 @@ import type { WidgetConfig, WidgetLabels } from "./labels";
 /** Labels + config for <EstimateWidget>, shared by every page that embeds it. */
 export function widgetProps(
   trucks: TruckType[],
+  areas: readonly City[],
   locale: Locale = "en",
 ): { labels: WidgetLabels; config: WidgetConfig } {
   const content = getContent(locale);
@@ -23,6 +27,14 @@ export function widgetProps(
       privacyHref: routes.privacy.path,
     },
     config: {
+      cities: areas.map(({ slug, name, state, aliases }) => ({
+        slug,
+        name,
+        state,
+        aliases,
+        label: cityName({ slug, name }, locale),
+        stateLabel: stateName(state, locale),
+      })),
       trucks: trucks.map(({ slug, name, iconKey, lengthFt, payloadTonnes }) => ({
         slug,
         name,

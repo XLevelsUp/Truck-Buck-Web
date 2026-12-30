@@ -1,3 +1,11 @@
+export {
+  type City,
+  cityMatches,
+  groupByRegion,
+  type Region,
+  regionOf,
+  regionOrder,
+} from "./cities";
 export { formatINR, type FormatINROptions, rupeesToPaise } from "./currency";
 export {
   formatDateIST,

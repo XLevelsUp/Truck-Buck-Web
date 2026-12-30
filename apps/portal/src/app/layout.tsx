@@ -61,7 +61,7 @@ export function Layout() {
       </a>
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-4 py-3">
-          <a href={env.VITE_SITE_URL} aria-label="TruckBuck home" className="mr-auto">
+          <a href={env.VITE_SITE_URL} aria-label="Truck Buck home" className="mr-auto">
             <Logo className="h-10 w-auto" />
           </a>
           {ready ? (
@@ -174,7 +174,7 @@ export function Layout() {
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · TruckBuck`;
+    document.title = `${title} · Truck Buck`;
   }, [title]);
   return (
     <div className="mb-6 grid gap-1">

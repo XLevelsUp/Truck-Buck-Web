@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { htmlLang, prefixedLocales } from "../src/i18n/locales";
 import { isLocaleIndexable } from "../src/i18n/publishing";
+import { expectDayMode } from "./day-mode";
 import { allSitemapXml } from "./sitemaps";
 
 /*
@@ -38,7 +40,7 @@ test.describe("transporter application on a 360px phone", () => {
 
     await form.getByRole("textbox", { name: "Owner's name" }).fill("E2E Fleet Owner");
     await form.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
-    await form.getByRole("textbox", { name: "City" }).fill("Chennai");
+    await form.getByRole("combobox", { name: "City" }).fill("Chennai");
     await form.getByRole("button", { name: "Next" }).tap();
 
     await expect(form.getByRole("heading", { name: "Your fleet" })).toBeFocused({
@@ -47,7 +49,7 @@ test.describe("transporter application on a 360px phone", () => {
     await form.getByText("2–5", { exact: true }).tap();
     await form.getByText("Truck 22 ft", { exact: true }).tap();
     await form.getByText("Container 32 ft MXL", { exact: true }).tap();
-    await form.getByRole("textbox", { name: "Home base" }).fill("Chennai");
+    await form.getByRole("combobox", { name: "Home base" }).fill("Chennai");
     await form.getByRole("button", { name: "Send application" }).tap();
 
     await expect(form.getByRole("status").filter({ hasText: "Application received" })).toBeVisible({
@@ -66,7 +68,7 @@ test.describe("transporter application on a 360px phone", () => {
     const form = page.locator("#apply");
     await form.getByRole("textbox", { name: "Owner's name" }).fill("Resume Test");
     await form.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
-    await form.getByRole("textbox", { name: "City" }).fill("Madurai");
+    await form.getByRole("combobox", { name: "City" }).fill("Madurai");
     await form.getByRole("button", { name: "Next" }).click();
     await form.getByText("6–10", { exact: true }).click();
     await page.close();
@@ -78,7 +80,7 @@ test.describe("transporter application on a 360px phone", () => {
     await expect(again.getByRole("heading", { name: "Your fleet" })).toBeVisible();
     await expect(again.getByRole("radio", { name: "6–10" })).toBeChecked();
     await again.getByRole("button", { name: "Back" }).click();
-    await expect(again.getByRole("textbox", { name: "City" })).toHaveValue("Madurai");
+    await expect(again.getByRole("combobox", { name: "City" })).toHaveValue("Madurai");
   });
 
   test("validates each step before moving on", async ({ page }) => {
@@ -113,6 +115,8 @@ for (const [path, lang] of [
   ["/drivers", "en-IN"],
   ["/hi/drivers", "hi-IN"],
   ["/ta/drivers", "ta-IN"],
+  ["/kn/drivers", "kn-IN"],
+  ["/te/drivers", "te-IN"],
 ] as const) {
   test(`${path} is served in ${lang} with hreflang for reviewed languages and no cash/lottery language`, async ({
     page,
@@ -121,12 +125,10 @@ for (const [path, lang] of [
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     // Drafts (NFC-22) are reachable in preview builds but never offered as alternates.
-    const reviewed = (["hi", "ta"] as const).filter(isLocaleIndexable);
-    for (const hreflang of ["hi-IN", "ta-IN"]) {
-      const expected = reviewed.some((locale) => `${locale}-IN` === hreflang) ? 1 : 0;
-      await expect(page.locator(`link[rel="alternate"][hreflang="${hreflang}"]`)).toHaveCount(
-        expected,
-      );
+    for (const locale of prefixedLocales) {
+      await expect(
+        page.locator(`link[rel="alternate"][hreflang="${htmlLang[locale]}"]`),
+      ).toHaveCount(isLocaleIndexable(locale) ? 1 : 0);
     }
     const text = await page.locator("main").innerText();
     expect(text).not.toMatch(/cash|lottery|jackpot|लॉटरी|नकद|லாட்டரி|ரொக்க/i);
@@ -139,7 +141,7 @@ test("drivers: rewards waitlist (Tamil page)", async ({ page }) => {
   const rewards = page.locator("#rewards");
   await rewards.getByRole("textbox", { name: "உங்கள் பெயர்" }).fill("E2E Driver");
   await rewards.getByRole("textbox", { name: "மொபைல் எண்" }).fill("9876543210");
-  await rewards.getByRole("textbox", { name: "நகரம்" }).fill("Coimbatore");
+  await rewards.getByRole("combobox", { name: "நகரம்" }).fill("Coimbatore");
   await rewards.getByRole("button", { name: "காத்திருப்புப் பட்டியலில் சேருங்கள்" }).click();
   await expect(rewards.getByRole("status")).toContainText("காத்திருப்புப் பட்டியலில்", {
     timeout: 20_000,
@@ -286,12 +288,13 @@ for (const path of pages) {
   }
 }
 
-test("dark theme: new pages pass axe", async ({ page }) => {
+test("day mode on a dark device: new pages stay light and pass axe", async ({ page }) => {
   test.slow(); // four full axe runs
   await page.emulateMedia({ colorScheme: "dark" });
   for (const path of ["/shippers", "/find-load", "/pricing", "/ta/drivers"]) {
     await page.goto(path);
     await settled(page);
+    await expectDayMode(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${path}: ${v.id}`)).toEqual([]);
   }

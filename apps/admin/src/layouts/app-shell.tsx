@@ -20,16 +20,9 @@ import { usePermission } from "@/hooks/use-permission";
 import { useHotkeys } from "@/hotkeys/use-hotkeys";
 import { formatClockIST } from "@/lib/format";
 import { visibleNavItems } from "@/lib/nav";
-import { applyTheme, nextTheme, readTheme, type ThemePreference } from "@/lib/theme";
 import { NotificationBell } from "@/notifications/notification-bell";
 import { StatusSelect } from "@/notifications/status-select";
 import { useAccount, useActiveMembership } from "@/tenant/tenant-context";
-
-const THEME_LABEL: Record<ThemePreference, string> = {
-  system: "Auto",
-  light: "Light",
-  dark: "Dark",
-};
 
 const COLLAPSE_KEY = "tb.ops.nav-collapsed";
 
@@ -49,7 +42,6 @@ function readCollapsed(): boolean {
 export function AppShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [theme, setTheme] = useState<ThemePreference>(readTheme);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const membership = useActiveMembership();
   const { provider } = useAuth();
@@ -57,7 +49,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const canBook = usePermission("bookings.create");
 
-  useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => {
     try {
       localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
@@ -105,7 +96,7 @@ export function AppShell() {
       </a>
       <aside className="flex min-h-0 flex-col border-b bg-surface md:border-r md:border-b-0">
         <div className="flex h-11 items-center gap-2 border-b px-2.5 text-sm font-bold">
-          <Logo variant="mark" title={collapsed ? "TruckBuck Ops Console" : ""} className="h-5" />
+          <Logo variant="mark" title={collapsed ? "Truck Buck Ops Console" : ""} className="h-5" />
           {collapsed ? null : "Ops Console"}
         </div>
         <nav aria-label="Main" className="min-h-0 overflow-y-auto p-1.5">
@@ -161,12 +152,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-col">
-        <TopBar
-          onSearch={() => setPaletteOpen(true)}
-          theme={theme}
-          onToggleTheme={() => setTheme(nextTheme)}
-          canBook={canBook}
-        />
+        <TopBar onSearch={() => setPaletteOpen(true)} canBook={canBook} />
         <CallBar />
         <main
           id="main"
@@ -181,24 +167,13 @@ export function AppShell() {
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         onShowShortcuts={() => setShortcutsOpen(true)}
-        onToggleTheme={() => setTheme(nextTheme)}
       />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   );
 }
 
-function TopBar({
-  onSearch,
-  theme,
-  onToggleTheme,
-  canBook,
-}: {
-  onSearch: () => void;
-  theme: ThemePreference;
-  onToggleTheme: () => void;
-  canBook: boolean;
-}) {
+function TopBar({ onSearch, canBook }: { onSearch: () => void; canBook: boolean }) {
   const { provider } = useAuth();
   const { memberships, setAccount } = useAccount();
   const membership = useActiveMembership();
@@ -252,15 +227,6 @@ function TopBar({
         <IstClock />
         <StatusSelect />
         <NotificationBell />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="min-h-8 px-2"
-          aria-label={`Theme: ${THEME_LABEL[theme]}`}
-          onClick={onToggleTheme}
-        >
-          {THEME_LABEL[theme]}
-        </Button>
         <span className="hidden text-right text-xs leading-tight md:block">
           <span className="block max-w-32 truncate font-medium">{membership.fullName}</span>
           <span className="block text-muted-foreground" data-testid="current-role">

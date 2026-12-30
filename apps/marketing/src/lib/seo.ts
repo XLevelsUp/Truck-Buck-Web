@@ -19,7 +19,7 @@ export function pageMetadata({
   description: string;
   path: `/${string}`;
 }): Metadata {
-  // The layout appends " | TruckBuck"; skip it when that would pass 60 characters.
+  // The layout appends " | Truck Buck"; skip it when that would pass 60 characters.
   const suffix = ` | ${getContent().site.name}`;
   const fitted = title && title.length + suffix.length > TITLE_MAX ? { absolute: title } : title;
   return {

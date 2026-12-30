@@ -12,6 +12,7 @@ import { Link, useNavigate } from "react-router";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
+import { CityField } from "@truckbuck/ui/city-field";
 import { EmptyState } from "@truckbuck/ui/empty-state";
 import { Field } from "@truckbuck/ui/field";
 import { fieldControlVariants, Input } from "@truckbuck/ui/input";
@@ -24,6 +25,7 @@ import { type Load, type LoadFilters, PortalError } from "@/lib/api";
 import { rupees } from "@/lib/format";
 import { MATCH_TEXT, ownerStatus, routeText } from "@/lib/owner-format";
 import { queryKeys } from "@/lib/query-keys";
+import { useCities } from "@/lib/use-cities";
 
 const DECLINE_REASONS = ["No truck free that day", "Rate too low", "Route does not suit", "Other"];
 
@@ -38,6 +40,7 @@ export function LoadsPage() {
     queryFn: () => api.loads(filters),
     refetchInterval: 60_000,
   });
+  const cities = useCities();
   const catalogue = useQuery({ queryKey: queryKeys.catalogue, queryFn: () => api.catalogue() });
 
   function apply(event: FormEvent) {
@@ -71,19 +74,29 @@ export function LoadsPage() {
         >
           <Field label="From">
             {(control) => (
-              <Input
+              <CityField
                 {...control}
+                title="Loads from"
+                cities={cities}
+                allowOther
+                clearLabel="Any city"
+                placeholder="Any city"
                 value={draft.from ?? ""}
-                onChange={(e) => setDraft({ ...draft, from: e.target.value })}
+                onValueChange={(name) => setDraft({ ...draft, from: name })}
               />
             )}
           </Field>
           <Field label="To">
             {(control) => (
-              <Input
+              <CityField
                 {...control}
+                title="Loads to"
+                cities={cities}
+                allowOther
+                clearLabel="Any city"
+                placeholder="Any city"
                 value={draft.to ?? ""}
-                onChange={(e) => setDraft({ ...draft, to: e.target.value })}
+                onValueChange={(name) => setDraft({ ...draft, to: name })}
               />
             )}
           </Field>

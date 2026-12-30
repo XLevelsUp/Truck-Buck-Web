@@ -6,7 +6,7 @@ test("redirects a signed-out visitor to sign-in", async ({ page }) => {
   await page.goto("/leads");
   await expect(page).toHaveURL(/\/login$/);
   await expect(
-    page.getByRole("heading", { name: "Sign in to TruckBuck Ops Console" }),
+    page.getByRole("heading", { name: "Sign in to Truck Buck Ops Console" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 });
@@ -14,7 +14,7 @@ test("redirects a signed-out visitor to sign-in", async ({ page }) => {
 test("deep links survive a full reload (SPA fallback)", async ({ page }) => {
   await page.goto("/audit");
   await expect(
-    page.getByRole("heading", { name: "Sign in to TruckBuck Ops Console" }),
+    page.getByRole("heading", { name: "Sign in to Truck Buck Ops Console" }),
   ).toBeVisible();
 });
 

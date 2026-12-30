@@ -17,6 +17,7 @@ import type {
 } from "@/data/console-api";
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
+import { CityTextField } from "@/directory/city-text-field";
 import {
   errorMessage,
   normalisePhone,
@@ -522,7 +523,7 @@ function AddTruckDialog({
           <option value="other">Other</option>
         </SelectField>
       </label>
-      <TextField
+      <CityTextField
         id="truck-city"
         label="Usually found in (city)"
         value={city}

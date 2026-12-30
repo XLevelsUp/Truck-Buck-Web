@@ -2,7 +2,9 @@ import type { Locale } from "@/i18n/locales";
 
 import { en } from "./en";
 import { hi } from "./hi";
+import { kn } from "./kn";
 import { ta } from "./ta";
+import { te } from "./te";
 import type { Content } from "./types";
 
 export type { Content, Translation } from "./types";
@@ -24,6 +26,8 @@ const dictionaries: Record<Locale, Content> = {
   en,
   hi: merge<Content>(en, hi),
   ta: merge<Content>(en, ta),
+  kn: merge<Content>(en, kn),
+  te: merge<Content>(en, te),
 };
 
 /**

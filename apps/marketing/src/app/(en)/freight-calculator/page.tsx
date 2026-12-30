@@ -5,7 +5,7 @@ import { Badge } from "@truckbuck/ui/badge";
 
 import { PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
-import { LaneRateCards } from "@/components/rates/lane-rate-cards";
+import { RateBoard } from "@/components/rates/rate-board";
 import { RateSearchCard } from "@/components/rates/rate-search-card";
 import { getContent } from "@/content";
 import { fill, trimNumber } from "@/lib/format";
@@ -140,7 +140,7 @@ export default async function FreightCalculatorPage() {
         </ul>
       </Section>
 
-      <LaneRateCards
+      <RateBoard
         lanes={lanes}
         labels={{ ...content.home.laneRates, title: f.lanesTitle }}
         id="calculator-lanes-title"

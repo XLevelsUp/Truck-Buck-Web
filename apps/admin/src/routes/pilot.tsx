@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@truckbuck/ui/button";
 import { Input } from "@truckbuck/ui/input";
 import { useToast } from "@truckbuck/ui/toaster";
+import { groupByRegion } from "@truckbuck/utils";
 
 import { PageHeader } from "@/components/page-header";
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -19,10 +20,13 @@ import type {
 } from "@/data/pilot-api";
 import { queryKeys } from "@/data/query-keys";
 import { errorMessage } from "@/directory/directory-utils";
+import { useCities } from "@/hooks/use-cities";
 import { usePermission } from "@/hooks/use-permission";
 import { formatShortIST } from "@/lib/format";
 import { RequirePermission } from "@/routes/records";
 import { useActiveMembership } from "@/tenant/tenant-context";
+
+const REGION = { north: "North", east: "East", west: "West", south: "South" };
 
 const SIDE: Record<PilotSide, string> = { shipper: "Customer", owner: "Truck owner" };
 
@@ -200,6 +204,10 @@ function Limits({ pilot }: { pilot: Pilot }) {
       setPhone("");
     },
   });
+  const states = new Map(useCities().map((c) => [c.slug, c.state]));
+  const groups = groupByRegion(
+    pilot.cities.map((c) => ({ ...c, state: states.get(c.slug) ?? "" })),
+  );
   const city = (slug: string) => pilot.cities.find((c) => c.slug === slug)?.name ?? slug;
   const laneName = (lane: PilotLane) => `${city(lane.from)} to ${city(lane.to)}`;
   const known = pilot.lanes.some((l) => l.from === from && l.to === to);
@@ -207,10 +215,14 @@ function Limits({ pilot }: { pilot: Pilot }) {
   const cityPicker = (label: string, value: string, set: (v: string) => void) => (
     <SelectField aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
       <option value="">{label}</option>
-      {pilot.cities.map((c) => (
-        <option key={c.slug} value={c.slug}>
-          {c.name}
-        </option>
+      {groups.map(({ region, cities }) => (
+        <optgroup key={region ?? "other"} label={region ? REGION[region] : "Other"}>
+          {cities.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </optgroup>
       ))}
     </SelectField>
   );

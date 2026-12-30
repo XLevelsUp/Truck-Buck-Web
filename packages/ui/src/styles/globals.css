@@ -1,5 +1,5 @@
 /*
- * TruckBuck design system — shared Tailwind v4 preset.
+ * Truck Buck design system — shared Tailwind v4 preset.
  *
  * Each app imports it right after Tailwind:
  *
@@ -7,12 +7,10 @@
  *   @import "@truckbuck/ui/styles.css";
  *
  * Token VALUES live in src/tokens/tokens.ts and are generated into
- * tokens.css (both themes + the @theme mapping). This file only adds base
+ * tokens.css (colours + the @theme mapping). This file only adds base
  * styles, keyframes and a few utilities, and must not contain raw colours.
  *
- * Theming: light by default, dark follows the OS. Force either on any element
- * (including <html>) with data-theme="light" | "dark"; nested themes work
- * because every component reads CSS variables.
+ * Day mode only: there is one, light, theme and the device setting is ignored.
  */
 
 @import "./tokens.css";
@@ -86,13 +84,13 @@
 }
 
 /* Visible, consistent focus indicator: 2px ring + 2px offset in the page
-   background colour, so it reads on light, dark and brand surfaces. */
+   background colour. On Jet Black bands the ring turns orange (see base styles). */
 @utility focus-ring {
   outline: none;
   &:focus-visible {
     box-shadow:
-      0 0 0 2px var(--color-background),
-      0 0 0 4px var(--color-ring);
+      0 0 0 2px var(--tb-background),
+      0 0 0 4px var(--tb-ring);
   }
 }
 
@@ -135,8 +133,13 @@
 
   /* Default focus style for anything that doesn't opt into `focus-ring`. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--tb-ring);
     outline-offset: 2px;
+  }
+
+  /* A Jet Black ring would vanish on a Jet Black band. */
+  :where(.bg-surface-brand) {
+    --tb-ring: var(--tb-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

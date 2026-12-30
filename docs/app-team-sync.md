@@ -85,6 +85,16 @@ Nothing here has been started.
 
 ## 7. Decisions taken on 23 December 2026
 
+> **Partly replaced on 26 December 2026** by [client-requirements-2026-12-26.md](client-requirements-2026-12-26.md). What changes for the app:
+>
+> - **Payment:** the full fare online and upfront, not 90/10 or on delivery.
+> - **Income:** an open 5% commission on the full fare. Truckers see the fare, the commission and what they receive.
+> - **Referral:** ₹10 of withdrawable cash per verified driver, not "save only". Truckers therefore get a wallet; the customer wallet stays refunds only.
+> - **Papers:** Aadhaar is required for truckers, and PAN or GST for customers.
+> - **Login codes:** still WhatsApp then SMS, with textbee.in as the SMS provider.
+>
+> None of this is built. The table below is kept as the record of 23 December.
+
 Chosen by the project owner in a multiple choice round, with FR8 as the default. Where FR8's amounts are not ours to copy, the
 client still has to send TruckBuck's own.
 
@@ -119,7 +129,24 @@ the SMS fallback and account deletion are not built.
 
 **Still open**
 
-- The hiring charge itself: amount or percentage, GST on it, and whether the owner sees the customer's full fare.
+- When the customer pays and who earns the referral bonus: questions 4 and 5 in the 26 December document.
 - TruckBuck's own halting and cancellation amounts, and real lane rates for the new trucks.
 - How long business records are kept (legal), and who issues the LR (CA and lawyer).
 - Native alerts, WhatsApp opt-in, duplicates and the driver functions (section 3, items marked Proposed).
+
+## 8. Served cities change (29 December 2026)
+
+**Applied to staging** on 29 December 2026 (`20270105090000_served_cities.sql`), after the app team was told. Not on production.
+
+The project owner confirmed on 29 December that all 43 main cities in `mobile_places` (`featured`) are served now. The web kept
+only 12 of them in `service_areas`, so this brings the two lists together. No `mobile_*` table or function is changed.
+
+| Change                                                                                                                                                         | What it means for the app                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `service_areas` gets 31 more cities, with centre points and a service radius. Names and states are the same as in `mobile_places`.                             | Functions that read it (`mobile_service_cities`, `mobile_transporter_save_account`, `mobile_transporters_place`, `mobile_load_area`) see 43 cities |
+| Hyderabad, Mumbai, Pune and Vijayawada are no longer marked sample.                                                                                            | Any filter on `is_sample` now lets them through                                                                                                    |
+| New column `service_areas.aliases`: other names people type, such as Bangalore or Trichy.                                                                      | Safe to ignore, or use it in the app's search                                                                                                      |
+| Known names are saved in the official spelling on `transporters`, `trucks`, `booking_stops`, `shipper_addresses`, `quotes` and `contract_rates`, by a trigger. | Writing "Bangalore" to these tables reads back as "Bengaluru". Other city names are saved as sent                                                  |
+
+**Please check:** that no app screen breaks when 43 cities come back instead of 12, and that nothing compares the city it sent with
+the city it reads back.

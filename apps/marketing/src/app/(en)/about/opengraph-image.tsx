@@ -9,5 +9,5 @@ export const contentType = "image/png";
 
 /** Share image for /about. */
 export default function OpenGraphImage() {
-  return pageOgImage({ title: c.about.meta.title, eyebrow: c.site.name, truck: "mcv" });
+  return pageOgImage({ title: c.about.meta.title, eyebrow: c.site.name, truck: "mcv-20ft" });
 }

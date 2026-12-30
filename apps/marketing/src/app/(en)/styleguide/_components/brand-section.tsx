@@ -13,7 +13,9 @@ import {
 
 import { Logo } from "@truckbuck/ui/logo";
 import { truckClassIcons } from "@truckbuck/ui/truck-icons";
-import { TruckIllustration, truckIllustrationKinds } from "@truckbuck/ui/truck-illustration";
+
+import { TruckPicture } from "@/components/trucks/truck-picture";
+import { truckKinds } from "@/lib/truck-kinds";
 
 import { Code, Demo, Section } from "./layout";
 
@@ -54,17 +56,14 @@ export function BrandSection() {
       >
         <div className="grid gap-6 md:grid-cols-2">
           <div className="grid place-items-center gap-6 rounded-lg border bg-background p-8">
-            <Logo className="h-24" title="TruckBuck — stacked" />
-            <Logo className="h-12" title="TruckBuck — stacked, header size" />
-            <Logo variant="mark" className="h-14" title="TruckBuck — mark" />
+            <Logo className="h-24" title="Truck Buck — stacked" />
+            <Logo className="h-12" title="Truck Buck — stacked, header size" />
+            <Logo variant="mark" className="h-14" title="Truck Buck — mark" />
           </div>
-          <div
-            data-theme="dark"
-            className="grid place-items-center gap-6 rounded-lg border bg-background p-8"
-          >
-            <Logo className="h-24" title="TruckBuck — stacked, reversed" />
-            <Logo className="h-12" title="TruckBuck — stacked, reversed, header size" />
-            <Logo variant="mark" className="h-14" title="TruckBuck — mark on dark" />
+          <div className="grid place-items-center gap-6 rounded-lg border bg-surface-brand p-8">
+            <Logo className="h-24" title="Truck Buck — stacked, reversed" reversed />
+            <Logo className="h-12" title="Truck Buck — stacked, reversed, header size" reversed />
+            <Logo variant="mark" className="h-14" title="Truck Buck — mark on dark" reversed />
           </div>
         </div>
       </Demo>
@@ -114,16 +113,16 @@ export function BrandSection() {
       </Demo>
 
       <Demo
-        title="Truck illustrations"
-        note="One oblique 3/4 projection for every class (truck-illustration.tsx), filled from the illo-* tokens. Used wherever a truck has no photo yet (NFC-8). Brief for a commissioned set: docs/illustration-brief.md."
+        title="Truck pictures"
+        note="3D renders of our own models, one per truck, all with the same camera and light (scripts/truck-renders). Used wherever a truck has no photo yet (NFC-8). See docs/illustration-brief.md."
       >
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {truckIllustrationKinds.map((kind) => (
+          {truckKinds.map((kind) => (
             <li
               key={kind}
               className="grid gap-2 rounded-lg bg-primary-soft p-2 text-center text-sm"
             >
-              <TruckIllustration kind={kind} className="aspect-[4/3] w-full" />
+              <TruckPicture kind={kind} sizes="(min-width: 1024px) 18rem, 90vw" />
               <Code>{kind}</Code>
             </li>
           ))}

@@ -5,30 +5,35 @@ import { describe, expect, it } from "vitest";
 
 import { contrastRatio, formatRatio } from "./contrast";
 import { buildTokensCss } from "./css";
-import { colorRoles, contrastPairs, type ThemeName, themes } from "./tokens";
-
-const themeNames: ThemeName[] = ["light", "dark"];
+import { colorRoles, colors, contrastPairs, palette } from "./tokens";
 
 describe("colour tokens", () => {
-  it.each(themeNames)("%s theme defines every role", (theme) => {
-    expect(Object.keys(themes[theme]).sort()).toEqual([...colorRoles].sort());
+  it("defines every role", () => {
+    expect(Object.keys(colors).sort()).toEqual([...colorRoles].sort());
   });
 
-  for (const theme of themeNames) {
-    describe(`${theme} theme meets WCAG 2.2 AA`, () => {
-      it.each(contrastPairs.map((p) => [p.fg, p.bg, p.min] as const))(
-        "%s on %s ≥ %s:1",
-        (fg, bg, min) => {
-          const ratio = contrastRatio(themes[theme][fg], themes[theme][bg]);
-          expect(ratio, `${fg} on ${bg} is ${formatRatio(ratio)}`).toBeGreaterThanOrEqual(min);
-        },
-      );
+  it("uses the exact brand guideline values (v1.1)", () => {
+    expect(palette.brand).toEqual({
+      princetonOrange: "#FC8603",
+      jetBlack: "#292F36",
+      platinum: "#F5F6F7",
+      paleSlate: "#AEB5BC",
     });
-  }
-
-  it("keeps the logo tile identical in both themes", () => {
-    expect(themes.dark["logo-tile"]).toBe(themes.light["logo-tile"]);
+    expect(palette.status).toEqual({
+      success: "#16A36A",
+      warning: "#F2B544",
+      error: "#DC4545",
+      information: "#3485D8",
+    });
   });
+
+  it.each(contrastPairs.map((p) => [p.fg, p.bg, p.min] as const))(
+    "%s on %s meets WCAG 2.2 AA (≥ %s:1)",
+    (fg, bg, min) => {
+      const ratio = contrastRatio(colors[fg], colors[bg]);
+      expect(ratio, `${fg} on ${bg} is ${formatRatio(ratio)}`).toBeGreaterThanOrEqual(min);
+    },
+  );
 });
 
 describe("contrast maths", () => {
@@ -43,6 +48,12 @@ describe("contrast maths", () => {
 });
 
 describe("generated tokens.css", () => {
+  it("is day mode only, whatever the device is set to", () => {
+    const css = buildTokensCss();
+    expect(css).toContain("color-scheme: only light;");
+    expect(css).not.toMatch(/prefers-color-scheme|data-theme/);
+  });
+
   it("is up to date with tokens.ts (run `pnpm --filter @truckbuck/ui tokens`)", () => {
     const onDisk = readFileSync(join(import.meta.dirname, "../styles/tokens.css"), "utf8");
     expect(onDisk).toBe(buildTokensCss());

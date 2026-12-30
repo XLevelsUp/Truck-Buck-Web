@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Accordion, AccordionItem } from "./accordion";
 import { Button } from "./button";
+import { CityField } from "./city-field";
 import { Combobox, type ComboboxOption } from "./combobox";
 import { addDaysToKey } from "./date-picker";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./dialog";
@@ -225,7 +226,7 @@ describe("PriceBreakdownRow", () => {
 describe("brand", () => {
   it("names the logo for screen readers unless told it is decorative", () => {
     const { rerender } = render(<Logo />);
-    expect(screen.getByRole("img", { name: "TruckBuck" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Truck Buck" })).toBeInTheDocument();
     rerender(<Logo title="" />);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
@@ -269,5 +270,66 @@ describe("Dialog", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe("CityField", () => {
+  const cities = [
+    { slug: "delhi", name: "Delhi", state: "Delhi" },
+    { slug: "bengaluru", name: "Bengaluru", state: "Karnataka", aliases: ["Bangalore"] },
+    { slug: "kochi", name: "Kochi", state: "Kerala", aliases: ["Cochin"] },
+  ];
+  function Example({ allowOther = false }: { allowOther?: boolean }) {
+    const [city, setCity] = useState("");
+    return (
+      <Field label="Home city">
+        {(control) => (
+          <CityField
+            {...control}
+            cities={cities}
+            value={city}
+            onValueChange={setCity}
+            allowOther={allowOther}
+          />
+        )}
+      </Field>
+    );
+  }
+
+  it("lists cities by region and finds them by another name", async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    await user.click(screen.getByLabelText("Home city"));
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "North",
+      "South",
+    ]);
+    await user.type(screen.getByRole("searchbox"), "bangal");
+    expect(screen.queryByRole("button", { name: /Kochi/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Bengaluru, Karnataka" }));
+    expect(screen.getByLabelText("Home city")).toHaveValue("Bengaluru");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens from the keyboard and takes another city only when allowed", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Example />);
+    await user.tab();
+    await user.keyboard("{Enter}");
+    await user.type(screen.getByRole("searchbox"), "Karur");
+    expect(screen.getByText("No city matches.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Use/ })).not.toBeInTheDocument();
+    unmount();
+
+    render(<Example allowOther />);
+    await user.click(screen.getByLabelText("Home city"));
+    await user.type(screen.getByRole("searchbox"), "Karur");
+    await user.click(screen.getByRole("button", { name: "Use “Karur”" }));
+    expect(screen.getByLabelText("Home city")).toHaveValue("Karur");
+    // Another name typed in full is still the served city.
+    await user.click(screen.getByLabelText("Home city"));
+    await user.type(screen.getByRole("searchbox"), "cochin");
+    await user.click(screen.getByRole("button", { name: /Use/ }));
+    expect(screen.getByLabelText("Home city")).toHaveValue("Kochi");
   });
 });

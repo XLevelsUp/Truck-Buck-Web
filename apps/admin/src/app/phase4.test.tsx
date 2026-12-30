@@ -130,6 +130,24 @@ describe("phase 4 booking desk", () => {
     expect(draft.drop).toMatchObject({ city: "Chennai" });
   });
 
+  it("finds a served city by its old name, listed once", async () => {
+    const user = userEvent.setup();
+    renderApp("/bookings/new", "shipper_agent", createFakeApi().api);
+    await signIn(user);
+    const pickup = await screen.findByRole("combobox", { name: "Pickup" });
+    await user.click(pickup);
+    await user.keyboard("bangalore");
+    await user.click(await screen.findByRole("option", { name: /Bengaluru/ }));
+    await waitFor(() => expect(pickup).toHaveValue("Bengaluru, Karnataka"));
+
+    const drop = screen.getByRole("combobox", { name: "Drop" });
+    await user.click(drop);
+    await user.keyboard("Beng");
+    // The address search returns the city too; findBy fails if it shows twice.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(await screen.findByRole("option", { name: /Bengaluru/ })).toBeInTheDocument();
+  });
+
   it("books a new caller: asks the name and creates the shipper on confirm", async () => {
     const user = userEvent.setup();
     const fake = createFakeApi();

@@ -1,4 +1,7 @@
+import type { CityOption } from "@truckbuck/ui/city-picker";
+
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 
 /** The slice of copy the widget needs, passed from the server as props (keeps en.ts out of the client bundle). */
 export interface WidgetLabels {
@@ -19,6 +22,8 @@ export interface WidgetTruck {
 }
 
 export interface WidgetConfig {
+  /** Served cities, offered in the pickup and drop fields before any address. */
+  cities: CityOption[];
   trucks: WidgetTruck[];
   whatsappNumber: string | null;
   turnstileSiteKey: string | null;
@@ -27,5 +32,5 @@ export interface WidgetConfig {
   /** The customer booking portal (book.truckbuck.in). Null: leave a number instead. */
   portalUrl?: string | null;
   /** Language the lead came from. */
-  locale: "en" | "hi" | "ta";
+  locale: Locale;
 }

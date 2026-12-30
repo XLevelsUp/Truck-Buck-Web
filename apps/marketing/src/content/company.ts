@@ -56,7 +56,7 @@ export const company = {
   refundDays: null as number | null,
   /** NFC-19 — counsel's sign-off on the legal pages. Until then they carry a DRAFT banner. */
   legalReview: { approved: false, reviewer: null as string | null, date: null as string | null },
-  /** NFC-18 — why TruckBuck exists, in the founders' words (one or two short paragraphs). */
+  /** NFC-18 — why Truck Buck exists, in the founders' words (one or two short paragraphs). */
   story: null as string | null,
   /** NFC-18 — city the company started in, only if it is true and they want it said. */
   homeRegion: null as string | null,

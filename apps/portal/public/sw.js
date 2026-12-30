@@ -40,8 +40,8 @@ self.addEventListener("push", (event) => {
   } catch {
     // Not ours: show the plain alert below.
   }
-  const title = String(message.title ?? "TruckBuck");
-  const body = String(message.body ?? "Open TruckBuck to see what is new.");
+  const title = String(message.title ?? "Truck Buck");
+  const body = String(message.body ?? "Open Truck Buck to see what is new.");
   event.waitUntil(
     self.registration.showNotification(title, {
       body,

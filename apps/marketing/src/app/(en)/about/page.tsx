@@ -81,7 +81,7 @@ export default function AboutPage() {
                   </p>
                 ))
               ) : (
-                <MissingFact what="why TruckBuck was started, in the founders' words (NFC-18)" />
+                <MissingFact what="why Truck Buck was started, in the founders' words (NFC-18)" />
               )}
               {company.homeRegion ? (
                 <p className="font-semibold">

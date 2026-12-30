@@ -14,6 +14,7 @@ import { formatIndianMobile, normalizeIndianMobile } from "@truckbuck/utils";
 import { submitQuoteLead } from "@/app/actions/quote-lead";
 import { readUtm } from "@/components/forms/attribution";
 import { Turnstile } from "@/components/forms/turnstile";
+import type { Locale } from "@/i18n/locales";
 import { track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
 import { markLeadSent } from "@/lib/lead-sent";
@@ -27,7 +28,7 @@ interface LeadFormProps {
   callbackMinutes: number | null;
   whatsappHref: string | null;
   onReset: () => void;
-  locale: "en" | "hi" | "ta";
+  locale: Locale;
 }
 
 const TOKEN_WAIT_MS = 10_000;

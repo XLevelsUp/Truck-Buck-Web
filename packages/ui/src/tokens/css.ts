@@ -1,19 +1,18 @@
 /**
- * Turns `tokens.ts` into `styles/tokens.css`: CSS variables for both themes
- * plus the Tailwind v4 `@theme` mapping. Run via `pnpm --filter @truckbuck/ui tokens`.
+ * Turns `tokens.ts` into `styles/tokens.css`: CSS variables plus
+ * the Tailwind v4 `@theme` mapping. Run via `pnpm --filter @truckbuck/ui tokens`.
  * Explicit `.ts` import: Node runs this file directly (type stripping).
  */
 import {
   breakpoints,
   colorRoles,
+  colors,
   fontFamilies,
   layout,
   motion,
   radii,
   shadows,
   spacingBase,
-  type ThemeName,
-  themes,
   typeScale,
   zIndex,
 } from "./tokens.ts";
@@ -23,16 +22,17 @@ const HEADER = `/*
  * Do not edit by hand: change tokens.ts and run \`pnpm --filter @truckbuck/ui tokens\`.
  */`;
 
-function themeVars(theme: ThemeName, indent: string): string {
-  const colors = colorRoles.map((role) => `${indent}--tb-${role}: ${themes[theme][role]};`);
-  const elevation = Object.entries(shadows[theme]).map(
-    ([name, value]) => `${indent}--tb-shadow-${name}: ${value};`,
-  );
-  return [`${indent}color-scheme: ${theme};`, ...colors, ...elevation].join("\n");
+/** Day mode only. `only light` also stops browsers darkening the page themselves. */
+function colorVars(): string {
+  return [
+    "  color-scheme: only light;",
+    ...colorRoles.map((role) => `  --tb-${role}: ${colors[role]};`),
+    ...Object.entries(shadows).map(([name, value]) => `  --tb-shadow-${name}: ${value};`),
+  ].join("\n");
 }
 
-function block(selector: string, body: string, indent = ""): string {
-  return `${indent}${selector} {\n${body}\n${indent}}`;
+function block(selector: string, body: string): string {
+  return `${selector} {\n${body}\n}`;
 }
 
 export function buildTokensCss(): string {
@@ -47,14 +47,14 @@ export function buildTokensCss(): string {
 
   const themeMapping = [
     ...colorRoles.map((role) => `  --color-${role}: var(--tb-${role});`),
-    ...Object.keys(shadows.light).map((name) => `  --shadow-${name}: var(--tb-shadow-${name});`),
+    ...Object.keys(shadows).map((name) => `  --shadow-${name}: var(--tb-shadow-${name});`),
     `  --font-sans: var(--tb-font-sans);`,
     `  --font-mono: var(--tb-font-mono);`,
     ...Object.keys(motion.easing).map((k) => `  --ease-${k}: var(--tb-ease-${k});`),
   ].join("\n");
 
   const staticTheme = [
-    // Reset Tailwind's defaults so only TruckBuck tokens exist: `bg-blue-500`
+    // Reset Tailwind's defaults so only Truck Buck tokens exist: `bg-blue-500`
     // or `shadow-2xl` simply don't compile.
     `  --color-*: initial;`,
     `  --shadow-*: initial;`,
@@ -88,14 +88,7 @@ export function buildTokensCss(): string {
   return [
     HEADER,
     "",
-    block(':root,\n[data-theme="light"]', themeVars("light", "  ")),
-    "",
-    block(
-      "@media (prefers-color-scheme: dark)",
-      block(':root:not([data-theme="light"])', themeVars("dark", "    "), "  "),
-    ),
-    "",
-    block('[data-theme="dark"]', themeVars("dark", "  ")),
+    block(":root", colorVars()),
     "",
     block(":root", staticVars),
     "",

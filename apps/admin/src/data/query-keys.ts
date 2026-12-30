@@ -43,6 +43,7 @@ export const queryKeys = {
     [accountId, "related", table, column, value] as const,
   // Phase 4: booking desk
   truckTypes: () => ["truck-types"] as const,
+  cities: () => ["cities"] as const,
   enquiryInboxAll: (accountId: string) => [accountId, "enquiry-inbox"] as const,
   enquiryInbox: (accountId: string, scope: string) => [accountId, "enquiry-inbox", scope] as const,
   enquiry: (accountId: string, id: string) => [accountId, "enquiry", id] as const,

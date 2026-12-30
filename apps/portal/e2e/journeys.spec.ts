@@ -26,7 +26,7 @@ async function signIn(page: Page, start: string) {
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByLabel(/6-digit code/).fill(OTP);
   await page.getByRole("button", { name: "Verify and continue" }).click();
-  await expect(page.getByRole("heading", { name: "Welcome to TruckBuck" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Truck Buck" })).toBeVisible();
 }
 
 test("a shipper signs up from a website rate, books, and cancels", async ({ page }) => {
@@ -35,12 +35,13 @@ test("a shipper signs up from a website rate, books, and cancels", async ({ page
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel(/Company or trading name/).fill("Asha Textiles");
-  await page.getByLabel(/^City/).fill("Coimbatore");
+  await page.getByLabel(/^City/).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Coimbatore" }).click();
   await checkScreen(page);
   await page.getByRole("button", { name: "Save and continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Book a truck" })).toBeVisible();
-  await expect(page.getByLabel(/Pickup city/)).toHaveValue("coimbatore");
+  await expect(page.getByLabel(/Pickup city/)).toHaveValue("Coimbatore");
   await expect(page.getByTestId("price")).toContainText("Sample price");
   await page.getByLabel(/Pickup address/).fill("12 Mill Road, Peelamedu");
   await page.getByLabel(/Drop address/).fill("4 Depot Street, Guindy");
@@ -76,9 +77,11 @@ test("a truck owner registers and sees loads, but cannot accept one yet", async 
   await page.getByLabel(/Company or trading name/).fill("Ravi Transport");
   await page.getByLabel(/Owner's name/).fill("Ravi Kumar");
   await page.getByLabel(/^PAN/).fill("ABCDE1234F");
-  await page.getByLabel(/^Home city/).fill("Coimbatore");
+  await page.getByLabel(/^Home city/).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Coimbatore" }).click();
   await page.getByRole("checkbox", { name: "Truck 22 ft" }).check();
-  await page.getByLabel("Route 1 from").fill("Coimbatore");
+  await page.getByLabel("Route 1 from").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Coimbatore" }).click();
   await checkScreen(page);
   await page.getByRole("button", { name: "Register and continue" }).click();
 

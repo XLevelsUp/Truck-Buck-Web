@@ -9,5 +9,9 @@ export const contentType = "image/png";
 
 /** Share image for /truck-booking. */
 export default function OpenGraphImage() {
-  return pageOgImage({ title: c.truckBooking.hub.title, eyebrow: c.site.name, truck: "container" });
+  return pageOgImage({
+    title: c.truckBooking.hub.title,
+    eyebrow: c.site.name,
+    truck: "container-32ft",
+  });
 }

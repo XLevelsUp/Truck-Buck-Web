@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, within } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { AppProviders } from "@/app/providers";
@@ -32,3 +32,11 @@ export const READY: Partial<FakeState> = {
     role: "owner",
   },
 };
+
+/** Picks a city in a field that opens the city list. A city we don't serve is used as typed. */
+export async function pickCity(user: UserEvent, field: string | RegExp, name: string) {
+  await user.click(screen.getByLabelText(field));
+  const list = await screen.findByRole("dialog");
+  await user.type(within(list).getByRole("searchbox"), name);
+  await user.click(within(list).getAllByRole("button", { name: new RegExp(name) })[0]!);
+}

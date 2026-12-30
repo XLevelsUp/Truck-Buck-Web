@@ -80,7 +80,7 @@ test("footer links every company and legal page, on every page", async ({ page }
       "/about",
       "/safety",
       "/help",
-      "/contact",
+      path === "/ta/drivers" ? "/ta/contact" : "/contact",
       "/privacy",
       "/terms",
       "/refund-policy",
@@ -177,7 +177,7 @@ test.describe(() => {
     await form.getByText("Press or partnership", { exact: true }).click();
     await form
       .getByRole("textbox", { name: "Your message" })
-      .fill("We'd like to write about TruckBuck.");
+      .fill("We'd like to write about Truck Buck.");
     await form.getByRole("textbox", { name: "Your name" }).fill("E2E Press");
     await form.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
     await form.getByRole("button", { name: "Send message" }).click();

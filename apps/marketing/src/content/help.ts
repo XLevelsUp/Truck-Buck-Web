@@ -138,7 +138,7 @@ const reused: { slug: string; category: HelpCategory; from: PageFaqKey; question
     slug: "my-transporter-is-not-on-truckbuck",
     category: "drivers",
     from: "drivers",
-    question: "My transporter isn't on TruckBuck. Can I still use it?",
+    question: "My transporter isn't on Truck Buck. Can I still use it?",
   },
   {
     slug: "what-will-the-rewards-be",

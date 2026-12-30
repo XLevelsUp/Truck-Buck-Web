@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@truckbuck/ui/button";
 import { cn } from "@truckbuck/ui/lib/utils";
 
+import { stripLocale } from "@/i18n/locales";
 import type { WhatsAppChoice } from "@/lib/whatsapp";
 
 import { WhatsAppChooser } from "./whatsapp-chooser";
@@ -28,8 +29,6 @@ interface BottomBarProps {
   /** Landmark name (i18n), e.g. "Quick actions". */
   label: string;
 }
-
-const stripLocale = (path: string) => path.replace(/^\/(hi|ta)(?=\/)/, "");
 
 /**
  * Sticky bar under 768px: the page's main action + WhatsApp. /find-load

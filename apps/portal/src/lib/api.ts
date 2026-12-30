@@ -41,7 +41,15 @@ export const MeSchema = z.object({
 export type Me = z.infer<typeof MeSchema>;
 
 export const CatalogueSchema = z.object({
-  cities: z.array(z.object({ slug: z.string(), name: z.string(), state: z.string() })),
+  cities: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      state: z.string(),
+      /** Other names people type, e.g. "Bangalore" for Bengaluru. */
+      aliases: z.array(z.string()).optional(),
+    }),
+  ),
   trucks: z.array(
     z.object({
       slug: z.string(),

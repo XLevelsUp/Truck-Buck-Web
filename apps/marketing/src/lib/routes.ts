@@ -129,18 +129,17 @@ export const primaryNav = [
   { key: "help", href: routes.help.path },
 ] as const;
 
-/** The menu drawer: every main page. */
+/** The menu drawer: the main pages. Search landing pages (container trucks, …) are in the footer. */
 export const menuNav = [
   { key: "bookTruck", href: routes.home.path },
   { key: "findLoad", href: routes.transporters.path },
-  { key: "freightCalculator", href: routes.freightCalculator.path },
-  { key: "onlineBooking", href: routes.onlineBooking.path },
-  { key: "trucks", href: routes.trucks.path },
-  { key: "containerTrucks", href: routes.containerTrucks.path },
   { key: "shippers", href: routes.shippers.path },
   { key: "drivers", href: routes.drivers.path },
+  { key: "freightCalculator", href: routes.freightCalculator.path },
+  { key: "trucks", href: routes.trucks.path },
   { key: "pricing", href: routes.pricing.path },
   { key: "help", href: routes.help.path },
+  { key: "contact", href: routes.contact.path },
 ] as const;
 
 /** The fare widget's anchor on the home page in a given language. */

@@ -1,7 +1,7 @@
 # TruckBuck design system
 
 Status: **Phase 2 deliverable** · Package: `@truckbuck/ui` (shared by marketing and admin) ·
-Live reference: [`/styleguide`](http://localhost:3000/styleguide) · Last updated: 2026-11-23
+Live reference: [`/styleguide`](http://localhost:3000/styleguide) · Last updated: 2026-12-29
 
 **Direction: reliable infrastructure, consumer-simple.** As easy as booking a cab, as
 trustworthy as a bank. Calm, confident, built for Indian roads and low-end Android phones.
@@ -11,16 +11,16 @@ Not generic SaaS: no purple gradients, no glassmorphism, no stock handshakes.
 
 ## 1. Where things live
 
-| What                                       | File                                         | Notes                                                                                          |
-| ------------------------------------------ | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Token source (only place with raw colours) | `packages/ui/src/tokens/tokens.ts`           | Palette, semantic roles for light + dark, type, space, radius, shadow, motion, z, breakpoints. |
-| Generated CSS                              | `packages/ui/src/styles/tokens.css`          | `pnpm --filter @truckbuck/ui tokens`. A test fails if it is stale.                             |
-| Tailwind preset + base                     | `packages/ui/src/styles/globals.css`         | Apps import it after `tailwindcss`. Keyframes, `focus-ring`, `page-gutter`.                    |
-| Components                                 | `packages/ui/src/components/*.tsx`           | Import one per path: `@truckbuck/ui/button`.                                                   |
-| Logo geometry                              | `packages/ui/src/brand/logo-geometry.ts`     | Feeds `<Logo>`, favicons, PWA icons, OG image and `/brand/*.svg`.                              |
-| Truck-class icons                          | `packages/ui/src/components/truck-icons.tsx` | 8 icons on lucide's grid.                                                                      |
-| Contrast tests                             | `packages/ui/src/tokens/tokens.test.ts`      | Every pair in `contrastPairs`, both themes.                                                    |
-| Styleguide                                 | `apps/marketing/src/app/styleguide/`         | `noindex`; e2e + axe at 360/1280 × light/dark.                                                 |
+| What                                       | File                                         | Notes                                                                         |
+| ------------------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------- |
+| Token source (only place with raw colours) | `packages/ui/src/tokens/tokens.ts`           | Palette, semantic roles, type, space, radius, shadow, motion, z, breakpoints. |
+| Generated CSS                              | `packages/ui/src/styles/tokens.css`          | `pnpm --filter @truckbuck/ui tokens`. A test fails if it is stale.            |
+| Tailwind preset + base                     | `packages/ui/src/styles/globals.css`         | Apps import it after `tailwindcss`. Keyframes, `focus-ring`, `page-gutter`.   |
+| Components                                 | `packages/ui/src/components/*.tsx`           | Import one per path: `@truckbuck/ui/button`.                                  |
+| Logo geometry                              | `packages/ui/src/brand/logo-geometry.ts`     | Feeds `<Logo>`, favicons, PWA icons, OG image and `/brand/*.svg`.             |
+| Truck-class icons                          | `packages/ui/src/components/truck-icons.tsx` | 8 icons on lucide's grid.                                                     |
+| Contrast tests                             | `packages/ui/src/tokens/tokens.test.ts`      | Every pair in `contrastPairs`.                                                |
+| Styleguide                                 | `apps/marketing/src/app/styleguide/`         | `noindex`; e2e + axe at 360/1280, with the device set to light and dark.      |
 
 **Rules enforced in CI** (`pnpm lint`):
 
@@ -31,70 +31,59 @@ Not generic SaaS: no purple gradients, no glassmorphism, no stock handshakes.
 
 ## 2. Colour
 
+Follows the client's **brand guidelines v1.1** (December 2026). Components use **roles**, never
+palette values. There is one theme, and it is always light.
+
+### Palette
+
+| Group          | Values                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Brand (exact)  | Princeton Orange `#FC8603` · Jet Black `#292F36` · Platinum `#F5F6F7` · Pale Slate `#AEB5BC` |
+| Status (exact) | Success `#16A36A` · Warning `#F2B544` · Error `#DC4545` · Information `#3485D8`              |
+| Shades (ours)  | Darker or lighter steps for text, input borders, hover and tints. Listed in `tokens.ts`      |
+
+The shades exist because the exact values are too faint on white: orange 2.46:1, Pale Slate 2.07:1,
+success 3.24:1, error 4.22:1, information 3.82:1, warning 1.83:1. Text needs 4.5:1. They are waiting
+for the client's brand owner to approve them.
+
 ### Roles
 
-Components use **roles**, never palette steps. Each role has a light and a dark value.
+| Role                                            | Use                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `background` / `foreground`                     | White page, Jet Black text                                              |
+| `surface`, `surface-muted`                      | Cards and inputs; Platinum sections and quiet groupings                 |
+| `muted-foreground`                              | Secondary text (≥ 4.5:1 on every surface)                               |
+| `surface-brand`                                 | Jet Black bands: closing call to action, help panel                     |
+| `border`, `border-strong`                       | Pale Slate hairlines; input borders (≥ 3:1)                             |
+| `accent` (+ `-hover`, `-border`)                | Princeton Orange: the **one main action** per view, with Jet Black text |
+| `primary` (+ `-hover`)                          | Jet Black: other filled buttons, done and selected states               |
+| `primary-soft`                                  | Orange tint: selected rows, icon tiles                                  |
+| `link`, `ring`                                  | Jet Black links, **always underlined** in text; focus ring              |
+| `success` `warning` `danger` `info` (+ `-soft`) | Status text and fills. Text must carry the meaning, not colour alone.   |
+| `*-mark`                                        | The exact status colours, for outlines and marks. Never text.           |
+| `logo-*`                                        | Logo colours. Use `<Logo reversed>` on Jet Black.                       |
 
-| Role                                            | Use                                                    |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| `background` / `foreground`                     | Page and body text                                     |
-| `surface`, `surface-muted`                      | Cards, inputs; quiet groupings                         |
-| `muted-foreground`                              | Secondary text (still ≥ 4.5:1 on every surface)        |
-| `surface-brand`                                 | Blue bands: hero cards, final CTA                      |
-| `border`, `border-strong`                       | Hairlines; input borders (≥ 3:1)                       |
-| `primary` (+ `-hover`, `-soft`)                 | Brand blue: default action, selected state, links      |
-| `accent` (+ `-hover`, `-border`)                | Amber: **conversion CTAs only**                        |
-| `link`, `ring`                                  | Inline links; focus indicator                          |
-| `success` `warning` `danger` `info` (+ `-soft`) | Status. Text must carry the meaning, not colour alone. |
-| `logo-*`                                        | Logo colours (tile stays brand blue in dark mode)      |
-
-### Brand blue
-
-`#1F3A8A` (blue-700) stays the brand primary and logo colour: 10.34:1 with white text.
-
-### Accent decision: amber, not signal green
-
-| Candidate                   | With white text | With dark text (`#1E1D1B`) | Verdict    |
-| --------------------------- | --------------- | -------------------------- | ---------- |
-| **Amber `#F59E0B`**         | 2.15:1 ✗        | **7.84:1 ✓ (AAA)**         | **Chosen** |
-| Signal green `#16A34A`      | 3.30:1 ✗        | 5.31:1 ✓                   | Rejected   |
-| Green darkened to `#15803D` | 5.02:1 ✓        | —                          | Rejected   |
-
-Why amber:
-
-1. **Contrast headroom.** Dark text on amber is 7.84:1 (AAA). Green only passes once darkened
-   to `#15803D`, where it stops reading as a high-visibility signal.
-2. **No semantic clash.** Green already means success ("Delivered", "Verified"). A green CTA next
-   to a green success state is ambiguous.
-3. **Stands out against the brand.** Amber sits opposite blue on the colour wheel: 4.82:1
-   against `#1F3A8A`, so a CTA on a blue band still pops (non-text ≥ 3:1 checked).
-4. **Indian-road-aware.** Commercial vehicles in India carry yellow number plates. Amber says
-   "truck" without a word.
-
-Amber on white is only 2.15:1, so the CTA button carries a 1px `accent-border` (`#D97706`,
-3.19:1 on white) so its edge passes WCAG 1.4.11. Use amber for **one** conversion action per
-view; everything else is `primary` (blue) or `secondary`.
+Never put white text on orange, or orange text on white. The focus ring turns orange on Jet Black bands.
 
 ### Contrast
 
-All pairs in `contrastPairs` are checked by a unit test in both themes: 4.5:1 for text,
-3:1 for borders, focus rings and other UI. The tightest pairs are `danger` on `background`
-(4.67:1) and `accent-border` on `background` (3.08:1). `/styleguide` lists every live ratio.
+All pairs in `contrastPairs` are checked by a unit test: 4.5:1 for text, 3:1 for borders, focus rings
+and other UI. `/styleguide` lists every live ratio.
 
-### Dark mode
+### Day mode only
 
-Light by default; dark follows the OS (`prefers-color-scheme`). Force either with
-`data-theme="light" | "dark"` on `<html>` **or any element**: nested themes work because every
-component reads CSS variables. No `dark:` variants are needed. The admin app is pinned to
-`data-theme="light"` until its screens are reviewed in dark.
+There is no dark theme and no theme switch. The page declares `color-scheme: only light`, which also
+asks browsers not to darken it. The favicon's lines still turn white on a dark browser tab.
 
 ## 3. Typography
 
-- **One family: Geist (variable)** for UI and headlines, via `next/font` (self-hosted, `swap`).
+- **Website: Barlow** (400, 500, 600, 700) for text and headings, via `next/font` (self-hosted, `swap`).
+  Headings move to Helvetica Neue if the client supplies web files and a licence. The portal and
+  console still use Geist until step 2 of `brand-day-mode-plan.md`.
 - **Script fallbacks:** Noto Sans Devanagari and Noto Sans Tamil are declared with
   `preload: false`. Each has a `unicode-range`, so English pages download zero bytes of them.
-- **No separate display face.** Geist's 700–800 weights carry headlines. A second family
-  would cost about 30 KB on the LCP path for little gain. Revisit with a real brand typeface.
+- **No separate display face.** Barlow 700 carries the website's headlines. The website sets `3xl` to
+  `5xl` larger than the table below (see its `globals.css`), because Barlow is narrow.
 - **Fluid scale.** `xs`–`base` are fixed (inputs stay at 16px, so iOS doesn't zoom). From `lg` up,
   sizes interpolate between 360px and 1280px with `clamp()`:
 
@@ -109,14 +98,14 @@ component reads CSS variables. No `dark:` variants are needed. The admin app is 
 | `3xl`     | 24    | 30     | 1.25        |
 | `4xl`     | 28    | 36     | 1.2         |
 | `5xl`     | 32    | 48     | 1.1         |
-| `display` | 36    | 60     | 1.05        |
+| `display` | 40    | 96     | 0.98        |
 
 ## 4. Space, shape, depth, motion, layers, layout
 
 - **Spacing:** 4px base (`p-1` = 4px). Page gutters: 16px at 360px, 24px from `md` (`page-gutter`).
 - **Radius:** `xs` 2 · `sm` 4 · `md` 6 · `lg` 8 (buttons, inputs) · `xl` 12 (cards) · `2xl` 16 ·
   `3xl` 24 (sheets) · `full`.
-- **Elevation:** `shadow-xs` → `shadow-xl`, tinted warm grey in light mode, deeper in dark mode.
+- **Elevation:** `shadow-xs` → `shadow-xl`, tinted with Jet Black.
 - **Motion:** `duration-fast` 120ms (hover, toggles) · `duration-base` 200ms (fades) · `duration-slow`
   320ms (sheets). Easing `ease-standard` / `ease-enter` / `ease-exit`. Everything is instant under
   `prefers-reduced-motion`. Framer Motion is not a dependency; CSS covers what we need.
@@ -125,8 +114,8 @@ component reads CSS variables. No `dark:` variants are needed. The admin app is 
 - **Breakpoints:** design at **360px with no prefix**, then `xs` 360 · `md` 768 · `lg` 1024 · `xl` 1280
   · `2xl` 1536. There is no `sm`.
 - **Touch targets:** 44px minimum (`touch-target` utility; buttons and inputs default to 44px).
-- **Focus:** `focus-ring` = 2px ring + 2px offset in the page colour, visible on light, dark and
-  brand surfaces. Elements that don't opt in still get a 2px outline from the base layer.
+- **Focus:** `focus-ring` = 2px ring + 2px offset in the page colour, visible on white, Platinum and
+  Jet Black surfaces. Elements that don't opt in still get a 2px outline from the base layer.
 
 ## 5. Components
 
@@ -176,15 +165,14 @@ HTML where the browser already does it better. Every user-visible default string
 name) leaping over a black **swoosh** (the road). The wordmark is "TRUCK" in ink and "BUCK" in
 logo orange (`#FC8603`, token `logo-accent`). Paths are traced from the approved artwork in
 `docs/brand/` into `packages/ui/src/brand/logo-geometry.ts`, so it renders identically everywhere
-and needs no font. In dark mode the ink (swoosh, "TRUCK") turns white; orange stays. Logo orange is
-for the logo only: the site keeps its blue primary and amber CTA.
+and needs no font. On Jet Black bands the ink (swoosh, "TRUCK") turns white; orange stays.
 
 | Lockup      | Use                               | File                                                                                                                                |
 | ----------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Stacked     | Header, footer, documents, splash | `/brand/truckbuck-stacked.svg` · `-reversed.svg`                                                                                    |
 | Mark        | Favicon, app icon, avatars        | `/brand/truckbuck-mark.svg`                                                                                                         |
 | Favicon set | Browser tab, iOS, Android         | `favicon.svg`, `icon-32.png`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (80% safe zone) |
-| OG template | Share previews                    | `src/lib/og.tsx`: brand-blue field, reversed logo, headline. One call per route.                                                    |
+| OG template | Share previews                    | `src/lib/og.tsx`: Jet Black field, reversed logo, headline. One call per route.                                                     |
 
 All are generated at build time from `logo-geometry.ts` + tokens. Nothing is hand-exported.
 
@@ -203,8 +191,8 @@ consent.
 
 - **Never:** smiling-handshake stock, Western highways or right-hand-traffic scenes, generic
   "logistics" globes, competitor branding, or AI-generated people presented as real.
-- **When there are no photos:** use illustrated or 3D-style truck renders in the brand palette
-  (blue body, amber accents, warm-grey ground), flat lighting and a three-quarter front view.
+- **When there are no photos:** use our own 3D truck renders
+  (`illustration-brief.md`): orange cab, white or steel body, daylight, three-quarter front view.
   Label them as illustrations; never pass them off as our fleet.
 - **Art direction:** daylight or early-morning light, eye level, natural colour (no heavy
   filters, no teal-orange grading). Trucks moving left-to-right (matching the icons) or parked

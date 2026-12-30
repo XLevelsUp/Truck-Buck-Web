@@ -51,7 +51,7 @@ export default async function TrucksPage() {
                 name={truck.name}
                 media={
                   <TruckCardMedia
-                    iconKey={truck.iconKey}
+                    truck={truck}
                     imageUrl={truck.imageUrl}
                     imageAlt={truck.imageAlt}
                   />

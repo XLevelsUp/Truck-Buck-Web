@@ -52,6 +52,6 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
   return pageOgImage({
     title: info?.title ?? t.hub.title,
     eyebrow: info?.eyebrow ?? c.site.name,
-    truck: "mcv",
+    truck: "mcv-20ft",
   });
 }

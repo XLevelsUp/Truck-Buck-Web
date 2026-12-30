@@ -1,13 +1,13 @@
 {
-  "name": "TruckBuck",
-  "short_name": "TruckBuck",
+  "name": "Truck Buck",
+  "short_name": "Truck Buck",
   "description": "Book trucks, find loads and follow trips.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "lang": "en-IN",
-  "theme_color": "#1f3a8a",
+  "theme_color": "#292f36",
   "background_color": "#ffffff",
   "icons": [
     {

@@ -2,13 +2,13 @@ import { contrastRatio, formatRatio } from "@truckbuck/ui/contrast";
 import {
   breakpoints,
   colorRoles,
+  colors,
   contrastPairs,
   fontWeights,
   motion,
   palette,
   radii,
   shadows,
-  themes,
   typeScale,
   zIndex,
 } from "@truckbuck/ui/tokens";
@@ -36,8 +36,7 @@ function Swatch({ role }: { role: string }) {
       <span className="grid min-w-0 text-sm">
         <span className="truncate font-semibold">{role}</span>
         <span className="font-mono text-muted-foreground">
-          {themes.light[role as keyof typeof themes.light]} ·{" "}
-          {themes.dark[role as keyof typeof themes.dark]}
+          {colors[role as keyof typeof colors]}
         </span>
       </span>
     </li>
@@ -49,7 +48,7 @@ export function ColorSection() {
     <Section
       id="color"
       title="Colour"
-      description="Components only use semantic roles. Swatches render the current theme; values are listed light · dark. Raw hex values exist only in packages/ui/src/tokens/tokens.ts."
+      description="Components only use semantic roles. Day mode only: there is one, light, theme. Raw hex values exist only in packages/ui/src/tokens/tokens.ts."
     >
       {roleGroups.map((group) => (
         <Demo key={group.title} title={group.title}>
@@ -61,9 +60,12 @@ export function ColorSection() {
         </Demo>
       ))}
 
-      <Demo title="Palette" note="Raw scales behind the roles. Not for direct use in components.">
+      <Demo
+        title="Palette"
+        note="Raw values behind the roles. Brand and status are the exact brand guideline v1.1 values; shade holds the steps added for contrast. Not for direct use in components."
+      >
         <div className="grid gap-6">
-          {(["blue", "amber", "grey", "green", "red", "sky"] as const).map((scale) => (
+          {(["brand", "status", "shade", "neutral"] as const).map((scale) => (
             <div key={scale} className="grid gap-2">
               <h4 className="font-semibold capitalize">{scale}</h4>
               <ul className="grid grid-cols-4 gap-2 md:grid-cols-7 xl:grid-cols-13">
@@ -86,12 +88,11 @@ export function ColorSection() {
 
       <Demo
         title="Contrast checks"
-        note="Every pair below is enforced by a unit test in both themes: 4.5:1 for text, 3:1 for borders, focus rings and other non-text UI (WCAG 2.2 AA)."
+        note="Every pair below is enforced by a unit test: 4.5:1 for text, 3:1 for borders, focus rings and other non-text UI (WCAG 2.2 AA)."
       >
         <ul className="grid gap-2 md:grid-cols-2">
           {contrastPairs.map(({ fg, bg, min }) => {
-            const light = contrastRatio(themes.light[fg], themes.light[bg]);
-            const dark = contrastRatio(themes.dark[fg], themes.dark[bg]);
+            const ratio = contrastRatio(colors[fg], colors[bg]);
             return (
               <li
                 key={`${fg}-${bg}`}
@@ -113,8 +114,7 @@ export function ColorSection() {
                   </span>
                 </span>
                 <span className="shrink-0 font-mono tabular-nums">
-                  {formatRatio(light)} · {formatRatio(dark)}{" "}
-                  <span className="text-muted-foreground">(min {min})</span>
+                  {formatRatio(ratio)} <span className="text-muted-foreground">(min {min})</span>
                 </span>
               </li>
             );
@@ -145,7 +145,7 @@ export function TypographySection() {
     <Section
       id="type"
       title="Typography"
-      description="Geist (variable) for everything, with Noto Sans Devanagari and Noto Sans Tamil as script fallbacks, loaded only when those characters appear. Sizes from lg up are fluid between 360px and 1280px."
+      description="Barlow for everything, with Noto Sans Devanagari and Noto Sans Tamil as script fallbacks, loaded only when those characters appear. Sizes from lg up are fluid between 360px and 1280px."
     >
       <Demo title="Type scale">
         <ul className="grid gap-6">
@@ -251,7 +251,7 @@ export function LayoutTokensSection() {
 
       <Demo title="Elevation" className="bg-surface-muted">
         <ul className="grid grid-cols-2 gap-6 md:grid-cols-5">
-          {Object.keys(shadows.light).map((name) => (
+          {Object.keys(shadows).map((name) => (
             <li
               key={name}
               className="grid h-24 place-items-center rounded-xl bg-surface text-sm font-semibold"

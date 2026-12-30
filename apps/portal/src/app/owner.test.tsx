@@ -2,7 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFakeApi, type FakeState } from "@/lib/fake-api";
-import { READY, renderPortal } from "@/test/render";
+import { pickCity, READY, renderPortal } from "@/test/render";
 
 const OWNER: Partial<FakeState> = {
   signedIn: true,
@@ -82,9 +82,9 @@ describe("truck owner portal", () => {
     await user.type(screen.getByLabelText(/Company or trading name/), "Ravi Transport");
     await user.type(screen.getByLabelText(/Owner's name/), "Ravi Kumar");
     await user.type(screen.getByLabelText(/^PAN/), "abcde1234f");
-    await user.type(screen.getByLabelText(/^Home city/), "Coimbatore");
+    await pickCity(user, /^Home city/, "Coimbatore");
     await user.click(await screen.findByRole("checkbox", { name: "Truck 22 ft" }));
-    await user.type(screen.getByLabelText("Route 1 from"), "Coimbatore");
+    await pickCity(user, "Route 1 from", "Coimbatore");
     await user.type(screen.getByLabelText(/Referral code/), " RAVI10 ");
     await user.click(screen.getByRole("button", { name: "Register and continue" }));
 
@@ -277,7 +277,7 @@ describe("one number, both businesses", () => {
     await user.type(await screen.findByLabelText(/Company or trading name/), "Asha Transport");
     await user.type(screen.getByLabelText(/Owner's name/), "Asha Kumar");
     await user.type(screen.getByLabelText(/^PAN/), "ABCDE1234F");
-    await user.type(screen.getByLabelText(/^Home city/), "Coimbatore");
+    await pickCity(user, /^Home city/, "Coimbatore");
     await user.click(await screen.findByRole("checkbox", { name: "Truck 22 ft" }));
     await user.click(screen.getByRole("button", { name: "Register and continue" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/papers"));
@@ -298,7 +298,7 @@ describe("one number, both businesses", () => {
     const { user, router } = renderPortal("/loads", seed.state);
     await user.click(await screen.findByRole("link", { name: /Book trucks too/ }));
     await user.type(await screen.findByLabelText(/Company or trading name/), "Ravi Traders");
-    await user.type(screen.getByLabelText(/^City/), "Coimbatore");
+    await pickCity(user, /^City/, "Coimbatore");
     await user.click(screen.getByRole("button", { name: "Save and continue" }));
     await screen.findByRole("heading", { name: "Book a truck" });
     expect(seed.state.profile?.roles).toEqual(["transporter", "shipper"]);

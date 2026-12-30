@@ -5501,6 +5501,7 @@ export type Database = {
       service_areas: {
         Row: {
           active: boolean
+          aliases: string[]
           created_at: string
           facts_reviewed: boolean
           facts_source: string | null
@@ -5516,6 +5517,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          aliases?: string[]
           created_at?: string
           facts_reviewed?: boolean
           facts_source?: string | null
@@ -5530,6 +5532,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          aliases?: string[]
           created_at?: string
           facts_reviewed?: boolean
           facts_source?: string | null

@@ -5,7 +5,7 @@ import { driversMetadata, DriversPage } from "@/components/pages/drivers-page";
 import { isPrefixedLocale, prefixedLocales } from "@/i18n/locales";
 import { isLocalePublished } from "@/i18n/publishing";
 
-/** /hi/drivers and /ta/drivers — the first translated pages. */
+/** /drivers in each translated language. */
 export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }

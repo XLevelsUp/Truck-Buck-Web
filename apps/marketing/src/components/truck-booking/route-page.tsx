@@ -1,13 +1,12 @@
 import Link from "next/link";
 
 import { Badge } from "@truckbuck/ui/badge";
-import { formatDateIST, formatINR } from "@truckbuck/utils";
+import { type City, formatDateIST, formatINR } from "@truckbuck/utils";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { widgetProps } from "@/components/estimate/widget-props";
 import { JsonLd, PageFaq } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
-import type { City } from "@/components/rates/city-picker";
 import { LaneRates } from "@/components/rates/lane-rates";
 import { LaneSearch } from "@/components/rates/lane-search";
 import { TruckMedia } from "@/components/trucks/truck-media";
@@ -113,7 +112,10 @@ export function RoutePage({ facts, cities }: { facts: RouteFacts; cities: City[]
   const straightKm = Math.round(haversineKm(from, to));
   const small = fares[0];
   const large = fares.at(-1);
-  const { labels, config } = widgetProps(facts.rates.map((r) => r.truck));
+  const { labels, config } = widgetProps(
+    facts.rates.map((r) => r.truck),
+    cities,
+  );
   const path = `/truck-booking/${facts.slug}`;
   const gst = facts.gstPct === null ? "" : trimNumber(facts.gstPct);
 
@@ -212,7 +214,7 @@ export function RoutePage({ facts, cities }: { facts: RouteFacts; cities: City[]
               : null,
             media: (
               <TruckMedia
-                iconKey={truck.iconKey}
+                truck={truck}
                 imageUrl={truck.imageUrl}
                 imageAlt={truck.imageAlt}
                 sizes="9rem"

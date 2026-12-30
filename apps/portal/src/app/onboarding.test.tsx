@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { PortalError } from "@/lib/api";
 import { FAKE_OTP } from "@/lib/fake-api";
-import { READY, renderPortal } from "@/test/render";
+import { pickCity, READY, renderPortal } from "@/test/render";
 
 describe("sign in and sign up", () => {
   it("takes a new shipper from a website rate to the booking form", async () => {
@@ -34,7 +34,7 @@ describe("sign in and sign up", () => {
     await user.click(screen.getByRole("button", { name: "Verify and continue" }));
 
     // First time: name, role and consent.
-    await screen.findByRole("heading", { name: "Welcome to TruckBuck" });
+    await screen.findByRole("heading", { name: "Welcome to Truck Buck" });
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Enter your full name")).toBeInTheDocument();
     expect(screen.getByText(/Tick the box/)).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe("sign in and sign up", () => {
     // Then the company, with an optional GSTIN that must be valid.
     await screen.findByRole("heading", { name: "Your business" });
     await user.type(screen.getByLabelText(/Company or trading name/), "Asha Textiles");
-    await user.type(screen.getByLabelText(/^City/), "Coimbatore");
+    await pickCity(user, /^City/, "Coimbatore");
     await user.type(screen.getByLabelText(/GSTIN/), "33ABCDE1234F1Z0");
     await user.click(screen.getByRole("button", { name: "Save and continue" }));
     expect(await screen.findByText(/That GSTIN is not valid/)).toBeInTheDocument();
@@ -55,8 +55,8 @@ describe("sign in and sign up", () => {
     // Back where they started, with the trip filled in.
     await screen.findByRole("heading", { name: "Book a truck" });
     expect(router.state.location.pathname).toBe("/book");
-    expect(screen.getByLabelText(/Pickup city/)).toHaveValue("chennai");
-    expect(screen.getByLabelText(/Drop city/)).toHaveValue("coimbatore");
+    expect(screen.getByLabelText(/Pickup city/)).toHaveValue("Chennai");
+    expect(screen.getByLabelText(/Drop city/)).toHaveValue("Coimbatore");
     expect(screen.getByLabelText("Truck")).toHaveValue("truck-22ft");
     expect(state.company?.name).toBe("Asha Textiles");
     expect(state.profile?.roles).toEqual(["shipper"]);
@@ -70,14 +70,14 @@ describe("sign in and sign up", () => {
     await screen.findByRole("heading", { name: "Your business" });
     state.failNext.registerCompany = new PortalError("GSTIN in use", "gstin_taken");
     await user.type(screen.getByLabelText(/Company or trading name/), "Asha Textiles");
-    await user.type(screen.getByLabelText(/^City/), "Coimbatore");
+    await pickCity(user, /^City/, "Coimbatore");
     await user.click(screen.getByRole("button", { name: "Save and continue" }));
     expect(await screen.findByText(/already has an account with us/)).toBeInTheDocument();
   });
 
   it("sends truck owners to their own page", async () => {
     const { user } = renderPortal("/book", { signedIn: true, phone: "+919800000009" });
-    await screen.findByRole("heading", { name: "Welcome to TruckBuck" });
+    await screen.findByRole("heading", { name: "Welcome to Truck Buck" });
     await user.type(screen.getByLabelText(/Your name/), "Ravi Transport");
     await user.click(screen.getByRole("radio", { name: "Find loads for my truck" }));
     await user.click(screen.getByRole("checkbox"));

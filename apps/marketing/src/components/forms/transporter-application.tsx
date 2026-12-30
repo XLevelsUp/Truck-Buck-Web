@@ -12,10 +12,12 @@ import { formatIndianMobile, normalizeIndianMobile } from "@truckbuck/utils";
 
 import { submitTransporterLead } from "@/app/actions/leads";
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 import { track } from "@/lib/analytics";
 import { fill } from "@/lib/format";
 
 import { readUtm } from "./attribution";
+import { CitySuggestions } from "./city-suggestions";
 import {
   ChoiceChips,
   Consent,
@@ -111,10 +113,11 @@ export interface TransporterApplicationProps {
     common: Content["common"];
   };
   trucks: { slug: string; name: string }[];
+  cities: string[];
   privacyHref: string;
   turnstileSiteKey: string | null;
   whatsappNumber: string | null;
-  locale: "en" | "hi" | "ta";
+  locale: Locale;
 }
 
 /**
@@ -127,6 +130,7 @@ export interface TransporterApplicationProps {
 export function TransporterApplication({
   labels,
   trucks,
+  cities,
   privacyHref,
   turnstileSiteKey,
   whatsappNumber,
@@ -302,6 +306,7 @@ export function TransporterApplication({
         {f.steps[step]}
       </h3>
 
+      <CitySuggestions id="transporter-cities" cities={cities} />
       {/* Both steps stay in the DOM (inactive one hidden) so FormData always has every answer. */}
       <div className="grid gap-4" hidden={step !== 0}>
         <Field label={forms.ownerName} error={errors.name}>
@@ -330,6 +335,7 @@ export function TransporterApplication({
             <Input
               {...control}
               name="city"
+              list="transporter-cities"
               autoComplete="address-level2"
               enterKeyHint="go"
               defaultValue={initial.city}
@@ -360,6 +366,7 @@ export function TransporterApplication({
             <Input
               {...control}
               name="homeBase"
+              list="transporter-cities"
               autoComplete="address-level2"
               defaultValue={initial.homeBase}
             />

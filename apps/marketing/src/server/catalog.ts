@@ -63,6 +63,7 @@ interface AreaRow {
   lng: number;
   radius_km: number;
   is_sample: boolean;
+  aliases?: string[] | null;
   industries: string[] | null;
   facts_source: string | null;
   facts_reviewed: boolean | null;
@@ -99,11 +100,8 @@ export async function getCatalog(): Promise<Catalog> {
       )
       .eq("active", true)
       .order("sort_order"),
-    db
-      .from("service_areas")
-      .select("slug,name,state,lat,lng,radius_km,is_sample,industries,facts_source,facts_reviewed")
-      .eq("active", true)
-      .order("name"),
+    // "*" so the site also works on a database without the newest column (aliases).
+    db.from("service_areas").select("*").eq("active", true).order("name"),
     db
       .from("lanes")
       .select(
@@ -146,6 +144,7 @@ export async function getCatalog(): Promise<Catalog> {
       lng: row.lng,
       radiusKm: row.radius_km,
       isSample: row.is_sample,
+      aliases: row.aliases ?? [],
       industries: row.industries ?? [],
       factsSource: row.facts_source,
       factsReviewed: row.facts_reviewed ?? false,

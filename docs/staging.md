@@ -24,7 +24,7 @@ Push to `staging` and Vercel deploys it automatically. Every other branch and PR
    | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
    | `NEXT_PUBLIC_SITE_URL`                                                | `https://staging.truckbuck.in`                                                                                   |
    | `ALLOW_SAMPLE_DATA`                                                   | `true` (sample trucks, rates and cities until real data exists)                                                  |
-   | `PREVIEW_UNREVIEWED_LOCALES`                                          | `true` (Hindi and Tamil drafts visible for review)                                                               |
+   | `PREVIEW_UNREVIEWED_LOCALES`                                          | `true` (translation drafts visible for review)                                                                   |
    | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SITE_SECRET`    | Same project as production for now, or a separate staging project (recommended once real leads flow)             |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`              | Optional. Unset means Cloudflare test keys. To use the real widget, add `staging.truckbuck.in` to its hostnames. |
    | `NEXT_PUBLIC_GTM_ID`                                                  | Leave unset (keeps staging traffic out of GA4), or use a separate GTM environment                                |

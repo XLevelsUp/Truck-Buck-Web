@@ -11,6 +11,7 @@ import { formatIndianMobile, normalizeIndianMobile } from "@truckbuck/utils";
 
 import { submitContactLead, submitGrievance } from "@/app/actions/leads";
 import type { Content } from "@/content";
+import type { Locale } from "@/i18n/locales";
 import { fill } from "@/lib/format";
 
 import { readUtm } from "./attribution";
@@ -34,6 +35,7 @@ export interface SupportFormProps {
   labels: { support: Content["support"]; forms: Content["forms"]; common: Content["common"] };
   privacyHref: string;
   turnstileSiteKey: string | null;
+  locale?: Locale;
   /** Preselected topic, e.g. from /contact?topic=press. */
   defaultTopic?: string;
 }
@@ -48,6 +50,7 @@ export function SupportForm({
   labels,
   privacyHref,
   turnstileSiteKey,
+  locale = "en",
   defaultTopic,
 }: SupportFormProps) {
   const { support: s, forms, common } = labels;
@@ -99,7 +102,7 @@ export function SupportForm({
         utm: readUtm(),
         sourcePath: window.location.pathname,
         referrer: document.referrer || undefined,
-        locale: "en" as const,
+        locale,
       };
       const submit =
         mode === "contact"

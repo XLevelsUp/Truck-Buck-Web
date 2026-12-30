@@ -237,7 +237,7 @@ export function InvitePage() {
   return (
     <>
       <PageTitle title="You have been invited">
-        Join your company's TruckBuck account, or carry on to set up your own.
+        Join your company's Truck Buck account, or carry on to set up your own.
       </PageTitle>
       <div className="grid gap-4">
         {invites.data.map((i) => (

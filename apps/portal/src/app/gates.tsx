@@ -83,7 +83,7 @@ export function RequireCustomer({ step }: { step: Step }) {
         }
       >
         {code === "staff_account"
-          ? "TruckBuck staff use the ops console, not the customer portal. Sign out and sign in with a customer mobile number."
+          ? "Truck Buck staff use the ops console, not the customer portal. Sign out and sign in with a customer mobile number."
           : me.error.message}
       </Notice>
     );

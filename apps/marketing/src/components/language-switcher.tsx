@@ -14,26 +14,21 @@ import {
   LOCALE_COOKIE,
   localeNames,
   localizedHref,
+  stripLocale,
 } from "@/i18n/locales";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /**
- * Other languages' names ("हिन्दी", "தமிழ்") use the system font: on an English
+ * Other languages' names ("हिन्दी", "ಕನ್ನಡ") use the system font: on an English
  * page, drawing them in our web fonts would download ~170 KB of Noto fonts
- * for two words. Phones ship Devanagari and Tamil system fonts.
+ * for a few words. Phones ship system fonts for these scripts.
  */
 const SYSTEM_FONT = { fontFamily: "system-ui, sans-serif" } as const;
 
 /** Stores the visitor's choice for proxy.ts. */
 function remember(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
-}
-
-/** Path without a /hi or /ta prefix. */
-function basePath(pathname: string): `/${string}` {
-  const stripped = pathname.replace(/^\/(hi|ta)(?=\/|$)/, "");
-  return (stripped || "/") as `/${string}`;
 }
 
 /**
@@ -82,12 +77,12 @@ export function LanguageSwitcher({
   }, [compact]);
 
   if (available.length < 2) return null;
-  const base = basePath(pathname);
+  const base = stripLocale(pathname);
   if (compact) {
     return (
       <nav aria-label={label} className={cn("relative text-sm", className)}>
         <details ref={detailsRef} className="group">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded-full border px-3 font-semibold whitespace-nowrap focus-ring hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 font-semibold whitespace-nowrap focus-ring hover:bg-surface-muted md:min-h-9 [&::-webkit-details-marker]:hidden">
             <Languages aria-hidden="true" className="size-4 text-muted-foreground" />
             <span lang={htmlLang[current]}>{localeNames[current]}</span>
             <ChevronDown
@@ -106,7 +101,7 @@ export function LanguageSwitcher({
                   onClick={() => remember(locale)}
                   style={locale === current ? undefined : SYSTEM_FONT}
                   className={cn(
-                    "flex min-h-10 items-center rounded-lg px-3 font-medium focus-ring hover:bg-surface-muted aria-[current=true]:bg-primary-soft aria-[current=true]:font-bold aria-[current=true]:text-primary-soft-foreground",
+                    "flex min-h-11 items-center rounded-lg px-3 font-medium focus-ring hover:bg-surface-muted aria-[current=true]:bg-primary-soft aria-[current=true]:font-bold aria-[current=true]:text-primary-soft-foreground",
                   )}
                 >
                   {localeNames[locale]}
@@ -135,7 +130,7 @@ export function LanguageSwitcher({
           onClick={() => remember(locale)}
           style={locale === current ? undefined : SYSTEM_FONT}
           className={cn(
-            "inline-flex min-h-9 items-center rounded-full border px-3 font-semibold focus-ring hover:bg-surface-muted aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground",
+            "inline-flex min-h-11 items-center rounded-full border px-3 font-semibold focus-ring hover:bg-surface-muted aria-[current=true]:border-primary aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground",
           )}
         >
           {localeNames[locale]}

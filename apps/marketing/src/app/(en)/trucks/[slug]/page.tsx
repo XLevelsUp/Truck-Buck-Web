@@ -30,8 +30,8 @@ export async function generateStaticParams() {
 }
 
 async function findTruck(slug: string) {
-  const { trucks } = await getCatalog();
-  return { truck: trucks.find((t) => t.slug === slug) ?? null, trucks };
+  const { trucks, areas } = await getCatalog();
+  return { truck: trucks.find((t) => t.slug === slug) ?? null, trucks, areas };
 }
 
 /** Up to three trucks closest in payload, excluding this one. */
@@ -65,14 +65,14 @@ export async function generateMetadata({ params }: PageProps<"/trucks/[slug]">):
 
 export default async function TruckPage({ params }: PageProps<"/trucks/[slug]">) {
   const { slug } = await params;
-  const { truck, trucks } = await findTruck(slug);
+  const { truck, trucks, areas } = await findTruck(slug);
   if (!truck) notFound();
 
   const content = getContent();
   const p = content.trucksPage;
   const specs = truckSpecs(truck, true);
   const related = relatedTrucks(truck, trucks);
-  const { labels, config } = widgetProps(trucks);
+  const { labels, config } = widgetProps(trucks, areas);
   const url = `${env.NEXT_PUBLIC_SITE_URL}/trucks/${truck.slug}`;
   // Product rich results need an offer: only with a real rate card (see getMinimumFare).
   const minimumFare = truck.isSample ? null : await getMinimumFare(truck.slug);
@@ -117,7 +117,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[slug]">)
             </div>
           </div>
           <TruckMedia
-            iconKey={truck.iconKey}
+            truck={truck}
             imageUrl={truck.imageUrl}
             imageAlt={truck.imageAlt}
             sizes="(min-width: 768px) 50vw, 100vw"
@@ -160,7 +160,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[slug]">)
                   name={other.name}
                   media={
                     <TruckCardMedia
-                      iconKey={other.iconKey}
+                      truck={other}
                       imageUrl={other.imageUrl}
                       imageAlt={other.imageAlt}
                     />

@@ -87,7 +87,7 @@ function template(id: string, overrides: Partial<Template>): Template {
     key: "trip_loaded",
     channel: "whatsapp",
     language: "en",
-    body: "TruckBuck {{ref}}: loaded on {{vehicle}}.",
+    body: "Truck Buck {{ref}}: loaded on {{vehicle}}.",
     variables: ["ref", "vehicle"],
     status: "draft",
     providerTemplate: null,

@@ -10,6 +10,7 @@ import { Link } from "react-router";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
+import { CityField } from "@truckbuck/ui/city-field";
 import { Field } from "@truckbuck/ui/field";
 import { Input } from "@truckbuck/ui/input";
 import { formatDateIST } from "@truckbuck/utils";
@@ -28,6 +29,7 @@ import {
   PAPER_STATUS,
 } from "@/lib/owner-format";
 import { queryKeys } from "@/lib/query-keys";
+import { useCities } from "@/lib/use-cities";
 
 const statusVariant = (status: string) =>
   status === "active" ? "success" : status === "under_review" ? "info" : "warning";
@@ -142,6 +144,7 @@ function BusinessCard({ owner }: { owner: Owner }) {
   const client = useQueryClient();
   const catalogue = useQuery({ queryKey: queryKeys.catalogue, queryFn: () => api.catalogue() });
   const [editing, setEditing] = useState(false);
+  const cities = useCities();
   const [city, setCity] = useState(owner.city ?? "");
   const [lanes, setLanes] = useState<Lane[]>(
     owner.lanes.length
@@ -196,11 +199,13 @@ function BusinessCard({ owner }: { owner: Owner }) {
         <form onSubmit={submit} noValidate className="grid gap-3">
           <Field label="Home city">
             {(control) => (
-              <Input
+              <CityField
                 {...control}
+                title="Home city"
+                cities={cities}
+                allowOther
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                maxLength={80}
+                onValueChange={setCity}
               />
             )}
           </Field>
@@ -208,28 +213,32 @@ function BusinessCard({ owner }: { owner: Owner }) {
             <div key={index} className="grid gap-2 md:grid-cols-2">
               <Field label={`Route ${index + 1} from`}>
                 {(control) => (
-                  <Input
+                  <CityField
                     {...control}
+                    title="Route from"
+                    cities={cities}
+                    allowOther
+                    clearLabel="No route"
+                    placeholder="No route"
                     value={lane.from}
-                    maxLength={80}
-                    onChange={(e) =>
-                      setLanes((all) =>
-                        all.map((l, i) => (i === index ? { ...l, from: e.target.value } : l)),
-                      )
+                    onValueChange={(name) =>
+                      setLanes((all) => all.map((l, i) => (i === index ? { ...l, from: name } : l)))
                     }
                   />
                 )}
               </Field>
               <Field label={`Route ${index + 1} to`} hint="Empty for anywhere">
                 {(control) => (
-                  <Input
+                  <CityField
                     {...control}
+                    title="Route to"
+                    cities={cities}
+                    allowOther
+                    clearLabel="Anywhere"
+                    placeholder="Anywhere"
                     value={lane.to}
-                    maxLength={80}
-                    onChange={(e) =>
-                      setLanes((all) =>
-                        all.map((l, i) => (i === index ? { ...l, to: e.target.value } : l)),
-                      )
+                    onValueChange={(name) =>
+                      setLanes((all) => all.map((l, i) => (i === index ? { ...l, to: name } : l)))
                     }
                   />
                 )}

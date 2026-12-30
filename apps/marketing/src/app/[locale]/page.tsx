@@ -5,7 +5,7 @@ import { homeMetadata, HomePage } from "@/components/pages/home-page";
 import { isPrefixedLocale, prefixedLocales } from "@/i18n/locales";
 import { isLocalePublished } from "@/i18n/publishing";
 
-/** /hi and /ta — served only once reviewed (or on preview builds). */
+/** /hi, /ta, /kn, /te — served only once reviewed (or on preview builds). */
 export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }

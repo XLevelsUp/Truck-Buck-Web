@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { themes } from "@truckbuck/ui/tokens";
+import { colors } from "@truckbuck/ui/tokens";
 
 import { serverEnv } from "@/env.server";
 
@@ -42,7 +42,7 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 // Email clients need inline colours: take them from the design tokens.
-const ink = themes.light;
+const ink = colors;
 
 const pct = (n: number, d: number) => (d > 0 ? `${((n / d) * 100).toFixed(1)}%` : "–");
 const day = (iso: string) =>
@@ -70,7 +70,7 @@ export function renderSummary(s: Summary): { subject: string; html: string; text
     .sort((a, b) => b[1] - a[1])
     .map(([type, n]) => [TYPE_LABEL[type] ?? type, n]);
   const html = `<div style="font-family:sans-serif;max-width:640px">
-<h1 style="font-size:20px">TruckBuck weekly summary</h1>
+<h1 style="font-size:20px">Truck Buck weekly summary</h1>
 <p style="color:${ink["muted-foreground"]}">${escapeHtml(range)} (IST)</p>
 ${table(
   ["Metric", "Value"],
@@ -105,7 +105,7 @@ ${table(
 </div>`;
 
   const lines = [
-    `TruckBuck weekly summary — ${range} (IST)`,
+    `Truck Buck weekly summary — ${range} (IST)`,
     "",
     `Estimates shown: ${s.estimates_shown} (unserved routes: ${s.estimates_unserved}, failed: ${s.estimates_failed})`,
     `Leads: ${s.leads_total} — quote callbacks ${s.quote_leads}, conversion ${conversion}`,
@@ -123,7 +123,7 @@ ${table(
     ),
   ];
   return {
-    subject: `TruckBuck weekly: ${s.estimates_shown} estimates, ${s.leads_total} leads (${range})`,
+    subject: `Truck Buck weekly: ${s.estimates_shown} estimates, ${s.leads_total} leads (${range})`,
     html,
     text: lines.join("\n"),
   };

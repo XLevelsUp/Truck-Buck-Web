@@ -8,6 +8,8 @@ import {
   ContactLeadInputSchema,
   DriverWaitlistInputSchema,
   GrievanceLeadInputSchema,
+  type LeadLocale,
+  LeadLocaleSchema,
   type LeadResult,
   TransporterLeadInputSchema,
 } from "@truckbuck/types";
@@ -24,11 +26,17 @@ import {
 } from "@/server/leads";
 import { type LeadRow, processNewLead } from "@/server/notify";
 
+/** Copy in the form's own language, read before validation so error messages match the page. */
+function contentFor(input: unknown) {
+  const raw = typeof input === "object" && input && "locale" in input ? input.locale : undefined;
+  return getContent(LeadLocaleSchema.catch("en").parse(raw));
+}
+
 function common(input: {
   utm: Record<string, string | undefined>;
   sourcePath?: string | undefined;
   referrer?: string | undefined;
-  locale: "en" | "hi" | "ta";
+  locale: LeadLocale;
 }) {
   return {
     utm: input.utm,
@@ -57,7 +65,7 @@ async function saveAndNotify(row: LeadRow, ack: "ack" | "transporter" | null): P
 
 /** /find-load — 2-step application. type = "transporter", status = "new". */
 export async function submitTransporterLead(input: unknown): Promise<LeadResult> {
-  const content = getContent();
+  const content = contentFor(input);
   const parsed = TransporterLeadInputSchema.safeParse(input);
   if (!parsed.success) {
     const t = content.transporters.form;
@@ -77,7 +85,7 @@ export async function submitTransporterLead(input: unknown): Promise<LeadResult>
   const lead = parsed.data;
   const guard = await guardLead({
     ...lead,
-    phoneError: getContent(lead.locale).forms.phoneError,
+    phoneError: content.forms.phoneError,
     action: "transporter_apply",
   });
   if (!guard.ok) return guard.result;
@@ -102,7 +110,7 @@ export async function submitTransporterLead(input: unknown): Promise<LeadResult>
 
 /** /shippers — business account request. type = "business". */
 export async function submitBusinessLead(input: unknown): Promise<LeadResult> {
-  const content = getContent();
+  const content = contentFor(input);
   const f = content.shippers.form;
   const parsed = BusinessLeadInputSchema.safeParse(input);
   const gstinRaw =
@@ -155,18 +163,11 @@ export async function submitBusinessLead(input: unknown): Promise<LeadResult> {
   );
 }
 
-/** /drivers (+ /hi, /ta) — rewards waitlist. type = "driver_waitlist". */
+/** /drivers — rewards waitlist. type = "driver_waitlist". */
 export async function submitDriverWaitlist(input: unknown): Promise<LeadResult> {
+  const { forms } = contentFor(input);
   const parsed = DriverWaitlistInputSchema.safeParse(input);
   if (!parsed.success) {
-    const locale =
-      typeof input === "object" &&
-      input &&
-      "locale" in input &&
-      (input.locale === "hi" || input.locale === "ta")
-        ? input.locale
-        : "en";
-    const forms = getContent(locale).forms;
     return {
       ok: false,
       reason: "invalid",
@@ -180,7 +181,7 @@ export async function submitDriverWaitlist(input: unknown): Promise<LeadResult> 
   const lead = parsed.data;
   const guard = await guardLead({
     ...lead,
-    phoneError: getContent(lead.locale).forms.phoneError,
+    phoneError: forms.phoneError,
     action: "driver_waitlist",
   });
   if (!guard.ok) return guard.result;
@@ -200,7 +201,7 @@ export async function submitDriverWaitlist(input: unknown): Promise<LeadResult> 
 
 /** /contact — general enquiry, routed by topic (shipper / transporter / press / other). */
 export async function submitContactLead(input: unknown): Promise<LeadResult> {
-  const content = getContent();
+  const content = contentFor(input);
   const parsed = ContactLeadInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -243,7 +244,7 @@ export async function submitContactLead(input: unknown): Promise<LeadResult> {
  * can action them separately; everything else as "grievance".
  */
 export async function submitGrievance(input: unknown): Promise<LeadResult> {
-  const content = getContent();
+  const content = contentFor(input);
   const parsed = GrievanceLeadInputSchema.safeParse(input);
   if (!parsed.success) {
     return {

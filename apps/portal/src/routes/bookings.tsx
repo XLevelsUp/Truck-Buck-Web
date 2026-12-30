@@ -283,7 +283,7 @@ function AgentContact({ booking }: { booking: Booking }) {
   const phone = env.VITE_SUPPORT_PHONE;
   const whatsapp = env.VITE_WHATSAPP_NUMBER;
   if (booking.status === "cancelled") return null;
-  const message = `Hi, this is about my TruckBuck booking ${booking.ref}.`;
+  const message = `Hi, this is about my Truck Buck booking ${booking.ref}.`;
   return (
     <div className="grid gap-2 border-t border-border pt-4">
       <p>

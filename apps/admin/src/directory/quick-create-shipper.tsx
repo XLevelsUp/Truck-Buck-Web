@@ -15,6 +15,7 @@ import { useToast } from "@truckbuck/ui/toaster";
 
 import { useConsoleApi } from "@/data/console-api-context";
 import { queryKeys } from "@/data/query-keys";
+import { CityTextField } from "@/directory/city-text-field";
 import { errorMessage, normalisePhone } from "@/directory/directory-utils";
 import { TextField } from "@/directory/form-bits";
 import { useActiveMembership } from "@/tenant/tenant-context";
@@ -115,7 +116,7 @@ export function QuickCreateShipperDialog({
             error={errors.phone}
             onChange={(e) => setPhone(e.target.value)}
           />
-          <TextField
+          <CityTextField
             id="qc-city"
             label="City"
             autoComplete="off"

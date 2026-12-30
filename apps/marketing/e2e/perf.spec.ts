@@ -27,7 +27,7 @@ test("English pages never download the Hindi or Tamil fonts", async ({ page }) =
   for (const path of ["/", "/pricing", "/find-load", "/trucks/truck-22ft"]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
-  // Font files declared for the Noto families (Geist's own subsets, incl. ₹, are fine).
+  // Font files declared for the Noto families (Barlow's own subsets, incl. ₹, are fine).
   const notoFiles = await page.evaluate(() =>
     [...document.styleSheets].flatMap((sheet) =>
       [...sheet.cssRules]

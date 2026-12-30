@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
+import { CityField } from "@truckbuck/ui/city-field";
 import { Field } from "@truckbuck/ui/field";
 import { Input } from "@truckbuck/ui/input";
 import { SegmentedControl } from "@truckbuck/ui/segmented-control";
@@ -14,6 +15,7 @@ import { PageTitle } from "@/app/layout";
 import { env } from "@/env";
 import { safeNext } from "@/lib/format";
 import { queryKeys } from "@/lib/query-keys";
+import { useCities } from "@/lib/use-cities";
 
 /** Step 1 after the first sign-in: name, role and consent. */
 export function WelcomePage() {
@@ -50,7 +52,7 @@ export function WelcomePage() {
 
   return (
     <>
-      <PageTitle title="Welcome to TruckBuck">Two quick questions and you can book.</PageTitle>
+      <PageTitle title="Welcome to Truck Buck">Two quick questions and you can book.</PageTitle>
       <Card variant="raised" padding="lg" className="max-w-md">
         <form onSubmit={submit} noValidate className="grid gap-5">
           <Field label="Your name" error={errors.name}>
@@ -124,6 +126,7 @@ export function CompanyPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [company, setCompany] = useState("");
+  const cities = useCities();
   const [city, setCity] = useState("");
   const [gstin, setGstin] = useState("");
   const [errors, setErrors] = useState<{
@@ -187,12 +190,13 @@ export function CompanyPage() {
           </Field>
           <Field label="City" error={errors.city}>
             {(control) => (
-              <Input
+              <CityField
                 {...control}
+                title="Your city"
+                cities={cities}
+                allowOther
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                autoComplete="address-level2"
-                maxLength={80}
+                onValueChange={setCity}
               />
             )}
           </Field>

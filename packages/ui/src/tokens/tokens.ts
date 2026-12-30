@@ -1,10 +1,10 @@
 /**
- * TruckBuck design tokens — the single source of truth.
+ * Truck Buck design tokens — the single source of truth.
  *
  * This is the ONLY file in the repo allowed to contain raw colour values
  * (enforced by `pnpm lint:colors` and the `no-restricted-syntax` ESLint rule).
  * Everything else uses semantic roles: Tailwind classes (`bg-primary`), CSS
- * variables (`var(--tb-primary)`), or `themes.light.primary` in code that
+ * variables (`var(--tb-primary)`), or `colors.primary` in code that
  * cannot read CSS (OG images, favicons).
  *
  * After editing, run `pnpm --filter @truckbuck/ui tokens` to regenerate
@@ -19,86 +19,55 @@
 /* Palette — raw values. Never used directly by components.                    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Brand guidelines v1.1 (December 2026). `brand` and `status` hold the exact
+ * approved values. `shade` holds the darker or lighter steps we added because the
+ * exact values are too faint for text on white; the guide asks for these to be
+ * documented as tokens (docs/design-system.md, section 2).
+ */
 export const palette = {
-  white: "#FFFFFF",
-  black: "#000000",
-  /**
-   * Logo orange, sampled from the final logo files. Logo only: it is too light
-   * for text on white (logos are exempt from WCAG text contrast).
-   */
-  logoOrange: "#FC8603",
-  /** Brand "road blue". 700 is the logo colour. */
-  blue: {
-    50: "#EEF2FB",
-    100: "#D9E2F6",
-    200: "#B5C6EE",
-    300: "#8AA4E2",
-    400: "#5E80D4",
-    500: "#3B5FC4",
-    600: "#2A4BB0",
-    700: "#1F3A8A",
-    800: "#182D6B",
-    900: "#12214F",
-    950: "#0B1533",
+  neutral: {
+    white: "#FFFFFF",
+    black: "#000000",
   },
-  /** Action amber — CTAs only. Echoes the yellow plate on Indian commercial vehicles. */
-  amber: {
-    50: "#FFF8EB",
-    100: "#FEEFC7",
-    200: "#FDDC8A",
-    300: "#FCC54D",
-    400: "#FBB024",
-    500: "#F59E0B",
-    600: "#D97706",
-    700: "#B45309",
-    800: "#92400E",
-    900: "#78350F",
-    950: "#451A03",
+  brand: {
+    /** Primary: main actions, highlights, the logo's buck. Never text on white (2.46:1). */
+    princetonOrange: "#FC8603",
+    /** Secondary: text, structure, dark bands. */
+    jetBlack: "#292F36",
+    /** Accent: light supporting surface. */
+    platinum: "#F5F6F7",
+    /** Neutral: decorative borders and dividers. Never text (2.07:1 on white). */
+    paleSlate: "#AEB5BC",
   },
-  /** Warm grey — neutrals with a hint of road dust, not cold SaaS slate. */
-  grey: {
-    25: "#FCFBFA",
-    50: "#F7F6F4",
-    100: "#EFEDEA",
-    200: "#E2DFDA",
-    300: "#CBC7C0",
-    400: "#A39E96",
-    500: "#7A756D",
-    600: "#5E5A53",
-    700: "#47443F",
-    750: "#3A3834",
-    800: "#2F2D2A",
-    900: "#1E1D1B",
-    950: "#131211",
+  status: {
+    success: "#16A36A",
+    warning: "#F2B544",
+    error: "#DC4545",
+    information: "#3485D8",
   },
-  green: {
-    50: "#ECFDF3",
-    300: "#86EFAC",
-    400: "#4ADE80",
-    600: "#15803D",
-    700: "#166534",
-    950: "#052E16",
-  },
-  red: {
-    50: "#FEF2F2",
-    300: "#FCA5A5",
-    400: "#F87171",
-    600: "#DC2626",
-    700: "#B91C1C",
-    950: "#450A0A",
-  },
-  sky: {
-    50: "#EFF8FF",
-    300: "#7DD3FC",
-    400: "#38BDF8",
-    600: "#0369A1",
-    700: "#075985",
-    950: "#082F49",
+  shade: {
+    orangeTint: "#FFF3E5",
+    orangeLight: "#FF9A2B",
+    orangeMid: "#DB7300",
+    orangeDark: "#C76A02",
+    jetLight: "#3D454E",
+    slateLight: "#D9DDE1",
+    slateMid: "#7D868F",
+    slateDark: "#5B646D",
+    successTint: "#EAF7F1",
+    successDark: "#0F7A4F",
+    warningTint: "#FEF7E8",
+    warningDark: "#8A5A00",
+    errorTint: "#FDEEEE",
+    errorDark: "#C53434",
+    informationTint: "#EBF3FC",
+    informationDark: "#2268B0",
   },
 } as const;
 
 /* -------------------------------------------------------------------------- */
-/* Semantic colour roles, per theme.                                          */
+/* Semantic colour roles. Day mode only: there is one theme, always light.     */
 /* -------------------------------------------------------------------------- */
 
 export const colorRoles = [
@@ -127,169 +96,86 @@ export const colorRoles = [
   "success-foreground",
   "success-soft",
   "success-soft-foreground",
+  "success-mark",
   "warning",
   "warning-foreground",
   "warning-soft",
   "warning-soft-foreground",
+  "warning-mark",
   "danger",
   "danger-foreground",
   "danger-soft",
   "danger-soft-foreground",
+  "danger-mark",
   "info",
   "info-foreground",
   "info-soft",
   "info-soft-foreground",
+  "info-mark",
   "overlay",
-  // The logo keeps its orange in both themes; only the ink (swoosh, "TRUCK")
-  // inverts. The tile is the app-icon background.
+  // The logo: the ink (swoosh, "TRUCK") is black, or white on dark bands and
+  // photos (`logo-ink-reversed`). The tile is the app-icon background.
   "logo-accent",
   "logo-ink",
+  "logo-ink-reversed",
   "logo-tile",
-  // Truck illustrations: brand colours in both themes (like the logo), so a
-  // truck looks the same on light and dark pages. Decorative, no text on them.
-  "illo-cab",
-  "illo-cab-shade",
-  "illo-cab-top",
-  "illo-body",
-  "illo-body-shade",
-  "illo-body-top",
-  "illo-cargo",
-  "illo-cargo-shade",
-  "illo-chassis",
-  "illo-glass",
-  "illo-tyre",
-  "illo-hub",
-  "illo-plate",
-  "illo-cold",
-  "illo-shadow",
 ] as const;
 
 export type ColorRole = (typeof colorRoles)[number];
-export type ThemeName = "light" | "dark";
 
-const { white, black, logoOrange, blue, amber, grey, green, red, sky } = palette;
+const { neutral, brand, status, shade } = palette;
 
-export const themes: Record<ThemeName, Record<ColorRole, string>> = {
-  light: {
-    background: grey[25],
-    foreground: grey[900],
-    surface: white,
-    "surface-foreground": grey[900],
-    "surface-muted": grey[50],
-    "muted-foreground": grey[600],
-    "surface-brand": blue[700],
-    "surface-brand-foreground": white,
-    border: grey[200],
-    "border-strong": grey[500],
-    primary: blue[700],
-    "primary-foreground": white,
-    "primary-hover": blue[800],
-    "primary-soft": blue[50],
-    "primary-soft-foreground": blue[700],
-    accent: amber[500],
-    "accent-foreground": grey[900],
-    "accent-hover": amber[400],
-    "accent-border": amber[600],
-    link: blue[700],
-    ring: blue[500],
-    success: green[600],
-    "success-foreground": white,
-    "success-soft": green[50],
-    "success-soft-foreground": green[700],
-    warning: amber[700],
-    "warning-foreground": white,
-    "warning-soft": amber[50],
-    "warning-soft-foreground": amber[800],
-    danger: red[600],
-    "danger-foreground": white,
-    "danger-soft": red[50],
-    "danger-soft-foreground": red[700],
-    info: sky[600],
-    "info-foreground": white,
-    "info-soft": sky[50],
-    "info-soft-foreground": sky[700],
-    overlay: "#13121199",
-    "logo-accent": logoOrange,
-    "logo-ink": black,
-    "logo-tile": white,
-    "illo-cab": blue[700],
-    "illo-cab-shade": blue[800],
-    "illo-cab-top": blue[500],
-    "illo-body": white,
-    "illo-body-shade": grey[200],
-    "illo-body-top": grey[100],
-    "illo-cargo": amber[300],
-    "illo-cargo-shade": amber[600],
-    "illo-chassis": grey[700],
-    "illo-glass": blue[200],
-    "illo-tyre": grey[900],
-    "illo-hub": grey[400],
-    "illo-plate": amber[500],
-    "illo-cold": sky[400],
-    "illo-shadow": "#1312112E",
-  },
-  dark: {
-    background: grey[950],
-    foreground: grey[50],
-    surface: grey[900],
-    "surface-foreground": grey[50],
-    "surface-muted": grey[800],
-    "muted-foreground": grey[300],
-    "surface-brand": blue[900],
-    "surface-brand-foreground": grey[50],
-    border: grey[750],
-    "border-strong": grey[500],
-    primary: blue[300],
-    "primary-foreground": blue[950],
-    "primary-hover": blue[200],
-    "primary-soft": blue[900],
-    "primary-soft-foreground": blue[200],
-    accent: amber[400],
-    "accent-foreground": grey[950],
-    "accent-hover": amber[300],
-    "accent-border": amber[400],
-    link: blue[300],
-    ring: blue[300],
-    success: green[400],
-    "success-foreground": green[950],
-    "success-soft": green[950],
-    "success-soft-foreground": green[300],
-    warning: amber[400],
-    "warning-foreground": grey[950],
-    "warning-soft": amber[950],
-    "warning-soft-foreground": amber[300],
-    danger: red[400],
-    "danger-foreground": red[950],
-    "danger-soft": red[950],
-    "danger-soft-foreground": red[300],
-    info: sky[400],
-    "info-foreground": sky[950],
-    "info-soft": sky[950],
-    "info-soft-foreground": sky[300],
-    overlay: "#000000B3",
-    "logo-accent": logoOrange,
-    "logo-ink": white,
-    "logo-tile": white,
-    "illo-cab": blue[700],
-    "illo-cab-shade": blue[800],
-    "illo-cab-top": blue[500],
-    "illo-body": grey[100],
-    "illo-body-shade": grey[300],
-    "illo-body-top": grey[50],
-    "illo-cargo": amber[300],
-    "illo-cargo-shade": amber[600],
-    "illo-chassis": grey[600],
-    "illo-glass": blue[200],
-    "illo-tyre": grey[950],
-    "illo-hub": grey[400],
-    "illo-plate": amber[500],
-    "illo-cold": sky[400],
-    "illo-shadow": "#00000066",
-  },
+export const colors: Record<ColorRole, string> = {
+  background: neutral.white,
+  foreground: brand.jetBlack,
+  surface: neutral.white,
+  "surface-foreground": brand.jetBlack,
+  "surface-muted": brand.platinum,
+  "muted-foreground": shade.slateDark,
+  "surface-brand": brand.jetBlack,
+  "surface-brand-foreground": neutral.white,
+  border: brand.paleSlate,
+  "border-strong": shade.slateMid,
+  primary: brand.jetBlack,
+  "primary-foreground": neutral.white,
+  "primary-hover": shade.jetLight,
+  "primary-soft": shade.orangeTint,
+  "primary-soft-foreground": brand.jetBlack,
+  accent: brand.princetonOrange,
+  "accent-foreground": brand.jetBlack,
+  "accent-hover": shade.orangeLight,
+  "accent-border": shade.orangeDark,
+  link: brand.jetBlack,
+  ring: brand.jetBlack,
+  success: shade.successDark,
+  "success-foreground": neutral.white,
+  "success-soft": shade.successTint,
+  "success-soft-foreground": shade.successDark,
+  "success-mark": status.success,
+  warning: shade.warningDark,
+  "warning-foreground": neutral.white,
+  "warning-soft": shade.warningTint,
+  "warning-soft-foreground": shade.warningDark,
+  "warning-mark": status.warning,
+  danger: shade.errorDark,
+  "danger-foreground": neutral.white,
+  "danger-soft": shade.errorTint,
+  "danger-soft-foreground": shade.errorDark,
+  "danger-mark": status.error,
+  info: shade.informationDark,
+  "info-foreground": neutral.white,
+  "info-soft": shade.informationTint,
+  "info-soft-foreground": shade.informationDark,
+  "info-mark": status.information,
+  overlay: "#292F3699",
+  "logo-accent": brand.princetonOrange,
+  "logo-ink": neutral.black,
+  "logo-ink-reversed": neutral.white,
+  "logo-tile": neutral.white,
 };
 
 /**
- * Pairs that must meet WCAG 2.2 AA in BOTH themes. `min` is 4.5 for text
+ * Pairs that must meet WCAG 2.2 AA. `min` is 4.5 for text
  * (1.4.3) and 3 for non-text UI such as input borders and focus rings (1.4.11).
  * Checked by `tokens.test.ts`; shown with live ratios on /styleguide.
  */
@@ -332,11 +218,15 @@ export const contrastPairs: readonly { fg: ColorRole; bg: ColorRole; min: 3 | 4.
   { fg: "ring", bg: "surface", min: 3 },
   { fg: "accent-border", bg: "background", min: 3 },
   { fg: "accent-border", bg: "surface", min: 3 },
-  { fg: "accent", bg: "surface-brand", min: 3 },
+  { fg: "accent", bg: "surface-brand", min: 4.5 },
+  { fg: "foreground", bg: "primary-soft", min: 4.5 },
+  { fg: "muted-foreground", bg: "primary-soft", min: 4.5 },
+  { fg: "foreground", bg: "warning-mark", min: 4.5 },
   { fg: "primary", bg: "background", min: 3 },
   // Logo legibility: the "TRUCK" half of the wordmark.
   { fg: "logo-ink", bg: "background", min: 4.5 },
   { fg: "logo-ink", bg: "surface", min: 4.5 },
+  { fg: "logo-ink-reversed", bg: "surface-brand", min: 4.5 },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -405,9 +295,9 @@ export const typeScale = {
     tracking: "-0.025em",
   },
   display: {
-    size: "clamp(2.25rem, 1.0761rem + 5.2174vw, 3.75rem)",
-    lineHeight: "1.05",
-    tracking: "-0.03em",
+    size: "clamp(2.5rem, 1.1rem + 6vw, 6rem)",
+    lineHeight: "0.98",
+    tracking: "-0.025em",
   },
 } as const;
 
@@ -436,23 +326,14 @@ export const radii = {
   "3xl": "1.5rem",
 } as const;
 
-/** Elevation: shadows are tinted with warm grey, never pure black. */
-export const shadows: Record<ThemeName, Record<"xs" | "sm" | "md" | "lg" | "xl", string>> = {
-  light: {
-    xs: "0 1px 2px 0 rgb(19 18 17 / 0.06)",
-    sm: "0 1px 3px 0 rgb(19 18 17 / 0.08), 0 1px 2px -1px rgb(19 18 17 / 0.08)",
-    md: "0 4px 8px -2px rgb(19 18 17 / 0.08), 0 2px 4px -2px rgb(19 18 17 / 0.06)",
-    lg: "0 12px 20px -4px rgb(19 18 17 / 0.10), 0 4px 8px -4px rgb(19 18 17 / 0.06)",
-    xl: "0 24px 40px -8px rgb(19 18 17 / 0.16), 0 8px 16px -8px rgb(19 18 17 / 0.08)",
-  },
-  dark: {
-    xs: "0 1px 2px 0 rgb(0 0 0 / 0.40)",
-    sm: "0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45)",
-    md: "0 4px 8px -2px rgb(0 0 0 / 0.50), 0 2px 4px -2px rgb(0 0 0 / 0.40)",
-    lg: "0 12px 20px -4px rgb(0 0 0 / 0.55), 0 4px 8px -4px rgb(0 0 0 / 0.40)",
-    xl: "0 24px 40px -8px rgb(0 0 0 / 0.60), 0 8px 16px -8px rgb(0 0 0 / 0.45)",
-  },
-};
+/** Elevation: shadows are tinted with Jet Black, never pure black. */
+export const shadows = {
+  xs: "0 1px 2px 0 rgb(41 47 54 / 0.06)",
+  sm: "0 1px 3px 0 rgb(41 47 54 / 0.08), 0 1px 2px -1px rgb(41 47 54 / 0.08)",
+  md: "0 4px 8px -2px rgb(41 47 54 / 0.08), 0 2px 4px -2px rgb(41 47 54 / 0.06)",
+  lg: "0 12px 20px -4px rgb(41 47 54 / 0.10), 0 4px 8px -4px rgb(41 47 54 / 0.06)",
+  xl: "0 24px 40px -8px rgb(41 47 54 / 0.16), 0 8px 16px -8px rgb(41 47 54 / 0.08)",
+} as const;
 
 export const motion = {
   duration: { instant: "0ms", fast: "120ms", base: "200ms", slow: "320ms" },

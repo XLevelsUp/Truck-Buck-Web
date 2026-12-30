@@ -8,7 +8,6 @@ import {
   FormSection,
   OverlaySection,
 } from "./_components/component-sections";
-import { ThemeSwitcher } from "./_components/theme-switcher";
 import { ColorSection, LayoutTokensSection, TypographySection } from "./_components/token-sections";
 
 /*
@@ -17,7 +16,7 @@ import { ColorSection, LayoutTokensSection, TypographySection } from "./_compone
  */
 export const metadata: Metadata = {
   title: "Styleguide",
-  description: "TruckBuck design tokens and components.",
+  description: "Truck Buck design tokens and components.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/styleguide" },
 };
@@ -31,7 +30,7 @@ const toc = [
   { id: "forms", label: "Forms" },
   { id: "display", label: "Content" },
   { id: "overlays", label: "Overlays" },
-  { id: "domain", label: "TruckBuck" },
+  { id: "domain", label: "Truck Buck" },
 ] as const;
 
 export default function StyleguidePage() {
@@ -42,11 +41,8 @@ export default function StyleguidePage() {
         <h1 className="text-5xl font-extrabold">Styleguide</h1>
         <p className="max-w-prose text-lg text-muted-foreground">
           Reliable infrastructure, consumer-simple. Every token and component from{" "}
-          <code className="font-mono">@truckbuck/ui</code>, in the current theme.
+          <code className="font-mono">@truckbuck/ui</code>.
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <ThemeSwitcher />
-        </div>
         <nav aria-label="Styleguide sections">
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {toc.map((item) => (
