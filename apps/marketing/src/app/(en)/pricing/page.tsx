@@ -69,7 +69,7 @@ export default async function PricingPage() {
   const p = content.pricing;
   const [catalog, charges] = await Promise.all([getCatalog(), getSiteConfig("shipper.charges")]);
   const example = await workedExample(catalog.trucks);
-  const { labels, config } = widgetProps(catalog.trucks);
+  const { labels, config } = widgetProps(catalog.trucks, catalog.areas);
   const e = p.example;
 
   return (

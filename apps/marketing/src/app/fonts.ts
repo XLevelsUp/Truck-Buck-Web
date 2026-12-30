@@ -1,5 +1,5 @@
 import {
-  Geist,
+  Barlow,
   Noto_Sans_Devanagari,
   Noto_Sans_Kannada,
   Noto_Sans_Tamil,
@@ -7,13 +7,15 @@ import {
 } from "next/font/google";
 
 /*
- * Fonts shared by both root layouts ((en) and [locale]). Geist is preloaded
+ * Fonts shared by both root layouts ((en) and [locale]). Barlow, the brand's
+ * text font, also sets headings until Helvetica Neue is supplied. It is preloaded
  * on every page. The Noto faces are not preloaded: each @font-face carries a
  * unicode-range, so a browser only downloads the one its page's language uses.
  */
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -45,6 +47,6 @@ const notoTelugu = Noto_Sans_Telugu({
   preload: false,
 });
 
-export const fontVariables = [geistSans, notoDevanagari, notoTamil, notoKannada, notoTelugu]
+export const fontVariables = [barlow, notoDevanagari, notoTamil, notoKannada, notoTelugu]
   .map((font) => font.variable)
   .join(" ");

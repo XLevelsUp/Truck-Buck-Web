@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { PlaceIdSchema } from "@truckbuck/types";
-import { themes } from "@truckbuck/ui/tokens";
+import { colors } from "@truckbuck/ui/tokens";
 
 import { serverEnv } from "@/env.server";
 import { allowRequest, clientIp } from "@/server/abuse";
@@ -31,8 +31,8 @@ export async function GET(request: Request) {
   ]);
   if (!from || !to) return badRequest("place_not_found");
 
-  const brand = toStaticColor(themes.light.primary);
-  const accent = toStaticColor(themes.light.accent);
+  const brand = toStaticColor(colors.primary);
+  const accent = toStaticColor(colors.accent);
   const url = new URL("https://maps.googleapis.com/maps/api/staticmap");
   url.searchParams.set("size", "640x360");
   url.searchParams.set("scale", "2");

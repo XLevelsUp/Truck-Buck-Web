@@ -91,7 +91,7 @@ export function ActionsSection() {
     <Section id="actions" title="Actions">
       <Demo
         title="Button"
-        note="cta (amber) is for the one conversion action per view: Get price, Apply to join. primary (blue) is the default action. 44px tall by default; 36px only in dense desktop UI."
+        note="cta (orange) is for the one conversion action per view: Get price, Apply to join. primary (blue) is the default action. 44px tall by default; 36px only in dense desktop UI."
       >
         <div className="grid gap-6">
           <div className="flex flex-wrap items-center gap-3">
@@ -443,7 +443,7 @@ export function OverlaySection() {
 
 export function DomainSection() {
   return (
-    <Section id="domain" title="TruckBuck components">
+    <Section id="domain" title="Truck Buck components">
       <Demo title="Truck card" note="Specs come from the truck_types table.">
         <div className="grid gap-4">
           {sample}

@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   ...(process.env.BUILD_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   // Trace files from the monorepo root so workspace packages are included.
   outputFileTracingRoot: join(import.meta.dirname, "../.."),
+  // Read from disk when a share image is drawn (src/lib/og.tsx).
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./src/assets/trucks/share/*.png"] },
   reactStrictMode: true,
   poweredByHeader: false,
   cacheComponents: true,

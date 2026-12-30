@@ -1,24 +1,21 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { ImageResponse } from "next/og";
 
 import { logoLayouts, logoSvg } from "@truckbuck/ui/brand/logo-geometry";
-import { themes } from "@truckbuck/ui/tokens";
-import {
-  type IlloRole,
-  TruckIllustration,
-  type TruckIllustrationKind,
-} from "@truckbuck/ui/truck-illustration";
 
 import { env } from "@/env";
 import { brandColors, brandTheme } from "@/lib/brand";
+import type { TruckKind } from "@/lib/truck-kinds";
 
 export const ogSize = { width: 1200, height: 630 };
 
-/** Illustration colours resolved from the light theme (Satori has no CSS variables). */
-const illoColors = Object.fromEntries(
-  (Object.keys(themes.light) as (keyof typeof themes.light)[])
-    .filter((role) => role.startsWith("illo-"))
-    .map((role) => [role, themes.light[role]]),
-) as Record<IlloRole, string>;
+/** PNG, because the share-image renderer can't read WebP. Cached, as Next requires for file reads. */
+async function truckPng(kind: TruckKind): Promise<string> {
+  "use cache";
+  return readFile(join(process.cwd(), "src/assets/trucks/share", `${kind}.png`), "base64");
+}
 
 export interface OgImageOptions {
   /** Main line, ≤ 60 characters (it wraps to two lines at most). */
@@ -27,20 +24,26 @@ export interface OgImageOptions {
   eyebrow?: string;
   /** Domain or short URL shown bottom-left. */
   footer: string;
-  /** Truck class drawn on the right; omit for a text-only card. */
-  truck?: TruckIllustrationKind;
+  /** Truck drawn on the right; omit for a text-only card. */
+  truck?: TruckKind;
 }
 
 /**
  * The branded share-image template (WhatsApp, LinkedIn, X previews). Every
  * route's `opengraph-image.tsx` calls this with its own title, so previews
- * stay consistent: brand-blue field, reversed logo, white headline, amber lane dashes, and
- * optionally the page's truck illustration on a light panel.
+ * stay consistent: Jet Black field, reversed logo, white headline, orange lane dashes, and
+ * optionally the page's truck picture on a light panel.
  *
  * Latin text only: the bundled OG font has no Indian-script glyphs, so
  * translated pages use the English card until those fonts are added.
  */
-export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): ImageResponse {
+export async function ogImage({
+  title,
+  eyebrow,
+  footer,
+  truck,
+}: OgImageOptions): Promise<ImageResponse> {
+  const picture = truck ? await truckPng(truck) : null;
   const logo = `data:image/svg+xml;utf8,${encodeURIComponent(logoSvg("stacked", brandColors.onDark))}`;
   const logoHeight = 120;
   const logoWidth = Math.round(
@@ -94,7 +97,7 @@ export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): Imag
           </div>
         </div>
       </div>
-      {truck ? (
+      {picture ? (
         <div
           style={{
             display: "flex",
@@ -106,7 +109,8 @@ export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): Imag
             background: brandTheme.muted,
           }}
         >
-          <TruckIllustration kind={truck} colors={illoColors} width={420} height={315} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
+          <img src={`data:image/png;base64,${picture}`} width={440} height={330} alt="" />
         </div>
       ) : null}
     </div>,
@@ -115,6 +119,6 @@ export function ogImage({ title, eyebrow, footer, truck }: OgImageOptions): Imag
 }
 
 /** A page's share image: its title, an eyebrow and an optional truck, with the site host as footer. */
-export function pageOgImage(options: Omit<OgImageOptions, "footer">): ImageResponse {
+export function pageOgImage(options: Omit<OgImageOptions, "footer">): Promise<ImageResponse> {
   return ogImage({ ...options, footer: new URL(env.NEXT_PUBLIC_SITE_URL).host });
 }

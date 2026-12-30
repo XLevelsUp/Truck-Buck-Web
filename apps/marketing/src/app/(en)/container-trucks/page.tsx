@@ -7,7 +7,7 @@ import { TruckCard } from "@truckbuck/ui/truck-card";
 
 import { PageFaq, PageHero } from "@/components/page/page-blocks";
 import { Section, SectionHeading } from "@/components/page/section";
-import { LaneRateCards } from "@/components/rates/lane-rate-cards";
+import { RateBoard } from "@/components/rates/rate-board";
 import { TruckCardMedia } from "@/components/trucks/truck-media";
 import { truckSpecs } from "@/components/trucks/truck-specs";
 import { getContent } from "@/content";
@@ -73,7 +73,7 @@ export default async function ContainerTrucksPage() {
                   name={truck.name}
                   media={
                     <TruckCardMedia
-                      iconKey={truck.iconKey}
+                      truck={truck}
                       imageUrl={truck.imageUrl}
                       imageAlt={truck.imageAlt}
                     />
@@ -121,7 +121,7 @@ export default async function ContainerTrucksPage() {
         </div>
       </Section>
 
-      <LaneRateCards
+      <RateBoard
         lanes={lanes}
         labels={{ ...content.home.laneRates, title: c.ratesTitle }}
         id="container-rates-title"

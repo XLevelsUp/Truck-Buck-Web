@@ -32,6 +32,8 @@ export interface ServiceArea {
   lng: number;
   radiusKm: number;
   isSample: boolean;
+  /** Other names people type, e.g. "Bangalore" for Bengaluru. */
+  aliases: string[];
   /** Industries in the city, shown only when reviewed with a source (NFC-15). */
   industries: string[];
   factsSource: string | null;

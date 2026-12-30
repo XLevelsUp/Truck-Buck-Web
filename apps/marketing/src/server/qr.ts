@@ -2,7 +2,7 @@ import "server-only";
 
 import QRCode from "qrcode";
 
-import { palette } from "@truckbuck/ui/tokens";
+import { colors } from "@truckbuck/ui/tokens";
 
 /**
  * QR code as an SVG string, generated at build time (no client JS). Always
@@ -13,6 +13,6 @@ export async function qrSvg(text: string): Promise<string> {
     type: "svg",
     margin: 1,
     errorCorrectionLevel: "M",
-    color: { dark: palette.grey[900], light: palette.white },
+    color: { dark: colors["logo-ink"], light: colors.background },
   });
 }

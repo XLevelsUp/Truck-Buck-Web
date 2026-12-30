@@ -1,7 +1,6 @@
-import { illustrationKindFor } from "@truckbuck/ui/truck-illustration";
-
 import { getContent } from "@/content";
 import { ogSize, pageOgImage } from "@/lib/og";
+import { truckKindFor } from "@/lib/truck-kinds";
 import { getCatalog } from "@/server/catalog";
 
 const c = getContent();
@@ -23,7 +22,7 @@ export async function generateImageMetadata({ params }: { params: Promise<{ slug
   ];
 }
 
-/** Share image for one truck page: its name and class illustration. */
+/** Share image for one truck page: its name and a picture of its class. */
 export default async function OpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { trucks } = await getCatalog();
@@ -32,6 +31,6 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
   return pageOgImage({
     title: truck.name,
     eyebrow: c.trucksPage.meta.title,
-    truck: illustrationKindFor(truck.iconKey),
+    truck: truckKindFor(truck),
   });
 }

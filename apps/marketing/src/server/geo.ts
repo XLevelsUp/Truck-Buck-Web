@@ -2,6 +2,8 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 
+import { cityMatches } from "@truckbuck/utils";
+
 import { serverEnv } from "@/env.server";
 
 import { getCatalog } from "./catalog";
@@ -100,11 +102,8 @@ export async function autocomplete(
 
   if (!googleEnabled()) {
     const { areas } = await getCatalog();
-    const needle = q.toLowerCase();
     return areas
-      .filter(
-        (a) => a.name.toLowerCase().includes(needle) || a.state.toLowerCase().includes(needle),
-      )
+      .filter((a) => cityMatches(a, q))
       .slice(0, 6)
       .map((a) => ({ placeId: `${SAMPLE_PREFIX}${a.slug}`, primary: a.name, secondary: a.state }));
   }

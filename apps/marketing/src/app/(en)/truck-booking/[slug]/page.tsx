@@ -86,11 +86,11 @@ export async function generateMetadata({
 
 export default async function TruckBookingPage({ params }: PageProps<"/truck-booking/[slug]">) {
   const { slug } = await params;
+  const { areas } = await getCatalog();
+  const cities = areas.map(({ slug, name, state, aliases }) => ({ slug, name, state, aliases }));
   if (parseLaneSlug(slug)) {
     const facts = await getRouteFacts(slug);
     if (!facts) notFound();
-    const { areas } = await getCatalog();
-    const cities = areas.map(({ slug, name, state }) => ({ slug, name, state }));
     return <RoutePage facts={facts} cities={cities} />;
   }
   const facts = await getCityFacts(slug);
@@ -104,5 +104,5 @@ export default async function TruckBookingPage({ params }: PageProps<"/truck-boo
       return [lane.slug, priced.length ? Math.min(...priced) : null] as const;
     }),
   );
-  return <CityPage facts={facts} lowestRates={Object.fromEntries(lows)} />;
+  return <CityPage facts={facts} cities={cities} lowestRates={Object.fromEntries(lows)} />;
 }

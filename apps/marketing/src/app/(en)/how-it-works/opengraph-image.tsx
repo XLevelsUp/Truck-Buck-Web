@@ -12,6 +12,6 @@ export default function OpenGraphImage() {
   return pageOgImage({
     title: c.howItWorks.meta.title,
     eyebrow: c.howItWorks.hero.eyebrow,
-    truck: "mcv",
+    truck: "mcv-20ft",
   });
 }
