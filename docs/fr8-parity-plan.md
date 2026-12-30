@@ -687,7 +687,7 @@ Not proven yet:
 ### Phase 9: FR8's choices, group 1
 
 **Goal.** The decisions of 23 December 2026 ([app-team-sync.md](app-team-sync.md), section 7) that do not wait for the client.
-The hiring charge is not in this group: its amount, GST and visibility are still open.
+The hiring charge is not in this group. The client replaced it with an open 5% commission on 26 December (Phase 10).
 
 **Status.** Built. Migration `20270104090000_fr8_alignment.sql` was applied to **staging only** on 23 December 2026. The new rules
 test `fr8_alignment.sql` passed there, as did checks of the changed parts of booking, cancellation, invoices, owner access and
@@ -706,6 +706,28 @@ top-up, and a trial of the rollback; all were rolled back. The older rules tests
 
 The amounts are in two settings per account, `trip_charges` and `customer_credit`, both marked sample.
 
+### Phase 10: Client requirements of 26 December 2026
+
+**Goal.** Build what the client asked for on 26 December: [client-requirements-2026-12-26.md](client-requirements-2026-12-26.md), which also
+holds the open questions (numbered there). Target: launch in February 2027.
+
+**Status.** Planned, not started.
+
+| Group           | What gets built                                                                                                                                                                                                                                                                                                                                                                                                                                                | Waits on                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| A. Commission   | An open 5% commission as a setting, worked out in the database in place of 88%. The load board, offers and trucker payments show the fare, the commission and what the trucker receives; the staff panel uses the same numbers. The 1% completion incentive as its own payable once the POD is accepted. The rule that owner functions never return the customer's fare changes on purpose, with its tests and `SECURITY.md`; the customer's name stays hidden | Nothing                                       |
+| B. Papers       | Aadhaar required for truckers (the bank passbook upload is already built and required). PAN or GSTIN required for customers at sign-up, and asked of existing customers at their next booking                                                                                                                                                                                                                                                                  | Nothing                                       |
+| C. Full payment | One full online payment per booking, the load shown to truckers only once it is paid, and refunds on cancellation or no truck. Built in test mode first, then the HDFC adapter with signed results                                                                                                                                                                                                                                                             | Question 4; HDFC account for the real adapter |
+| D. GST switch   | One setting for "not registered": no GST added to quotes or payments and no GST invoice until it is turned on                                                                                                                                                                                                                                                                                                                                                  | Question 7 (CA)                               |
+| E. Login codes  | WhatsApp first, then SMS by textbee.in, and new wording on the portal                                                                                                                                                                                                                                                                                                                                                                                          | App team; WhatsApp and textbee.in access      |
+| F. Referral     | Driver login, a code for each person, ₹10 once the referred driver is verified, and a trucker wallet with withdrawals through finance                                                                                                                                                                                                                                                                                                                          | Questions 5, 9 and 10; app team               |
+| G. Launch data  | Import the rate sheet and remove the sample marks, all-India cities, support contacts, brand files, staff accounts                                                                                                                                                                                                                                                                                                                                             | XLU rate sheet; client                        |
+
+**Order.** A and B can start now. C and D follow together, because both change what the customer
+pays. E and G run alongside. F is the largest group and is not needed for the first booking, so it goes last.
+
+**Main risks to February.** The HDFC account, GST registration and WhatsApp template are outside approvals that have not been confirmed as started.
+
 ### After the web
 
 The native mobile app is a separate project. It can reuse the same login, functions, rate engine and the alert queue from Phase 8.
@@ -717,7 +739,10 @@ What the app team has built, where it clashes with the portal and what is still 
 
 Questions 2, 6, 11 and 12 were answered on 23 December 2026, and 8 and 10 in part: FR8's truck list only, online booking on top of
 agents, one portal with both roles, a hiring charge, FR8's terms and charging method, and a refunds-only wallet. Details and what is
-still open: [app-team-sync.md, section 7](app-team-sync.md#7-decisions-taken-on-23-december-2026). What is built so far: Phase 9. The hiring charge is not.
+still open: [app-team-sync.md, section 7](app-team-sync.md#7-decisions-taken-on-23-december-2026). What is built so far: Phase 9.
+
+**Updated on 26 December 2026.** The client answered 7, 8, 10 and 12 further and changed the payment terms, TruckBuck's income and the wallet:
+[client-requirements-2026-12-26.md](client-requirements-2026-12-26.md). The work is Phase 10. Where the two differ, the newer document wins.
 
 **Blocks Phase 1 or 2**
 

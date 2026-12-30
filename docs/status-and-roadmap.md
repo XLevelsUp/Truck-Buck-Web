@@ -10,6 +10,9 @@ Detailed reports live elsewhere; this page links to them rather than repeating t
   [ops-console/manual-inputs-and-follow-ups.md](ops-console/manual-inputs-and-follow-ups.md)
 - Access rules: [SECURITY.md](../SECURITY.md)
 
+> Newer than this page: the [FR8 plan](fr8-parity-plan.md) and the client's
+> [requirements of 26 December 2026](client-requirements-2026-12-26.md) (Phase 10, launch target February 2027).
+
 ## 1. In one paragraph
 
 The public marketing site is built and live. The Ops Console (the BPO agents' system of record)

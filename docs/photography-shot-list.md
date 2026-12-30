@@ -2,7 +2,7 @@
 
 This is for the client and the photographer. It fulfils **NFC-8 (real photos)**.
 
-Until these photos arrive, the site uses flat truck illustrations and no stock photography. Each photo below replaces a specific illustration or fills a specific slot. The "Used on" column says where.
+Until these photos arrive, the site uses 3D renders of trucks and no stock photography. Each photo below replaces a specific illustration or fills a specific slot. The "Used on" column says where.
 
 ## Before the shoot
 

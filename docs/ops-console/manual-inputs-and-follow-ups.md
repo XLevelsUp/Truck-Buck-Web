@@ -67,10 +67,15 @@ known points to come back to. Updated at the end of each phase. Last update: Pha
   transporters, or only nearby transporters and those with history show as candidates.
 - **Home base coordinates** come from `service_areas` by city name; a home city not in that list
   only matches by lane or by city name.
+- **Service radius of the 31 new cities** (`20270105090000_served_cities.sql`, 29 December 2026): the
+  centre points and radii are our starting values, not the client's. Ops should confirm how far around
+  each city pickups are accepted. The list is on staging, not on production.
 - **Activation needs an approved PAN** and one fully documented truck. Transporters that were
   already active stay active; the rule applies to the next activation.
 
 ## 2. Decisions needed before Phase 4 (from the client phase document)
+
+The client answered 1, 2 and part of 4 and 6 on 26 December 2026: [client-requirements-2026-12-26.md](../client-requirements-2026-12-26.md).
 
 1. Commission model (per booking, % of fare, or per lane).
 2. Payment terms for shippers and the transporter advance / balance split.
