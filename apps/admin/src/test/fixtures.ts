@@ -33,7 +33,7 @@ export function membership(role: StaffRole, overrides: Partial<Membership> = {})
     staffId: `staff-${role}`,
     clientAccountId: ACCOUNT_ID,
     accountSlug: "truckbuck-sandbox",
-    accountName: "TruckBuck Sandbox",
+    accountName: "Truck Buck Sandbox",
     isSandbox: true,
     roleId: `role-${role}`,
     roleKey: role,
@@ -213,6 +213,13 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
       lat: 13.08,
       lng: 80.27,
     },
+    "area:bengaluru": {
+      placeId: "area:bengaluru",
+      label: "Bengaluru, Karnataka",
+      city: "Bengaluru",
+      lat: 12.97,
+      lng: 77.59,
+    },
   };
   const approval = (): FareApproval | null =>
     desk.approvals.length && desk.approvalStatus
@@ -232,6 +239,11 @@ export function createFakeApi(lead: LeadDetail = leadDetail()) {
         }
       : null;
   const deskApi: DeskApi = {
+    listCities: () =>
+      Promise.resolve([
+        { slug: "bengaluru", name: "Bengaluru", state: "Karnataka", aliases: ["Bangalore"] },
+        { slug: "delhi", name: "Delhi", state: "Delhi", aliases: ["New Delhi"] },
+      ]),
     listTruckTypes: () =>
       Promise.resolve([
         { slug: "truck-22ft", name: "Truck 22 ft", payloadTonnes: 9 },

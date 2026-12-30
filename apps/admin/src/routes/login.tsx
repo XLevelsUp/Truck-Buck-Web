@@ -63,10 +63,10 @@ export function LoginPage() {
         <CardHeader>
           <Logo title="" className="mb-2 h-16 justify-self-start" />
           <h1 className="text-xl leading-none font-semibold tracking-tight">
-            Sign in to TruckBuck Ops Console
+            Sign in to Truck Buck Ops Console
           </h1>
           <CardDescription>
-            Use your TruckBuck work account. Access is set up by your ops manager.
+            Use your Truck Buck work account. Access is set up by your ops manager.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">

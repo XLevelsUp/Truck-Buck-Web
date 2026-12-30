@@ -55,7 +55,7 @@ export function financeRules(overrides: Partial<FinanceRules> = {}): FinanceRule
   return {
     sandbox: false,
     ready: false,
-    gstDetails: { legal_name: "TruckBuck", state_code: "33" },
+    gstDetails: { legal_name: "Truck Buck", state_code: "33" },
     gstRules: { mode: "forward", rate_pct: 5, sac: "996511" },
     tdsRules: { individual_pct: 1, other_pct: 2, no_pan_pct: 20 },
     confirmation: null,

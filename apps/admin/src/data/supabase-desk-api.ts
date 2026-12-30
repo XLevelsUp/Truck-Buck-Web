@@ -112,6 +112,13 @@ export function createSupabaseDeskApi(supabase: OpsSupabase): DeskApi {
     invokeFunction<T>(supabase, name, body);
 
   return {
+    async listCities() {
+      const rows = unwrapRows(
+        await supabase.from("service_areas").select("*").eq("active", true).order("name"),
+      );
+      return rows.map(({ slug, name, state, aliases }) => ({ slug, name, state, aliases }));
+    },
+
     async listTruckTypes() {
       const rows = unwrapRows(
         await supabase

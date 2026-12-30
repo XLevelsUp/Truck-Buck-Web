@@ -2,11 +2,13 @@ import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { cn } from "@truckbuck/ui/lib/utils";
+import { cityMatches } from "@truckbuck/utils";
 
 import { useConsoleApi } from "@/data/console-api-context";
 import type { Place, ShipperContext } from "@/data/desk-api";
 import { errorMessage } from "@/directory/directory-utils";
 import { INPUT_CLASS } from "@/directory/form-bits";
+import { useCities } from "@/hooks/use-cities";
 import { useActiveMembership } from "@/tenant/tenant-context";
 
 /** A stop picked on the desk: a place (for the price) and the address line (for the driver). */
@@ -33,7 +35,7 @@ function newSession(): string {
 
 /**
  * Place search for the booking desk: the shipper's saved addresses first,
- * then places (Google through the fare-quote function, or the service-area
+ * then served cities (by any of their names), then places (Google through the fare-quote function, or the service-area
  * list when no key is set). Arrow keys move, Enter picks, Escape closes.
  */
 export function PlaceField({
@@ -56,6 +58,7 @@ export function PlaceField({
   const api = useConsoleApi();
   const membership = useActiveMembership();
   const listId = useId();
+  const cities = useCities();
   const [query, setQuery] = useState(value?.place.label ?? initialQuery);
   const [debounced, setDebounced] = useState(query);
   const [open, setOpen] = useState(false);
@@ -104,8 +107,28 @@ export function PlaceField({
           placeId: a.placeId,
         }))
     : [];
+  const served =
+    open && lower && query !== value?.place.label
+      ? cities
+          .filter((c) => cityMatches(c, lower))
+          .sort(
+            (a, b) =>
+              +b.name.toLowerCase().startsWith(lower) - +a.name.toLowerCase().startsWith(lower),
+          )
+          .slice(0, 6)
+      : [];
+  const main: Option[] = served.map((c) => ({
+    key: `area:${c.slug}`,
+    primary: c.name,
+    secondary: c.state,
+    saved: null,
+    placeId: `area:${c.slug}`,
+  }));
+  // The place search also returns the cities themselves.
+  const names = new Set(served.map((c) => c.name));
+  const places = (suggestions.data ?? []).filter((s) => !names.has(s.primary));
   const found: Option[] = searching
-    ? (suggestions.data ?? []).map((s) => ({
+    ? places.map((s) => ({
         key: s.placeId,
         primary: s.primary,
         secondary: s.secondary,
@@ -113,7 +136,7 @@ export function PlaceField({
         placeId: s.placeId,
       }))
     : [];
-  const options = [...saved, ...found];
+  const options = [...saved, ...main, ...found];
   const activeIndex = Math.min(active, Math.max(0, options.length - 1));
 
   async function pick(option: Option) {

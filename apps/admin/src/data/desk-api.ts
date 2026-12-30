@@ -5,6 +5,8 @@
  * Part of ConsoleApi.
  */
 
+import type { City } from "@truckbuck/utils";
+
 export type EnquiryStatus = "new" | "contacted" | "quoted" | "converted" | "lost";
 export type EnquirySource = "website" | "call" | "whatsapp" | "manual";
 export type InboxScope = "mine" | "queue" | "open";
@@ -236,6 +238,8 @@ export interface CancellationQuote {
 
 export interface DeskApi {
   listTruckTypes: () => Promise<TruckTypeOption[]>;
+  /** Served cities, A to Z. */
+  listCities: () => Promise<City[]>;
   listEnquiryInbox: (
     accountId: string,
     scope: InboxScope,

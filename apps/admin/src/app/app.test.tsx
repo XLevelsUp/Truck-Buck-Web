@@ -41,7 +41,6 @@ async function signIn(user: ReturnType<typeof userEvent.setup>) {
 describe("ops console", () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.removeAttribute("data-theme");
   });
 
   it("guards routes and returns the agent to the requested page after sign-in", async () => {
@@ -49,7 +48,7 @@ describe("ops console", () => {
     const { router } = renderApp("/leads?status=open");
 
     expect(
-      await screen.findByRole("heading", { name: "Sign in to TruckBuck Ops Console" }),
+      await screen.findByRole("heading", { name: "Sign in to Truck Buck Ops Console" }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/login");
 

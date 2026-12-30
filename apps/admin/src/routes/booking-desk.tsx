@@ -23,6 +23,7 @@ import type {
 } from "@/data/desk-api";
 import { queryKeys } from "@/data/query-keys";
 import { PlaceField, type StopValue } from "@/desk/place-field";
+import { CityTextField } from "@/directory/city-text-field";
 import { errorMessage, normalisePhone } from "@/directory/directory-utils";
 import { INPUT_CLASS, Panel, TextField } from "@/directory/form-bits";
 import { usePermission } from "@/hooks/use-permission";
@@ -503,7 +504,7 @@ function BookingDesk() {
                       error={errors.newName}
                       hint="New number: the shipper is created when you confirm"
                     />
-                    <TextField
+                    <CityTextField
                       id="desk-new-city"
                       label="City"
                       value={form.newCity}
@@ -830,7 +831,7 @@ function HandlingSelect({
         <option value="">Not agreed</option>
         <option value="shipper">Shipper</option>
         <option value="transporter">Transporter</option>
-        <option value="truckbuck">TruckBuck</option>
+        <option value="truckbuck">Truck Buck</option>
       </SelectField>
     </label>
   );

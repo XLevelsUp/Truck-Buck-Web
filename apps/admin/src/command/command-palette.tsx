@@ -23,7 +23,6 @@ interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onShowShortcuts: () => void;
-  onToggleTheme: () => void;
 }
 
 /**
@@ -31,12 +30,7 @@ interface CommandPaletteProps {
  * shell action. Results come from ops_global_search, which applies the same
  * purpose rules as the tables and never returns a raw phone number.
  */
-export function CommandPalette({
-  open,
-  onOpenChange,
-  onShowShortcuts,
-  onToggleTheme,
-}: CommandPaletteProps) {
+export function CommandPalette({ open, onOpenChange, onShowShortcuts }: CommandPaletteProps) {
   const api = useConsoleApi();
   const membership = useActiveMembership();
   const { provider } = useAuth();
@@ -166,15 +160,6 @@ export function CommandPalette({
                   ))}
                 </Command.Group>
                 <Command.Group heading="Console" className={GROUP_CLASS}>
-                  <Command.Item
-                    value="action-theme"
-                    className={ITEM_CLASS}
-                    onSelect={() => {
-                      onToggleTheme();
-                    }}
-                  >
-                    <span className="flex-1">Switch theme (system, light, dark)</span>
-                  </Command.Item>
                   <Command.Item
                     value="action-shortcuts"
                     className={ITEM_CLASS}
