@@ -8,17 +8,26 @@ export interface LogoProps extends Omit<ComponentProps<"svg">, "children"> {
   variant?: LogoLayout;
   /** Accessible name. Pass "" when a visible text label sits next to the logo. */
   title?: string;
+  /** White swoosh and "TRUCK", for dark bands and photos. The orange stays. */
+  reversed?: boolean;
 }
 
 const place = ({ x, y, scale }: { x: number; y: number; scale: number }) =>
   `translate(${x} ${y})${scale === 1 ? "" : ` scale(${scale})`}`;
 
 /**
- * The TruckBuck logo as inline SVG, themed by tokens: the buck and "BUCK"
- * stay brand orange; the swoosh and "TRUCK" are black on light and white in
- * dark mode. Size it with a height class (`h-12`); width follows the aspect ratio.
+ * The Truck Buck logo as inline SVG, themed by tokens: the buck and "BUCK"
+ * stay brand orange; the swoosh and "TRUCK" are black, or white with
+ * `reversed` on dark bands. Size it with a height class (`h-12`); width follows the aspect ratio.
  */
-export function Logo({ variant = "stacked", title = "TruckBuck", className, ...props }: LogoProps) {
+export function Logo({
+  variant = "stacked",
+  title = "Truck Buck",
+  reversed = false,
+  className,
+  ...props
+}: LogoProps) {
+  const ink = reversed ? "fill-logo-ink-reversed" : "fill-logo-ink";
   const layout = logoLayouts[variant];
   const labelled = title !== "";
   return (
@@ -36,11 +45,11 @@ export function Logo({ variant = "stacked", title = "TruckBuck", className, ...p
     >
       <g transform={place(layout.mark)}>
         <path d={markPaths.buck} className="fill-logo-accent" />
-        <path d={markPaths.ground} className="fill-logo-ink" />
+        <path d={markPaths.ground} className={ink} />
       </g>
       {layout.wordmark ? (
         <g transform={place(layout.wordmark)}>
-          <path d={wordmarkPaths.truck} className="fill-logo-ink" />
+          <path d={wordmarkPaths.truck} className={ink} />
           <path d={wordmarkPaths.buck} className="fill-logo-accent" />
         </g>
       ) : null}

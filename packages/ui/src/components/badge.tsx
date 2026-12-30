@@ -14,11 +14,11 @@ export const badgeVariants = cva(
       variant: {
         neutral: "bg-surface-muted text-foreground ring-1 ring-border ring-inset",
         brand: "bg-primary-soft text-primary-soft-foreground",
-        success: "bg-success-soft text-success-soft-foreground",
-        warning: "bg-warning-soft text-warning-soft-foreground",
-        danger: "bg-danger-soft text-danger-soft-foreground",
-        info: "bg-info-soft text-info-soft-foreground",
-        /** Solid amber: reserve for "New" / promo moments. */
+        success: "bg-success-soft text-success-soft-foreground ring-1 ring-success-mark ring-inset",
+        warning: "bg-warning-soft text-warning-soft-foreground ring-1 ring-warning-mark ring-inset",
+        danger: "bg-danger-soft text-danger-soft-foreground ring-1 ring-danger-mark ring-inset",
+        info: "bg-info-soft text-info-soft-foreground ring-1 ring-info-mark ring-inset",
+        /** Solid orange: reserve for "New" / promo moments. */
         accent: "bg-accent text-accent-foreground",
       },
     },

@@ -95,7 +95,7 @@ export const base = defineConfig(
         ...rawColorSelectors.map((selector) => ({
           selector,
           message:
-            "Raw colour value. Use a design token: a Tailwind class (bg-primary), var(--tb-<role>), or `themes` from @truckbuck/ui/tokens. Add new colours to packages/ui/src/tokens/tokens.ts.",
+            "Raw colour value. Use a design token: a Tailwind class (bg-primary), var(--tb-<role>), or `colors` from @truckbuck/ui/tokens. Add new colours to packages/ui/src/tokens/tokens.ts.",
         })),
       ],
     },

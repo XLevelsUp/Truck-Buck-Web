@@ -1,5 +1,5 @@
 /**
- * TruckBuck logo geometry, shared by the React <Logo> and the static SVG /
+ * Truck Buck logo geometry, shared by the React <Logo> and the static SVG /
  * PNG assets (favicons, app icons, OG images, downloadable brand files).
  * Pure data and string builders, no imports: Node runs it directly.
  *
@@ -17,7 +17,7 @@
  */
 
 export interface LogoColors {
-  /** Buck and "BUCK": brand orange in both themes. */
+  /** Buck and "BUCK": always brand orange. */
   accent: string;
   /** Swoosh and "TRUCK": black on light backgrounds, white on dark. */
   ink: string;
@@ -91,7 +91,7 @@ function partsSvg(layout: LogoLayout, colors: Pick<LogoColors, "accent" | "ink">
 }
 
 /** Standalone SVG for the downloadable brand files. */
-export function logoSvg(layout: LogoLayout, colors: LogoColors, title = "TruckBuck"): string {
+export function logoSvg(layout: LogoLayout, colors: LogoColors, title = "Truck Buck"): string {
   const { width, height } = logoLayouts[layout];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${Math.round(width)}" height="${Math.round(height)}" fill-rule="evenodd" role="img" aria-label="${title}"><title>${title}</title>${partsSvg(layout, colors)}</svg>`;
 }

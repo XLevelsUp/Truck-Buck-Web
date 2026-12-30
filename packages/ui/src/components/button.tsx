@@ -10,9 +10,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** Brand blue. The default action in a view. */
+        /** Jet Black. The default action in a view. */
         primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        /** High-visibility amber. Conversion actions only (Get price, Apply). One per view. */
+        /** Princeton Orange with Jet Black text. Conversion actions only (Get price, Apply). One per view. */
         cta: "border border-accent-border bg-accent text-accent-foreground hover:bg-accent-hover",
         /** Neutral outlined button for secondary actions. */
         secondary:
