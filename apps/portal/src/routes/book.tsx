@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { Badge } from "@truckbuck/ui/badge";
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
+import { CityField } from "@truckbuck/ui/city-field";
 import { Field } from "@truckbuck/ui/field";
 import { fieldControlVariants, Input } from "@truckbuck/ui/input";
 import { PhoneInput } from "@truckbuck/ui/phone-input";
@@ -208,36 +209,24 @@ export function BookPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Pickup city" error={errors.from}>
               {(control) => (
-                <select
+                <CityField
                   {...control}
-                  className={select}
-                  value={form.from}
-                  onChange={(e) => set("from", e.target.value)}
-                >
-                  <option value="">Choose a city</option>
-                  {cities.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}, {c.state}
-                    </option>
-                  ))}
-                </select>
+                  title="Pickup city"
+                  cities={cities}
+                  value={cities.find((c) => c.slug === form.from)?.name ?? ""}
+                  onValueChange={(_, city) => set("from", city?.slug ?? "")}
+                />
               )}
             </Field>
             <Field label="Drop city" error={errors.to}>
               {(control) => (
-                <select
+                <CityField
                   {...control}
-                  className={select}
-                  value={form.to}
-                  onChange={(e) => set("to", e.target.value)}
-                >
-                  <option value="">Choose a city</option>
-                  {cities.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}, {c.state}
-                    </option>
-                  ))}
-                </select>
+                  title="Drop city"
+                  cities={cities}
+                  value={cities.find((c) => c.slug === form.to)?.name ?? ""}
+                  onValueChange={(_, city) => set("to", city?.slug ?? "")}
+                />
               )}
             </Field>
             <Field label="Truck" error={errors.truck} className="md:col-span-2">

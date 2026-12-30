@@ -25,7 +25,7 @@ export async function alertsOn(api: PortalApi): Promise<boolean> {
 export async function turnAlertsOn(api: PortalApi): Promise<void> {
   if ((await Notification.requestPermission()) !== "granted") {
     throw new PortalError(
-      "Alerts are blocked for TruckBuck. Allow notifications in your browser settings, then try again.",
+      "Alerts are blocked for Truck Buck. Allow notifications in your browser settings, then try again.",
       "blocked",
     );
   }

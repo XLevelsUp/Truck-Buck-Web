@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { PortalError } from "@/lib/api";
 import { istDate } from "@/lib/format";
-import { READY, renderPortal } from "@/test/render";
+import { pickCity, READY, renderPortal } from "@/test/render";
 
 async function fillTrip(user: ReturnType<typeof renderPortal>["user"]) {
   await user.type(screen.getByLabelText(/Pickup address/), "12 Mill Road, Peelamedu");
@@ -75,8 +75,8 @@ describe("booking a truck", () => {
     const { user } = renderPortal("/book", READY);
     await screen.findByRole("heading", { name: "Book a truck" });
     expect(screen.getByText(/Choose both cities and a truck/)).toBeInTheDocument();
-    await user.selectOptions(screen.getByLabelText(/Pickup city/), "chennai");
-    await user.selectOptions(screen.getByLabelText(/Drop city/), "chennai");
+    await pickCity(user, /Pickup city/, "Chennai");
+    await pickCity(user, /Drop city/, "Chennai");
     await user.selectOptions(screen.getByLabelText("Truck"), "mcv-20ft");
     await user.click(screen.getByRole("button", { name: "Request booking" }));
     expect(await screen.findByText("Choose a different drop city")).toBeInTheDocument();
@@ -101,8 +101,8 @@ describe("booking a truck", () => {
     const { state, user } = renderPortal("/book", READY);
     state.failNext.price = new PortalError("We cannot price this truck yet. Call us.", "no_price");
     await screen.findByRole("heading", { name: "Book a truck" });
-    await user.selectOptions(screen.getByLabelText(/Pickup city/), "chennai");
-    await user.selectOptions(screen.getByLabelText(/Drop city/), "bengaluru");
+    await pickCity(user, /Pickup city/, "Chennai");
+    await pickCity(user, /Drop city/, "Bengaluru");
     await user.selectOptions(screen.getByLabelText("Truck"), "truck-22ft");
     expect(await screen.findByText(/cannot price this truck yet/)).toBeInTheDocument();
   });

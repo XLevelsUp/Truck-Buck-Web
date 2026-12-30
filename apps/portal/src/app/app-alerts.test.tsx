@@ -86,7 +86,7 @@ describe("app and alerts", () => {
   it("opens signed out, with the install steps", async () => {
     renderPortal("/app");
     expect(await screen.findByText("Sign in to turn on alerts.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "TruckBuck on your home screen" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Truck Buck on your home screen" })).toBeVisible();
   });
 });
 

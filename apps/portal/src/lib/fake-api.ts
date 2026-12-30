@@ -42,7 +42,8 @@ const CATALOGUE: Catalogue = {
   cities: [
     { slug: "chennai", name: "Chennai", state: "Tamil Nadu" },
     { slug: "coimbatore", name: "Coimbatore", state: "Tamil Nadu" },
-    { slug: "bengaluru", name: "Bengaluru", state: "Karnataka" },
+    { slug: "bengaluru", name: "Bengaluru", state: "Karnataka", aliases: ["Bangalore"] },
+    { slug: "delhi", name: "Delhi", state: "Delhi", aliases: ["New Delhi"] },
   ],
   trucks: [
     {
@@ -678,7 +679,7 @@ export function createFakeApi(initial: Partial<FakeState> = {}) {
         state.money.virtualAccount = {
           account_number: "TBSAMPLE00000001",
           ifsc: "SMPL0000001",
-          beneficiary: "TruckBuck (sample)",
+          beneficiary: "Truck Buck (sample)",
           is_sample: true,
         };
       }

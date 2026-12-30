@@ -8,7 +8,7 @@ import { isApple, isInstalled, useInstall } from "@/lib/install";
 import { alertsOn, pushSupported, turnAlertsOff, turnAlertsOn } from "@/lib/push";
 import { queryKeys } from "@/lib/query-keys";
 
-/** Put TruckBuck on the home screen, and turn alerts on for this phone. */
+/** Put Truck Buck on the home screen, and turn alerts on for this phone. */
 export function AppAlertsPage() {
   const api = usePortalApi();
   const session = useQuery({ queryKey: queryKeys.session, queryFn: () => api.isSignedIn() });
@@ -20,7 +20,7 @@ export function AppAlertsPage() {
   return (
     <>
       <PageTitle title="App and alerts">
-        Keep TruckBuck on your phone and hear when something changes.
+        Keep Truck Buck on your phone and hear when something changes.
       </PageTitle>
       <div className="grid gap-8">
         <Install />
@@ -38,11 +38,11 @@ function Install() {
   const install = useInstall();
   return (
     <section className="grid justify-items-start gap-3">
-      <h2 className="text-xl font-bold">TruckBuck on your home screen</h2>
+      <h2 className="text-xl font-bold">Truck Buck on your home screen</h2>
       {isInstalled() ? (
-        <p>TruckBuck is on this phone.</p>
+        <p>Truck Buck is on this phone.</p>
       ) : install ? (
-        <Button onClick={install}>Install TruckBuck</Button>
+        <Button onClick={install}>Install Truck Buck</Button>
       ) : isApple() ? (
         <p>
           In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
@@ -85,7 +85,7 @@ function Alerts({ customer, owner }: { customer: boolean; owner: boolean }) {
       {!supported ? (
         <p>
           {isApple() && !isInstalled()
-            ? "On an iPhone, add TruckBuck to your home screen first, then open it from there."
+            ? "On an iPhone, add Truck Buck to your home screen first, then open it from there."
             : "Alerts are not available in this browser."}
         </p>
       ) : on.isPending ? (

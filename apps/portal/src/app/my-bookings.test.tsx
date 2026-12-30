@@ -45,7 +45,7 @@ describe("my bookings", () => {
     await waitFor(() =>
       expect(screen.getByLabelText(/Pickup address/)).toHaveValue(TRIP.pickup_address),
     );
-    expect(screen.getByLabelText(/Pickup city/)).toHaveValue("coimbatore");
+    expect(screen.getByLabelText(/Pickup city/)).toHaveValue("Coimbatore");
     expect(screen.getByLabelText(/What are you sending/)).toHaveValue("Cotton bales");
     expect(screen.getByLabelText(/Weight/)).toHaveValue("3.5");
     expect(screen.getByLabelText(/Contact at pickup/)).toHaveValue("Ravi");

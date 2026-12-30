@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@truckbuck/ui/button";
 import { Card } from "@truckbuck/ui/card";
+import { CityField } from "@truckbuck/ui/city-field";
 import { Field } from "@truckbuck/ui/field";
 import { Input } from "@truckbuck/ui/input";
 
@@ -11,6 +12,7 @@ import { Loading } from "@/app/gates";
 import { PageTitle } from "@/app/layout";
 import type { Lane, Me } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
+import { useCities } from "@/lib/use-cities";
 
 const PAN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const MAX_LANES = 10;
@@ -73,6 +75,7 @@ function RegisterOwner() {
   const [name, setName] = useState("");
   const [owner, setOwner] = useState("");
   const [pan, setPan] = useState("");
+  const cities = useCities();
   const [city, setCity] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([{ from: "", to: "" }]);
@@ -168,12 +171,13 @@ function RegisterOwner() {
           </Field>
           <Field label="Home city" hint="Where your trucks usually stand." error={errors.city}>
             {(control) => (
-              <Input
+              <CityField
                 {...control}
+                title="Home city"
+                cities={cities}
+                allowOther
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                autoComplete="address-level2"
-                maxLength={80}
+                onValueChange={setCity}
               />
             )}
           </Field>
@@ -211,21 +215,29 @@ function RegisterOwner() {
               <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_auto] md:items-end">
                 <Field label={`Route ${index + 1} from`}>
                   {(control) => (
-                    <Input
+                    <CityField
                       {...control}
+                      title="Route from"
+                      cities={cities}
+                      allowOther
+                      clearLabel="No route"
+                      placeholder="No route"
                       value={lane.from}
-                      onChange={(e) => setLane(index, "from", e.target.value)}
-                      maxLength={80}
+                      onValueChange={(name) => setLane(index, "from", name)}
                     />
                   )}
                 </Field>
                 <Field label={`Route ${index + 1} to`}>
                   {(control) => (
-                    <Input
+                    <CityField
                       {...control}
+                      title="Route to"
+                      cities={cities}
+                      allowOther
+                      clearLabel="Anywhere"
+                      placeholder="Anywhere"
                       value={lane.to}
-                      onChange={(e) => setLane(index, "to", e.target.value)}
-                      maxLength={80}
+                      onValueChange={(name) => setLane(index, "to", name)}
                     />
                   )}
                 </Field>
@@ -253,7 +265,7 @@ function RegisterOwner() {
           <Field
             label="Referral code"
             optional
-            hint="If someone told you about TruckBuck, type their code."
+            hint="If someone told you about Truck Buck, type their code."
           >
             {(control) => (
               <Input

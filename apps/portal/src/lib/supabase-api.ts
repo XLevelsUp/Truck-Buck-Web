@@ -95,7 +95,7 @@ export function createSupabaseApi(client: PortalSupabase = createPortalSupabase(
         } | null;
         throw new PortalError(payload?.error ?? "Something went wrong. Try again.", payload?.code);
       }
-      throw new PortalError("We could not reach TruckBuck. Check your connection and try again.");
+      throw new PortalError("We could not reach Truck Buck. Check your connection and try again.");
     }
     return data ?? {};
   }

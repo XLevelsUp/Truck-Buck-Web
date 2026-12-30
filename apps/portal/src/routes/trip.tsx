@@ -183,7 +183,7 @@ function ShareTracking({ refCode }: { refCode: string }) {
         </Button>
         <Button asChild size="sm" variant="ghost">
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(`Track my TruckBuck trip: ${url}`)}`}
+            href={`https://wa.me/?text=${encodeURIComponent(`Track my Truck Buck trip: ${url}`)}`}
             target="_blank"
             rel="noopener noreferrer"
           >
